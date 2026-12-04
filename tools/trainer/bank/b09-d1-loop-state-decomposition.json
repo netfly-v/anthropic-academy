@@ -1,0 +1,960 @@
+{
+ "batch": "b09",
+ "title": "D1: декомпозиция, stop_reason, история в каждом запросе",
+ "questions": [
+  {
+   "id": "q0221",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.6",
+   "objective": "O4",
+   "scenario": "research",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "Your research coordinator splits every topic into six subtopics before any search runs and assigns them in order. For a question about why regional airline delays rose last year, the first two search results both trace most of the increase to one air-traffic staffing shortage. The four remaining subtopics still run as planned, and the report gives all six equal depth. Which change addresses the root cause?",
+   "options": {
+    "A": "Have the coordinator run the six subtopic searches in parallel and merge the results at the end",
+    "B": "Have the coordinator plan each round of subtopics from the findings of the previous round",
+    "C": "Have the coordinator send a subtopic back for another search when its findings lack sources",
+    "D": "Have the synthesis subagent allot space in the report by the strength of the evidence"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "Parallel execution shortens the wait but launches all six subtopics before any result is in. The staffing finding then arrives too late to change which subtopics run, and effort is still spread evenly over a plan made blind.",
+    "B": "In open-ended research the useful subtasks cannot be predicted before the first results arrive. A coordinator that plans each round from what the previous one found can deepen the staffing lead and drop subtopics the evidence has made irrelevant.",
+    "C": "Re-delegation of this kind closes a gap inside one subtopic, such as a missing source. It does not ask whether the subtopic is still worth running, so the four planned searches proceed and the staffing lead gets no extra depth.",
+    "D": "Synthesis only arranges what was collected. The four remaining searches still spend their effort on low-value subtopics and the staffing lead is not investigated further, so the report changes in presentation while the research stays the same."
+   },
+   "traps": {
+    "A": "«план вслепую до разведки (upfront plan before exploration)»: все шесть подтем стартуют разом, ещё до первой находки",
+    "C": "«решает другую проблему (solves a different problem)»: повторный поиск закрывает пробел внутри подтемы, а набор подтем остаётся прежним",
+    "D": "«изменение только в подаче (presentation-only change)»: синтез переставляет собранное, поиск остаётся прежним"
+   },
+   "rule_ru": "Открытое исследование (open-ended investigation) требует динамической декомпозиции (dynamic / adaptive decomposition): координатор после каждого круга смотрит находки и по ним формирует следующие подзадачи. План, составленный до первой находки, распределяет усилия вслепую.",
+   "trap": "«план вслепую до разведки (upfront plan before exploration)»",
+   "sources": [
+    "https://www.anthropic.com/engineering/building-effective-agents",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#research-and-information-gathering"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ваш исследовательский координатор разбивает каждую тему на шесть подтем ещё до запуска первого поиска и назначает их по порядку. По вопросу о том, почему в прошлом году выросли задержки рейсов региональных авиакомпаний, результаты первых двух поисков оба объясняют большую часть роста одним и тем же дефицитом персонала в управлении воздушным движением. Четыре оставшиеся подтемы всё равно выполняются по плану, и отчёт раскрывает все шесть одинаково глубоко. Какое изменение устраняет первопричину (root cause)?",
+   "options_ru": {
+    "A": "Пусть координатор запускает поиски по шести подтемам параллельно и объединяет результаты в конце",
+    "B": "Пусть координатор планирует каждый круг подтем по находкам предыдущего круга",
+    "C": "Пусть координатор возвращает подтему на ещё один поиск, когда в её находках нет источников",
+    "D": "Пусть субагент синтеза распределяет место в отчёте по силе доказательств"
+   },
+   "why_ru": {
+    "A": "Параллельное выполнение сокращает ожидание, но запускает все шесть подтем до того, как получен хоть один результат. Находка о нехватке персонала тогда приходит слишком поздно, чтобы изменить набор выполняемых подтем, и усилия по-прежнему распределяются поровну по плану, составленному вслепую.",
+    "B": "В открытом исследовании (open-ended research) полезные подзадачи нельзя предсказать до появления первых результатов. Координатор, который планирует каждый круг по тому, что нашёл предыдущий, может углубиться в версию о нехватке персонала и отбросить подтемы, которые собранные данные сделали неактуальными.",
+    "C": "Такое повторное делегирование (re-delegation) закрывает пробел внутри одной подтемы, например отсутствующий источник. Оно не ставит вопрос, стоит ли вообще ещё выполнять эту подтему, поэтому четыре запланированных поиска идут своим чередом, а версия о нехватке персонала не получает дополнительной глубины.",
+    "D": "Синтез лишь упорядочивает уже собранное. Четыре оставшихся поиска по-прежнему тратят усилия на малоценные подтемы, а версия о нехватке персонала дальше не исследуется, так что у отчёта меняется подача, а само исследование остаётся прежним."
+   }
+  },
+  {
+   "id": "q0222",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.6",
+   "objective": "O4",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "You ask Claude Code to add comprehensive tests to a legacy payments service that nobody on the team knows well. No test plan exists and the module dependencies are undocumented. What should the first subtask be?",
+   "options": {
+    "A": "Read the architecture docs for the module dependencies, then plan tests in that order",
+    "B": "Draft a test plan for every file in the directory listing, then execute it in order",
+    "C": "Map the modules, entry points, and existing tests, then rank the areas to cover first",
+    "D": "Give each top-level directory to a subagent, then merge the test files they produce"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "The module dependencies are undocumented, so there is nothing of the kind to read, and the team cannot fill the gap from memory. The knowledge has to come from the code itself: its modules, entry points and existing coverage.",
+    "B": "A directory listing shows names, not which modules are risky, already covered, or dependent on each other. A complete plan fixed before reading the code cannot absorb what the work discovers later.",
+    "C": "With structure and dependencies unknown, any plan made now is a guess. Mapping modules, entry points and existing coverage first shows where tests matter most, and the prioritized plan built on that map can adapt as dependencies surface.",
+    "D": "Directory boundaries need not match dependency boundaries, so a split made before exploration assigns the work blind. Subagents duplicate fixtures, miss cross-module code, and nobody ranks which areas deserve tests first."
+   },
+   "traps": {
+    "A": "«механизм, которого нет в условии (mechanism the scenario does not have)»: зависимости модулей не задокументированы, читать нечего",
+    "B": "«план вслепую до разведки (upfront plan before exploration)»: список файлов не показывает ни риск, ни зависимости",
+    "D": "«инфраструктура раньше первого шага (over-engineering before the first step)»: параллельные субагенты раньше, чем понятно, как делить работу"
+   },
+   "rule_ru": "Открытая задача с неизвестной структурой (open-ended task): сначала карта кода — модули, точки входа, уже существующие тесты, — затем области с наибольшей отдачей (high-impact areas) и приоритизированный план, который меняется по мере находок (adaptive plan).",
+   "trap": "«план вслепую до разведки (upfront plan before exploration)»",
+   "sources": [
+    "https://code.claude.com/docs/en/how-claude-code-works#the-agentic-loop",
+    "https://code.claude.com/docs/en/common-workflows#work-with-tests",
+    "https://code.claude.com/docs/en/common-workflows#get-a-quick-codebase-overview",
+    "https://www.anthropic.com/engineering/building-effective-agents"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Вы просите Claude Code добавить всесторонние тесты в унаследованный (legacy) платёжный сервис, который никто в команде хорошо не знает. Плана тестирования нет, а зависимости между модулями не задокументированы. Какой должна быть первая подзадача?",
+   "options_ru": {
+    "A": "Прочитать в архитектурной документации о зависимостях модулей, затем спланировать тесты в этом порядке",
+    "B": "Составить план тестирования для каждого файла из листинга каталога, затем выполнить его по порядку",
+    "C": "Составить карту модулей, точек входа и существующих тестов, затем расставить по приоритету, какие области покрывать первыми",
+    "D": "Отдать каждый каталог верхнего уровня субагенту, затем объединить созданные ими файлы тестов"
+   },
+   "why_ru": {
+    "A": "Зависимости модулей не задокументированы, так что читать о них нечего, а команда не может восполнить этот пробел по памяти. Знание придётся брать из самого кода: из его модулей, точек входа и существующего покрытия.",
+    "B": "Листинг каталога показывает имена, а не то, какие модули рискованны, уже покрыты тестами или зависят друг от друга. Полный план, зафиксированный до чтения кода, не может учесть то, что работа обнаружит позже.",
+    "C": "Пока структура и зависимости неизвестны, любой план, составленный сейчас, — догадка. Если сначала составить карту модулей, точек входа и существующего покрытия, станет видно, где тесты важнее всего, а приоритизированный план (prioritized plan), построенный на этой карте, может адаптироваться по мере того, как всплывают зависимости.",
+    "D": "Границы каталогов не обязаны совпадать с границами зависимостей, поэтому разбиение, сделанное до исследования кода, распределяет работу вслепую. Субагенты дублируют фикстуры, упускают код, общий для нескольких модулей, и никто не определяет, какие области заслуживают тестов в первую очередь."
+   }
+  },
+  {
+   "id": "q0223",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.6",
+   "objective": "O4",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "Your pipeline processes supplier invoices. Every invoice needs the same four operations: extract the fields, check that line items sum to the total, normalize dates and currency, and match the supplier against the vendor list. None may be skipped, and auditors require a record of each one per invoice. A teammate proposes replacing the pipeline with an agent that decides per invoice what to do. Which design fits this workload?",
+   "options": {
+    "A": "A coordinator agent inspecting each invoice and generating the subtasks it judges necessary",
+    "B": "A fixed prompt chain with one step per operation and a programmatic check after each step",
+    "C": "A single request performing the operations together and returning one final record",
+    "D": "A router classifying each invoice and sending it to one of several specialised prompts"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "Dynamic decomposition suits work whose subtasks cannot be predicted. Here they are fully known, so letting a model choose them adds cost and the chance that a mandatory operation, such as the totals check, is left out.",
+    "B": "The operations are known in advance, identical for every invoice and all mandatory. That is the case for prompt chaining: each step does one easier task, code checks the result before the next step, and every operation leaves its own record.",
+    "C": "One request carrying extraction, the totals check, normalization and vendor matching divides attention across four jobs. It also yields no intermediate output for code to check or for the audit record to show per operation.",
+    "D": "Routing pays off when inputs fall into categories that need different handling. These invoices all need the same operations, so a router has nothing to separate, and each specialised prompt would still do the whole job in one unrecorded pass."
+   },
+   "traps": {
+    "A": "«динамика для известных шагов (dynamic decomposition for predictable steps)»: модель может пропустить обязательный шаг",
+    "C": "«один промпт на всё (single prompt for every step)»: внимание делится на четыре задачи, промежуточных результатов нет",
+    "D": "«решает другую проблему (solves a different problem)»: маршрутизация нужна, когда входы требуют разной обработки, а здесь шаги у всех одинаковы"
+   },
+   "rule_ru": "Шаги известны заранее, одинаковы для каждого входа и обязательны — фиксированная цепочка (prompt chaining) с проверкой кодом между шагами. Динамическая декомпозиция (dynamic decomposition) нужна там, где подзадачи нельзя предсказать; для предсказуемой работы это лишняя сложность и риск пропустить шаг.",
+   "trap": "«динамика для известных шагов (dynamic decomposition for predictable steps)»",
+   "sources": [
+    "https://www.anthropic.com/engineering/building-effective-agents",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#chain-complex-prompts"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ваш конвейер обрабатывает счета поставщиков. Каждому счёту нужны одни и те же четыре операции: извлечь поля, проверить, что позиции в сумме дают итог, нормализовать даты и валюту и сопоставить поставщика со справочником поставщиков (vendor list). Ни одну нельзя пропускать, а аудиторы требуют запись о каждой операции по каждому счёту. Коллега по команде предлагает заменить конвейер агентом, который для каждого счёта решает, что делать. Какая архитектура подходит для этой нагрузки?",
+   "options_ru": {
+    "A": "Агент-координатор, который изучает каждый счёт и создаёт подзадачи, которые считает необходимыми",
+    "B": "Фиксированная цепочка промптов с одним шагом на операцию и программной проверкой после каждого шага",
+    "C": "Один запрос, который выполняет операции вместе и возвращает одну итоговую запись",
+    "D": "Маршрутизатор, который классифицирует каждый счёт и направляет его в один из нескольких специализированных промптов"
+   },
+   "why_ru": {
+    "A": "Динамическая декомпозиция (dynamic decomposition) подходит для работы, подзадачи которой нельзя предсказать. Здесь они полностью известны, поэтому, если позволить модели выбирать их, это добавит затрат и риск, что обязательная операция, например проверка итога, будет пропущена.",
+    "B": "Операции известны заранее, одинаковы для каждого счёта и все обязательны. Это как раз случай для цепочки промптов (prompt chaining): каждый шаг выполняет одну более простую задачу, код проверяет результат перед следующим шагом, и каждая операция оставляет собственную запись.",
+    "C": "Один запрос, на который возложены извлечение, проверка итога, нормализация и сопоставление поставщика, делит внимание между четырьмя задачами. К тому же он не даёт промежуточного вывода, который мог бы проверить код или который аудиторская запись могла бы показать по каждой операции.",
+    "D": "Маршрутизация (routing) оправдывает себя, когда входные данные распадаются на категории, требующие разной обработки. Всем этим счетам нужны одни и те же операции, так что маршрутизатору нечего разделять, а каждый специализированный промпт всё равно выполнял бы всю работу за один проход, не оставляющий записей."
+   }
+  },
+  {
+   "id": "q0224",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.6",
+   "objective": "O4",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "A five-step chain extracts payment terms from supplier contracts, one request per step, with the same steps for every contract. About a third of the contracts cite amendments, each overriding some of those terms. The amendments are separate files in the supplier's archive, from none to nine per contract, and which ones apply is known only after reading the contract. The chain reports the superseded terms as current. Which change lets the pipeline produce the current terms?",
+   "options": {
+    "A": "Add a gate after the first step that sends contracts citing amendments to human review",
+    "B": "Add a validation step that compares the extracted terms with the contract and retries",
+    "C": "Add a sixth step applying every amendment in the supplier's archive to the terms",
+    "D": "Add an early step that lists the cited amendments and creates a subtask for each one"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "The gate detects the case but does none of the work: a third of the contracts leave the pipeline although their amendment files are available to extract. A finding should redirect the work, not end it.",
+    "B": "The extracted terms match the contract body, so this check passes: the error lies in what was read, not in how it was extracted. A retry over the same input returns the same superseded terms.",
+    "C": "The archive also holds amendments that this contract does not cite, and which ones apply is known only from the contract itself. A fixed step applying all of them overrides the terms with changes meant for other contracts.",
+    "D": "Which amendments apply becomes known only when the contract is read, and their number varies. Listing them first and generating one extraction subtask per amendment lets the plan take its shape from the findings before the terms are merged."
+   },
+   "traps": {
+    "A": "«остановиться вместо направить (stop instead of redirect)»: шлюз замечает случай, но работу не делает",
+    "B": "«повтор без изменений (retry without change)»: проверка сверяет с тем же неполным входом, и повтор читает его же",
+    "C": "«фиксированный шаг для переменной работы (fixed step for variable work)»: шаг применяет все поправки архива, а нужны только те, на которые ссылается договор"
+   },
+   "rule_ru": "Если состав работы зависит от того, что найдётся во входе (сколько и каких связанных документов), нужна адаптивная декомпозиция (adaptive decomposition): шаг-разведка перечисляет находки, и по каждой создаётся подзадача. Шлюз, который только останавливает, работу не выполняет.",
+   "trap": "«остановиться вместо направить (stop instead of redirect)»",
+   "sources": [
+    "https://www.anthropic.com/engineering/building-effective-agents",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#chain-complex-prompts"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Цепочка из пяти шагов извлекает условия оплаты из договоров с поставщиками: один запрос на шаг, шаги одинаковы для каждого договора. Примерно треть договоров ссылается на дополнительные соглашения, каждое из которых заменяет часть этих условий. Дополнительные соглашения — отдельные файлы в архиве поставщика, от нуля до девяти на договор, и какие из них применимы, становится известно только после прочтения договора. Цепочка выдаёт утратившие силу условия за действующие. Какое изменение позволит конвейеру выдавать действующие условия?",
+   "options_ru": {
+    "A": "Добавить после первого шага шлюз, который отправляет договоры со ссылками на дополнительные соглашения на проверку человеку",
+    "B": "Добавить шаг валидации, который сравнивает извлечённые условия с договором и повторяет попытку",
+    "C": "Добавить шестой шаг, который применяет к условиям каждое дополнительное соглашение из архива поставщика",
+    "D": "Добавить ранний шаг, который перечисляет дополнительные соглашения, на которые есть ссылки, и создаёт подзадачу для каждого"
+   },
+   "why_ru": {
+    "A": "Шлюз (gate) распознаёт такой случай, но никакой работы не выполняет: треть договоров уходит из конвейера, хотя файлы их дополнительных соглашений доступны для извлечения. Находка должна перенаправлять работу, а не прекращать её.",
+    "B": "Извлечённые условия совпадают с текстом самого договора, поэтому эта проверка проходит: ошибка в том, что было прочитано, а не в том, как это извлечено. Повтор на тех же входных данных возвращает те же утратившие силу условия.",
+    "C": "В архиве лежат и дополнительные соглашения, на которые этот договор не ссылается, а какие из них применимы, известно только из самого договора. Фиксированный шаг, применяющий их все, перезаписывает условия изменениями, предназначенными для других договоров.",
+    "D": "Какие дополнительные соглашения применимы, становится известно только при чтении договора, и их число меняется. Если сначала перечислить их и создать по одной подзадаче извлечения на каждое соглашение, план принимает форму по находкам ещё до того, как условия будут объединены."
+   }
+  },
+  {
+   "id": "q0225",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.6",
+   "objective": "O4",
+   "scenario": "support",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "Your support agent handles 'device not syncing' tickets by running seven device and network checks in a fixed order, then replying. Logs show tickets where an early check returns something that makes the rest pointless, such as 'account suspended: payment failed' or 'device reported lost'. The agent still runs every remaining check and never calls the tools that the finding points to, such as `get_billing_status`. Which change addresses the root cause?",
+   "options": {
+    "A": "Give Claude the goal and the tools, and let it choose each call from the results so far",
+    "B": "Add a prerequisite in code that blocks the device checks until `get_billing_status` has returned",
+    "C": "Add a classifier that reads the ticket text and routes it to one of three check sequences",
+    "D": "End the checks at the first abnormal result and escalate the ticket to a human agent"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "The next useful step depends on what the previous check returned. In a model-driven loop Claude sees each tool result in the conversation and reasons about which tool to call next, so a suspension leads straight to the billing lookup.",
+    "B": "A prerequisite enforces an order that must hold on every ticket. Billing would now run first each time, the seven checks would still follow regardless of what they return, and a device reported lost would be ignored as before.",
+    "C": "The ticket says only that the device does not sync; the decisive fact appears in a tool result, after routing has happened. Each of the three sequences is still executed regardless of what its checks return.",
+    "D": "Stopping reacts to the finding without acting on it. A suspension for a failed payment is something the agent can look into and explain with its own tools, so the handoff passes on a case it could resolve."
+   },
+   "traps": {
+    "B": "«фиксированная последовательность вопреки находкам (fixed sequence regardless of findings)»: обязательный первый шаг — та же жёсткая цепочка",
+    "C": "«инфраструктура раньше первого шага (over-engineering before the first step)»: маршрутизатор выбирает до первой находки, а дальше снова жёсткая цепочка",
+    "D": "«остановиться вместо направить (stop instead of redirect)»: решаемый случай уходит человеку"
+   },
+   "rule_ru": "Когда следующий шаг зависит от результата предыдущего и заранее его не перечислить, решать должна модель (model-driven decision-making): Claude видит результат инструмента в истории и выбирает следующий вызов. Жёстко заданная последовательность (pre-configured tool sequence) выполняется вопреки находкам; программная предпосылка (programmatic prerequisite) — для порядка, обязательного в каждом случае.",
+   "trap": "«фиксированная последовательность вопреки находкам (fixed sequence regardless of findings)»",
+   "sources": [
+    "https://www.anthropic.com/engineering/building-effective-agents",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-tool-use-contract",
+    "https://code.claude.com/docs/en/how-claude-code-works#the-agentic-loop"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ваш агент поддержки обрабатывает тикеты «device not syncing» так: выполняет семь проверок устройства и сети в фиксированном порядке, затем отвечает. В логах видны тикеты, где одна из ранних проверок возвращает то, что делает остальные бессмысленными, например «account suspended: payment failed» или «device reported lost». Агент всё равно выполняет все оставшиеся проверки и ни разу не вызывает инструменты, на которые указывает находка, например `get_billing_status`. Какое изменение устраняет первопричину (root cause)?",
+   "options_ru": {
+    "A": "Дать Claude цель и инструменты и позволить ему выбирать каждый вызов по уже полученным результатам",
+    "B": "Добавить в код предусловие (prerequisite), которое блокирует проверки устройства, пока `get_billing_status` не вернёт результат",
+    "C": "Добавить классификатор, который читает текст тикета и направляет его в одну из трёх последовательностей проверок",
+    "D": "Завершать проверки на первом же аномальном результате и эскалировать тикет оператору-человеку"
+   },
+   "why_ru": {
+    "A": "Следующий полезный шаг зависит от того, что вернула предыдущая проверка. В цикле, которым управляет модель (model-driven loop), Claude видит каждый результат инструмента в разговоре и рассуждает, какой инструмент вызвать следующим, поэтому приостановка аккаунта сразу ведёт к запросу данных о биллинге.",
+    "B": "Предусловие (prerequisite) обеспечивает порядок, который должен соблюдаться в каждом тикете. Теперь проверка биллинга каждый раз выполнялась бы первой, семь проверок по-прежнему шли бы следом независимо от того, что они возвращают, а устройство, заявленное как потерянное, игнорировалось бы, как и раньше.",
+    "C": "В тикете сказано только, что устройство не синхронизируется; решающий факт появляется в результате инструмента, уже после маршрутизации. Каждая из трёх последовательностей по-прежнему выполняется независимо от того, что возвращают её проверки.",
+    "D": "Остановка реагирует на находку, но ничего по ней не предпринимает. Приостановку аккаунта из-за непрошедшего платежа агент может изучить и объяснить собственными инструментами, так что передача человеку отдаёт случай, который агент мог бы решить сам."
+   }
+  },
+  {
+   "id": "q0226",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.6",
+   "objective": "O4",
+   "scenario": "devprod",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "An agent is upgrading a service to a new major version of an HTTP library. It mapped twelve call sites, ranked the modules by traffic, and has converted two modules. In the third it discovers that the nine remaining call sites all go through an internal wrapper inside the same service, built on the old API. What should the agent do next?",
+   "options": {
+    "A": "Keep the ranked order for the call sites and add a subtask to convert the wrapper last",
+    "B": "Spawn a subagent per remaining module and convert the nine call sites in parallel",
+    "C": "Add a subtask to convert the wrapper first, reorder the remaining modules, and continue",
+    "D": "Pause the upgrade and ask the engineer to confirm that the wrapper is in scope"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "The nine call sites depend on the wrapper, so converting their modules first means working against an interface that is about to change and revisiting them afterwards. Keeping the original order ignores what the third module revealed.",
+    "B": "Parallel subagents speed up independent work. These nine call sites all depend on one wrapper that is still on the old API, so each subagent would convert against an interface about to change, and the dependency itself stays unhandled.",
+    "C": "The map and the ranking still hold; one dependency is new. A targeted revision, with the wrapper placed before the modules that depend on it and the rest reordered, keeps the completed work and lets the plan adapt to the discovery.",
+    "D": "Pausing hands back a decision the agent can make itself: the wrapper belongs to the service being upgraded and is built on the old API, so converting it is part of the task. The plan needs one inserted subtask, not a halt."
+   },
+   "traps": {
+    "A": "«фиксированная последовательность вопреки находкам (fixed sequence regardless of findings)»: прежний порядок игнорирует найденную зависимость",
+    "B": "«инфраструктура раньше первого шага (over-engineering before the first step)»: параллельные субагенты, пока общая зависимость не переведена",
+    "D": "«остановиться вместо направить (stop instead of redirect)»: находка требует поправить план, а не бросить работу"
+   },
+   "rule_ru": "Нашлась новая зависимость — план правят точечно (adaptive plan): вставляют подзадачу для неё, пересортировывают оставшееся и продолжают. Не идти по старому порядку, не распараллеливать то, что зависит от одного и того же кода, и не останавливаться.",
+   "trap": "«остановиться вместо направить (stop instead of redirect)»",
+   "sources": [
+    "https://code.claude.com/docs/en/how-claude-code-works#the-agentic-loop",
+    "https://www.anthropic.com/engineering/building-effective-agents",
+    "https://code.claude.com/docs/en/agent-sdk/agent-loop#the-loop-at-a-glance"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Агент обновляет сервис до новой мажорной версии HTTP-библиотеки. Он составил карту двенадцати мест вызова, ранжировал модули по трафику и уже перевёл на неё два модуля. В третьем он обнаруживает, что все девять оставшихся мест вызова проходят через внутреннюю обёртку в том же сервисе, построенную на старом API. Что агенту следует сделать дальше?",
+   "options_ru": {
+    "A": "Сохранить для мест вызова порядок по ранжированию и добавить подзадачу перевести обёртку последней",
+    "B": "Запустить по субагенту на каждый оставшийся модуль и перевести девять мест вызова параллельно",
+    "C": "Добавить подзадачу перевести обёртку первой, изменить порядок оставшихся модулей и продолжить",
+    "D": "Приостановить обновление и попросить инженера подтвердить, что обёртка входит в объём задачи"
+   },
+   "why_ru": {
+    "A": "Девять мест вызова зависят от обёртки, поэтому переводить их модули первыми — значит работать с интерфейсом, который вот-вот изменится, а потом возвращаться к ним снова. Сохранение исходного порядка игнорирует то, что выяснилось в третьем модуле.",
+    "B": "Параллельные субагенты ускоряют независимую работу. Все эти девять мест вызова зависят от одной обёртки, которая всё ещё на старом API, поэтому каждый субагент переводил бы код под интерфейс, который вот-вот изменится, а сама зависимость осталась бы необработанной.",
+    "C": "Карта и ранжирование остаются в силе; новая только одна зависимость. Точечная правка плана — обёртка ставится перед зависящими от неё модулями, остальное переупорядочивается — сохраняет уже сделанную работу и позволяет плану адаптироваться к находке.",
+    "D": "Пауза возвращает человеку решение, которое агент может принять сам: обёртка принадлежит обновляемому сервису и построена на старом API, так что её перевод — часть задачи. Плану нужна одна вставленная подзадача, а не остановка."
+   }
+  },
+  {
+   "id": "q0227",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.1",
+   "objective": "O6",
+   "scenario": "support",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "On its first iteration, your support agent's loop returned Claude's response to the customer without running any tool. The response had `stop_reason: \"tool_use\"` and contained a text block, 'Let me check your order,' followed by a `tool_use` block. Which exit check explains this?",
+   "options": {
+    "A": "The loop exits when the response's `stop_reason` equals `end_turn`",
+    "B": "The loop exits when the response's `stop_reason` is not `tool_use`",
+    "C": "The loop exits when the response's `content` contains a `text` block",
+    "D": "The loop exits when a returned `tool_result` has `is_error` set to `true`"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "This check would have kept the loop running: the response's `stop_reason` was `tool_use`, not `end_turn`. Exiting on `end_turn` is the intended completion signal and cannot return a response that still requests a tool.",
+    "B": "With this check the loop continues on `tool_use`, runs the tool and sends the result back. The response in the logs carried `tool_use`, so the condition for leaving the loop was not met.",
+    "C": "Claude often writes a short text before calling a tool, so one response can hold both a text block and a `tool_use` block. A loop that treats any text as the final answer exits while a tool call is still pending.",
+    "D": "No tool had run on the first iteration, so no `tool_result` existed to carry `is_error`. That flag marks a failed tool call for Claude to react to; it says nothing about the end of the task."
+   },
+   "traps": {
+    "A": "«верная проверка принята за причину (correct check mistaken for the bug)»: выход по `end_turn` здесь бы не сработал",
+    "B": "«верная проверка принята за причину (correct check mistaken for the bug)»: при `tool_use` такая проверка продолжает цикл",
+    "D": "«is_error как условие выхода (is_error as an exit condition)»: флаг помечает результат инструмента, а не конец работы"
+   },
+   "rule_ru": "Текст в ответе не означает «готово»: Claude часто пишет текст перед вызовом инструмента, и тогда `stop_reason` равен `tool_use`. Цикл продолжается при `tool_use` и завершается при `end_turn`; наличие текста (assistant text content) — не признак завершения.",
+   "trap": "«is_error как условие выхода (is_error as an exit condition)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#model-responses-with-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-results-from-client-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "На первой итерации цикл вашего агента поддержки вернул клиенту ответ Claude, не выполнив ни одного инструмента. В ответе был `stop_reason: \"tool_use\"`, и он содержал текстовый блок «Let me check your order», за которым шёл блок `tool_use`. Какая проверка выхода из цикла это объясняет?",
+   "options_ru": {
+    "A": "Цикл завершается, когда `stop_reason` ответа равен `end_turn`",
+    "B": "Цикл завершается, когда `stop_reason` ответа не равен `tool_use`",
+    "C": "Цикл завершается, когда `content` ответа содержит блок `text`",
+    "D": "Цикл завершается, когда у возвращённого `tool_result` поле `is_error` равно `true`"
+   },
+   "why_ru": {
+    "A": "С такой проверкой цикл продолжил бы работу: `stop_reason` ответа был `tool_use`, а не `end_turn`. Выход по `end_turn` — штатный сигнал завершения, и он не может вернуть ответ, который всё ещё запрашивает инструмент.",
+    "B": "С такой проверкой цикл при `tool_use` продолжается, выполняет инструмент и отправляет результат обратно. Ответ в логах пришёл с `tool_use`, так что условие выхода из цикла не выполнилось.",
+    "C": "Claude часто пишет короткий текст перед вызовом инструмента, поэтому один ответ может содержать и текстовый блок, и блок `tool_use`. Цикл, который считает любой текст финальным ответом, завершается, когда вызов инструмента ещё ждёт выполнения.",
+    "D": "На первой итерации ни один инструмент не выполнялся, поэтому не существовало `tool_result`, который мог бы нести `is_error`. Этот флаг помечает неудавшийся вызов инструмента, чтобы Claude на него отреагировал; о завершении задачи он ничего не говорит."
+   }
+  },
+  {
+   "id": "q0228",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.1",
+   "objective": "O6",
+   "scenario": "research",
+   "select": 1,
+   "difficulty": 1,
+   "stem": "Your research agent's loop continues whenever a response asks for a tool. After several rounds, Claude finishes on its own: the response holds the final answer, requests no tool, and is not cut off. Which `stop_reason` value marks this outcome and tells the loop to return the answer?",
+   "options": {
+    "A": "`stop_sequence`",
+    "B": "`pause_turn`",
+    "C": "`max_tokens`",
+    "D": "`end_turn`"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "`stop_sequence` is returned only when Claude emits one of the custom strings your request listed in `stop_sequences`. It reports that a configured string was generated, not that the work reached its natural end.",
+    "B": "`pause_turn` means a server-side tool loop reached its iteration limit and the turn is unfinished. The response has to be sent back for Claude to continue, which makes it the opposite of a completion signal.",
+    "C": "`max_tokens` means generation was cut off at the output limit set in the request. The answer is truncated, so treating it as finished would pass incomplete work on.",
+    "D": "`end_turn` means Claude completed its response naturally: it has nothing more to request and was not cut off. In an agentic loop this is the signal to stop iterating and return the final answer."
+   },
+   "traps": {
+    "A": "«stop_sequence вместо end_turn (stop_sequence mistaken for end_turn)»: это сработавшая стоп-строка из запроса, а не естественное завершение",
+    "B": "«пауза принята за завершение (pause mistaken for completion)»: `pause_turn` требует продолжения",
+    "C": "«обрезанный ответ принят за готовый (truncation mistaken for completion)»: `max_tokens` — ответ оборван на лимите"
+   },
+   "rule_ru": "Цикл агента завершает `end_turn` — Claude закончил ответ сам (natural completion). `tool_use` — выполнить инструмент и продолжить; `max_tokens` — ответ обрезан; `stop_sequence` — встретилась заданная вами стоп-строка; `pause_turn` — отправить ответ обратно и продолжить.",
+   "trap": "«stop_sequence вместо end_turn (stop_sequence mistaken for end_turn)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#quick-reference",
+    "https://platform.claude.com/docs/en/api/messages/create",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Цикл вашего исследовательского агента продолжается всякий раз, когда ответ запрашивает инструмент. Через несколько кругов Claude заканчивает сам: в ответе содержится финальный ответ, он не запрашивает инструмент и не обрезан. Какое значение `stop_reason` обозначает этот исход и сообщает циклу, что нужно вернуть ответ?",
+   "options_ru": {
+    "A": "`stop_sequence`",
+    "B": "`pause_turn`",
+    "C": "`max_tokens`",
+    "D": "`end_turn`"
+   },
+   "why_ru": {
+    "A": "`stop_sequence` возвращается, только когда Claude выдаёт одну из пользовательских строк, которые ваш запрос перечислил в `stop_sequences`. Это значение сообщает, что сгенерирована заданная строка, а не что работа дошла до естественного конца.",
+    "B": "`pause_turn` означает, что серверный цикл инструментов (server-side tool loop) достиг лимита итераций и ход не закончен. Ответ нужно отправить обратно, чтобы Claude продолжил, так что это противоположность сигналу завершения.",
+    "C": "`max_tokens` означает, что генерация была оборвана на лимите вывода, заданном в запросе. Ответ обрезан (truncated), поэтому считать его готовым — значит передать дальше незавершённую работу.",
+    "D": "`end_turn` означает, что Claude завершил ответ естественным образом (natural completion): ему больше нечего запрашивать, и он не был обрезан. В агентном цикле (agentic loop) это сигнал прекратить итерации и вернуть финальный ответ."
+   }
+  },
+  {
+   "id": "q0229",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.1",
+   "objective": "O6",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "Your extraction pipeline asks Claude to call `record_invoice` with the extracted fields. A forty-page invoice produces a response whose `stop_reason` is `max_tokens` and whose last content block is a `tool_use` block with incomplete `input`. What should your loop do with this response?",
+   "options": {
+    "A": "Send the request again with a higher `max_tokens` value",
+    "B": "Run `record_invoice` with the block's `input` and return its `tool_result`",
+    "C": "Append the response as an `assistant` message and send the request again",
+    "D": "Return a `tool_result` with `is_error: true` and the validation message"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "A response cut off at the output limit is truncated, and an incomplete `tool_use` block cannot be executed. The documented handling is to send the request again with a higher `max_tokens` so that the full tool call can be generated.",
+    "B": "The `input` object was cut off during generation, so required fields may be missing or malformed. Running the tool would store a partial record as if the extraction had completed.",
+    "C": "That is the continuation pattern for `pause_turn`, where a server-side tool loop is paused. Here the output limit cut the call off: resending the truncated block does not complete its input, and the limit stays the same.",
+    "D": "An error result asks Claude to produce the call again, but the next response is generated under the same output limit, so a call of this size is cut off again. The limit is what has to change."
+   },
+   "traps": {
+    "B": "«обрезанный ответ принят за готовый (truncation mistaken for completion)»: неполный `input` выполнять нельзя",
+    "C": "«приём для pause_turn не на своём месте (pause_turn handling applied to max_tokens)»: так продолжают `pause_turn`, а не оборванный ответ",
+    "D": "«повтор без изменений (retry without change)»: тот же лимит вывода снова оборвёт вызов"
+   },
+   "rule_ru": "`stop_reason: \"max_tokens\"` — ответ обрезан (truncated), а не завершён. Если оборван блок `tool_use`, инструмент не выполняют: запрос повторяют с большим `max_tokens`.",
+   "trap": "«обрезанный ответ принят за готовый (truncation mistaken for completion)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#max-tokens",
+    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#quick-reference"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ваш конвейер извлечения данных просит Claude вызвать `record_invoice` с извлечёнными полями. На счёте в сорок страниц приходит ответ, у которого `stop_reason` равен `max_tokens`, а последний блок содержимого — блок `tool_use` с неполным `input`. Что ваш цикл должен сделать с этим ответом?",
+   "options_ru": {
+    "A": "Отправить запрос снова с более высоким значением `max_tokens`",
+    "B": "Выполнить `record_invoice` с `input` из этого блока и вернуть его `tool_result`",
+    "C": "Добавить ответ как сообщение `assistant` и отправить запрос снова",
+    "D": "Вернуть `tool_result` с `is_error: true` и сообщением валидации"
+   },
+   "why_ru": {
+    "A": "Ответ, оборванный на лимите вывода, обрезан (truncated), а неполный блок `tool_use` выполнить нельзя. Описанная в документации обработка — отправить запрос снова с более высоким `max_tokens`, чтобы вызов инструмента мог быть сгенерирован целиком.",
+    "B": "Объект `input` был оборван во время генерации, поэтому обязательные поля могут отсутствовать или быть искажены. Выполнение инструмента сохранило бы частичную запись так, будто извлечение завершилось.",
+    "C": "Это схема продолжения для `pause_turn`, когда приостановлен серверный цикл инструментов (server-side tool loop). Здесь же вызов оборван лимитом вывода: повторная отправка обрезанного блока не дополняет его входные данные, а лимит остаётся прежним.",
+    "D": "Результат с ошибкой просит Claude сформировать вызов заново, но следующий ответ генерируется под тем же лимитом вывода, так что вызов такого размера снова будет обрезан. Менять нужно именно лимит."
+   }
+  },
+  {
+   "id": "q0230",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.1",
+   "objective": "O6",
+   "scenario": "devprod",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A documentation assistant on the Messages API uses Anthropic's server-side web fetch tool and no client tools. Its loop returns the response to the engineer whenever `stop_reason` is not `tool_use`. Some answers break off partway through the research; those responses carry `stop_reason: \"pause_turn\"`. Which change to the loop fixes this?",
+   "options": {
+    "A": "Send the same request again with a higher `max_tokens` value",
+    "B": "Append the response and a `user` message asking Claude to continue, then send again",
+    "C": "Run the tool named in the response's last block and return its `tool_result`",
+    "D": "Add the response's `content` to `messages` unchanged and resend the request"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "The turn did not stop at the output-token limit, so a larger `max_tokens` changes nothing. Sending the original request again also throws away the fetches already done instead of continuing the paused turn.",
+    "B": "This is how a text answer cut off by `max_tokens` is continued. A paused turn is resumed differently: the documented request has no `user` message after the `assistant` message, so Claude continues the same turn where the server-side loop stopped.",
+    "C": "Web fetch is a server tool: Anthropic runs it, and your code does not build a `tool_result` for it. When Claude stops for a tool your code must run, the stop reason is `tool_use`, not `pause_turn`.",
+    "D": "`pause_turn` means the server-side loop reached its iteration limit while running server tools, so the turn is unfinished. Adding the response's content unchanged as an `assistant` message and sending the request again lets Claude continue where it stopped."
+   },
+   "traps": {
+    "A": "«приём для max_tokens не на своём месте (max_tokens handling applied to pause_turn)»: лимит вывода здесь ни при чём",
+    "B": "«приём для оборванного текста не на своём месте (text continuation applied to pause_turn)»: новое сообщение `user` завершает ход, а не продолжает его",
+    "C": "«серверный инструмент выполнять самому (running a server tool yourself)»: веб-запросы выполняет Anthropic, `tool_result` для них не строят"
+   },
+   "rule_ru": "`pause_turn` приходит при серверных инструментах (server tools): серверный цикл упёрся в лимит итераций, ход не закончен. Ответ добавляют в историю как сообщение `assistant` без изменений и отправляют запрос снова, без нового сообщения `user`, — цикл продолжается, как и при `tool_use`.",
+   "trap": "«приём для max_tokens не на своём месте (max_tokens handling applied to pause_turn)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#pause-turn",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-server-side-loop",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#server-executed-tools",
+    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#ensuring-complete-responses"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ассистент по документации на Messages API использует серверный инструмент web fetch от Anthropic и не использует клиентских инструментов. Его цикл возвращает ответ инженеру всякий раз, когда `stop_reason` не равен `tool_use`. Некоторые ответы обрываются на середине исследования; у таких ответов `stop_reason: \"pause_turn\"`. Какое изменение в цикле это исправляет?",
+   "options_ru": {
+    "A": "Отправить тот же запрос снова с более высоким значением `max_tokens`",
+    "B": "Добавить ответ и сообщение `user` с просьбой к Claude продолжить, затем отправить снова",
+    "C": "Выполнить инструмент, названный в последнем блоке ответа, и вернуть его `tool_result`",
+    "D": "Добавить `content` ответа в `messages` без изменений и отправить запрос повторно"
+   },
+   "why_ru": {
+    "A": "Ход остановился не на лимите выходных токенов, поэтому больший `max_tokens` ничего не меняет. К тому же повторная отправка исходного запроса отбрасывает уже выполненные загрузки, вместо того чтобы продолжить приостановленный ход.",
+    "B": "Так продолжают текстовый ответ, обрезанный по `max_tokens`. Приостановленный ход возобновляется иначе: в запросе, описанном в документации, после сообщения `assistant` нет сообщения `user`, поэтому Claude продолжает тот же ход с того места, где остановился серверный цикл (server-side loop).",
+    "C": "Web fetch — серверный инструмент (server tool): его выполняет Anthropic, и ваш код не составляет для него `tool_result`. Когда Claude останавливается ради инструмента, который должен выполнить ваш код, причина остановки — `tool_use`, а не `pause_turn`.",
+    "D": "`pause_turn` означает, что серверный цикл (server-side loop) достиг лимита итераций при выполнении серверных инструментов, поэтому ход не закончен. Если добавить содержимое ответа без изменений как сообщение `assistant` и отправить запрос снова, Claude продолжит с того места, где остановился."
+   }
+  },
+  {
+   "id": "q0231",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.1",
+   "objective": "O6",
+   "scenario": "support",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A customer writes about a late delivery and a double charge in one message. Claude's response has `stop_reason: \"tool_use\"` and three `tool_use` blocks for independent lookups. Your loop was written for one tool call per response, and the API rejects its next request: `tool_use` ids were found without `tool_result` blocks immediately after. Which behaviour of the loop explains the rejection?",
+   "options": {
+    "A": "It marks the `tool_result` of a lookup with no matching rows as `is_error: true`",
+    "B": "It returns a result for the first requested call and nothing for the other two",
+    "C": "It returns a `tool_result` block for each `tool_use` block in one `user` message",
+    "D": "It runs the requested lookups one after another and not concurrently"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "A result flagged with `is_error` is still a result for its `tool_use` id, so the request stays valid. Reporting an empty lookup as an error misleads Claude, but the API does not reject the request for it.",
+    "B": "The API expects one `tool_result` for each `tool_use` block of the assistant turn, all in the next `user` message. Answering the first call leaves two ids without a result, which is exactly what the error reports.",
+    "C": "This is the required format: the results of one assistant turn go together in one `user` message, each matched to its call by `tool_use_id`. Correct handling cannot be what the API objects to.",
+    "D": "How the calls are executed is the application's decision: concurrently or in sequence. The API sees only the `tool_result` blocks that come back, so the order of execution cannot make a request invalid."
+   },
+   "traps": {
+    "A": "«is_error принят за причину отказа (is_error mistaken for the rejection cause)»: результат с флагом ошибки — всё равно результат, запрос остаётся верным",
+    "C": "«верный формат принят за причину (correct format mistaken for the bug)»: все результаты одним сообщением `user` — так и нужно",
+    "D": "«порядок выполнения принят за формат (execution order mistaken for message format)»: как запускать вызовы, решает приложение"
+   },
+   "rule_ru": "В одном ответе может быть несколько блоков `tool_use` (parallel tool use). Цикл выполняет каждый и возвращает по одному `tool_result` на вызов с его `tool_use_id` — все в одном сообщении `user`. Ответить только на первый вызов нельзя: API отклонит запрос, потому что остались `tool_use` без `tool_result`.",
+   "trap": "«верный формат принят за причину (correct format mistaken for the bug)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use#execution-semantics",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-results-from-client-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/build-a-tool-using-agent#ring-3-multiple-tools-parallel-calls"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Клиент в одном сообщении пишет о задержке доставки и о двойном списании. В ответе Claude — `stop_reason: \"tool_use\"` и три блока `tool_use` для независимых поисков данных. Ваш цикл был написан в расчёте на один вызов инструмента на ответ, и API отклоняет его следующий запрос: найдены id `tool_use`, сразу после которых нет блоков `tool_result`. Какое поведение цикла объясняет это отклонение?",
+   "options_ru": {
+    "A": "Он помечает `tool_result` поиска, не нашедшего подходящих строк, как `is_error: true`",
+    "B": "Он возвращает результат для первого запрошенного вызова и ничего для двух остальных",
+    "C": "Он возвращает блок `tool_result` для каждого блока `tool_use` в одном сообщении `user`",
+    "D": "Он выполняет запрошенные поиски один за другим, а не одновременно"
+   },
+   "why_ru": {
+    "A": "Результат с флагом `is_error` — всё равно результат для своего id `tool_use`, так что запрос остаётся корректным. Сообщать о пустом поиске как об ошибке — значит вводить Claude в заблуждение, но API не отклоняет запрос из-за этого.",
+    "B": "API ожидает по одному `tool_result` на каждый блок `tool_use` из хода assistant, и все — в следующем сообщении `user`. Ответ только на первый вызов оставляет два id без результата — именно об этом и сообщает ошибка.",
+    "C": "Это и есть требуемый формат: результаты одного хода assistant идут вместе в одном сообщении `user`, и каждый сопоставлен со своим вызовом по `tool_use_id`. Правильная обработка не может быть тем, против чего возражает API.",
+    "D": "Как выполнять вызовы — одновременно или последовательно — решает приложение. API видит только блоки `tool_result`, которые приходят обратно, поэтому порядок выполнения не может сделать запрос некорректным."
+   }
+  },
+  {
+   "id": "q0232",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.1",
+   "objective": "O6",
+   "scenario": "ci",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "A CI agent triages failed nightly builds: it reads logs, searches past incidents, and files a ticket. On complex failures the run ends, marked as triaged, while Claude's last response still requests a tool and no ticket exists. On simple ones the loop keeps sending requests after the ticket is filed, and Claude answers each with a one-line text and `stop_reason: \"end_turn\"`. Which exit condition explains both symptoms?",
+   "options": {
+    "A": "The loop exits when the response's `stop_reason` is `end_turn`",
+    "B": "The loop exits when the response's `content` contains a `text` block",
+    "C": "The loop exits when the `file_ticket` tool has returned a ticket ID",
+    "D": "The loop exits after a fixed number of iterations"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "With this check the loop would continue while Claude requests tools and stop at the first `end_turn`. Neither symptom fits: complex runs would go on until Claude had finished, and simple ones would end right after the ticket.",
+    "B": "A text block before a tool call could end a complex run early, but in the simple runs the first one-line answer would end the loop as well. Requests that continue after such answers rule this check out.",
+    "C": "An exit tied to the ticket would not stop a run before any ticket exists, and it would stop a simple run as soon as the ticket is filed. Both symptoms are the opposite of what this check produces.",
+    "D": "A counter knows nothing about the state of the work: it cuts complex runs off while `stop_reason` is still `tool_use` and keeps sending requests after `end_turn`. The loop should follow `stop_reason`, with a cap only as a safety net whose hit counts as a failure."
+   },
+   "traps": {
+    "A": "«верная проверка принята за причину (correct check mistaken for the bug)»: выход по `end_turn` не даёт ни одного из двух симптомов",
+    "B": "«текст в ответе как признак завершения (assistant text as a completion indicator)»: объясняет ранний обрыв, но не лишние запросы после тикета",
+    "C": "«событие предметной области вместо stop_reason (domain event instead of stop_reason)»: выход по тикету дал бы обратную картину"
+   },
+   "rule_ru": "Цикл управляется полем `stop_reason`: `tool_use` — выполнить инструмент и продолжить, `end_turn` — завершить. Счётчик итераций как главный стоп (iteration cap as the primary stopping mechanism) обрывает сложные случаи и шлёт лишние запросы в простых; лимит — только страховка от зацикливания, его срабатывание — сбой, а не успех. Маркер в тексте и наличие текста — тоже не сигналы завершения.",
+   "trap": "«текст в ответе как признак завершения (assistant text as a completion indicator)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#model-responses-with-tools",
+    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#quick-reference",
+    "https://code.claude.com/docs/en/agent-sdk/agent-loop#turns-and-budget"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "CI-агент разбирает упавшие ночные сборки: читает логи, ищет по прошлым инцидентам и заводит тикет. На сложных сбоях прогон заканчивается с пометкой «разобрано», хотя последний ответ Claude всё ещё запрашивает инструмент, а тикета не существует. На простых цикл продолжает отправлять запросы после того, как тикет заведён, и Claude отвечает на каждый однострочным текстом и `stop_reason: \"end_turn\"`. Какое условие выхода из цикла объясняет оба симптома?",
+   "options_ru": {
+    "A": "Цикл завершается, когда `stop_reason` ответа — `end_turn`",
+    "B": "Цикл завершается, когда `content` ответа содержит блок `text`",
+    "C": "Цикл завершается, когда инструмент `file_ticket` вернул ID тикета",
+    "D": "Цикл завершается после фиксированного числа итераций"
+   },
+   "why_ru": {
+    "A": "С такой проверкой цикл продолжался бы, пока Claude запрашивает инструменты, и остановился бы на первом же `end_turn`. Ни один симптом не подходит: сложные прогоны шли бы до тех пор, пока Claude не закончит, а простые завершались бы сразу после тикета.",
+    "B": "Текстовый блок перед вызовом инструмента мог бы досрочно завершить сложный прогон, но в простых прогонах первый же однострочный ответ тоже завершил бы цикл. Запросы, которые продолжаются после таких ответов, исключают эту проверку.",
+    "C": "Выход, привязанный к тикету, не остановил бы прогон до появления тикета и остановил бы простой прогон, как только тикет заведён. Оба симптома противоположны тому, что даёт эта проверка.",
+    "D": "Счётчик ничего не знает о состоянии работы: он обрывает сложные прогоны, пока `stop_reason` всё ещё `tool_use`, и продолжает отправлять запросы после `end_turn`. Цикл должен ориентироваться на `stop_reason`, а лимит итераций (iteration cap) — только страховка, срабатывание которой считается сбоем."
+   }
+  },
+  {
+   "id": "q0233",
+   "v": 1,
+   "domain": "D5",
+   "ts": "5.1",
+   "objective": "O7",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "Your extraction service validates Claude's JSON in code. When validation fails, it sends a new Messages API request containing only the error text, such as 'line items do not sum to the total', and asks for a corrected record. The corrected records contain values found nowhere in the source invoice. Which change fixes the retry?",
+   "options": {
+    "A": "Make the fields that failed validation nullable in the extraction schema",
+    "B": "Include the invoice, the rejected record, and the validation message in the retry request",
+    "C": "Send records that fail validation to a human review queue without another request",
+    "D": "Add few-shot examples of corrected invoice records to the prompt of the retry request"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "A nullable field lets Claude return `null` when the document holds no value for it. Here the invoice holds the values; the retry invents them because the invoice is not in the request, and nulls would only replace the corrections.",
+    "B": "By default the Messages API is stateless: each request is answered from what that request contains. The retry therefore has to carry the source document, the earlier output and the exact error, so the correction is grounded in the invoice.",
+    "C": "Human review suits records that a retry cannot fix, such as values absent from the source. Here the source has them, and the retry fails only because the request leaves the invoice out, which code can correct.",
+    "D": "Examples show the shape of a good correction, but the values are wrong because this invoice is missing from the request. Claude cannot correct against a document it was not given, whatever the examples look like."
+   },
+   "traps": {
+    "A": "«решает другую проблему (solves a different problem)»: nullable спасает, когда значения нет в документе, а здесь самого документа нет в запросе",
+    "C": "«остановиться вместо направить (stop instead of redirect)»: запись уходит человеку, хотя повтор с документом её исправит",
+    "D": "«примеры вместо недостающего входа (few-shot examples instead of the missing input)»: примеры задают форму, а не возвращают документ"
+   },
+   "rule_ru": "Messages API по умолчанию не хранит состояние (stateless): модель видит только то, что пришло в текущем запросе. Повтор после ошибки (retry with error feedback) должен нести исходный документ, прошлый ответ и конкретную ошибку — иначе модель выдумывает значения.",
+   "trap": "«решает другую проблему (solves a different problem)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/working-with-messages#multiple-conversational-turns"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ваш сервис извлечения данных валидирует JSON от Claude в коде. Когда валидация не проходит, он отправляет новый запрос к Messages API, содержащий только текст ошибки, например «line items do not sum to the total», и просит исправленную запись. В исправленных записях есть значения, которых нет нигде в исходном счёте. Какое изменение исправляет повторную попытку?",
+   "options_ru": {
+    "A": "Сделать в схеме извлечения поля, не прошедшие валидацию, допускающими null (nullable)",
+    "B": "Включить в запрос повторной попытки счёт, отклонённую запись и сообщение валидации",
+    "C": "Отправлять записи, не прошедшие валидацию, в очередь на проверку человеком без ещё одного запроса",
+    "D": "Добавить в промпт запроса повторной попытки few-shot примеры исправленных записей счетов"
+   },
+   "why_ru": {
+    "A": "Поле, допускающее null (nullable), позволяет Claude вернуть `null`, когда в документе нет значения для него. Здесь значения в счёте есть; повторная попытка их выдумывает, потому что счёта нет в запросе, а null лишь заняли бы место исправлений.",
+    "B": "По умолчанию Messages API не хранит состояние (stateless): ответ на каждый запрос строится из того, что содержит сам этот запрос. Поэтому повторная попытка должна нести исходный документ, предыдущий вывод и точную ошибку — тогда исправление опирается на счёт.",
+    "C": "Проверка человеком подходит для записей, которые повторная попытка исправить не может, например когда значений нет в источнике. Здесь они в источнике есть, а повторная попытка не удаётся лишь потому, что в запросе нет счёта, — это может исправить код.",
+    "D": "Примеры показывают, как выглядит хорошее исправление, но значения неверны потому, что в запросе нет этого счёта. Claude не может исправлять по документу, который ему не дали, какими бы ни были примеры."
+   }
+  },
+  {
+   "id": "q0234",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.1",
+   "objective": "O7",
+   "scenario": "devprod",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "A codebase-exploration agent runs on the Messages API with a hand-written loop that executes each requested `Grep` call. Logs show that every request's `messages` array holds the engineer's question, the text of Claude's earlier responses, and 'Continue' user messages. Claude keeps requesting the identical `Grep` call. Which change fixes this?",
+   "options": {
+    "A": "Append each response's full `content`, then a `user` message with the `tool_result` blocks",
+    "B": "Trim each `Grep` output to the matching lines before it is added to `messages`",
+    "C": "Have the agent record each search and its findings in a scratchpad file",
+    "D": "Add an iteration cap and record the run as failed when the loop reaches it"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "Claude sees only what the request contains. With no `tool_use` blocks and no `tool_result` blocks in `messages`, no search appears to have happened, so Claude asks again. The loop must append the whole assistant content and the results.",
+    "B": "Trimming reduces what a tool result costs once it is in the history. This loop adds no tool results to `messages` at all, so there is nothing to trim and Claude still sees a conversation without any search.",
+    "C": "A scratchpad file keeps findings through a long session, but Claude learns its contents only through another tool call. The loop drops every tool result, so the notes would be as invisible as the search output.",
+    "D": "A cap ends the repetition and the task with it: the engineer's question stays unanswered. The loop is not running away by chance; it withholds the results Claude needs in order to move on."
+   },
+   "traps": {
+    "B": "«решает другую проблему (solves a different problem)»: обрезать нечего — результаты вообще не попадают в историю",
+    "C": "«инфраструктура раньше первого шага (over-engineering before the first step)»: блокнот не поможет, пока цикл выбрасывает результаты инструментов",
+    "D": "«остановиться вместо направить (stop instead of redirect)»: повторы прекратятся вместе с задачей"
+   },
+   "rule_ru": "История цикла — целиком: ответ `assistant` с блоками `tool_use` без изменений и следом сообщение `user` с блоками `tool_result` (тот же `tool_use_id`). API по умолчанию не хранит состояние (stateless): чего нет в `messages`, того для Claude не было, и он повторяет вызов.",
+   "trap": "«решает другую проблему (solves a different problem)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-results-from-client-tools",
+    "https://platform.claude.com/docs/en/build-with-claude/working-with-messages#multiple-conversational-turns",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/build-a-tool-using-agent#ring-2-the-agentic-loop"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Агент исследования кодовой базы работает на Messages API с написанным вручную циклом, который выполняет каждый запрошенный вызов `Grep`. Логи показывают, что массив `messages` каждого запроса содержит вопрос инженера, текст предыдущих ответов Claude и сообщения user «Continue». Claude раз за разом запрашивает один и тот же вызов `Grep`. Какое изменение это исправляет?",
+   "options_ru": {
+    "A": "Добавлять полный `content` каждого ответа, затем сообщение `user` с блоками `tool_result`",
+    "B": "Обрезать каждый вывод `Grep` до совпавших строк перед добавлением в `messages`",
+    "C": "Пусть агент записывает каждый поиск и его находки в scratchpad-файл",
+    "D": "Добавить лимит итераций и записывать прогон как неудавшийся, когда цикл его достигает"
+   },
+   "why_ru": {
+    "A": "Claude видит только то, что содержит запрос. Когда в `messages` нет ни блоков `tool_use`, ни блоков `tool_result`, всё выглядит так, будто никакого поиска не было, и Claude запрашивает его снова. Цикл должен добавлять содержимое ответа assistant целиком и результаты.",
+    "B": "Обрезка уменьшает то, во что обходится результат инструмента, когда он уже в истории. Этот цикл вообще не добавляет результаты инструментов в `messages`, так что обрезать нечего, а Claude по-прежнему видит разговор без единого поиска.",
+    "C": "Scratchpad-файл сохраняет находки на протяжении долгой сессии, но Claude узнаёт его содержимое только через ещё один вызов инструмента. Цикл отбрасывает каждый результат инструмента, так что заметки были бы так же невидимы, как и вывод поиска.",
+    "D": "Лимит прекращает повторение, а вместе с ним и задачу: вопрос инженера остаётся без ответа. Цикл зацикливается не случайно: он не передаёт результаты, которые нужны Claude, чтобы двигаться дальше."
+   }
+  },
+  {
+   "id": "q0235",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.1",
+   "objective": "O7",
+   "scenario": "ci",
+   "select": 1,
+   "difficulty": 1,
+   "stem": "Your CI agent calls the Messages API directly. Claude's response contains a `tool_use` block for `run_tests`, and your code has executed the test suite. In the next request, where does the `tool_result` block with the test output go?",
+   "options": {
+    "A": "In an `assistant` message",
+    "B": "In the `tools` parameter",
+    "C": "In a `user` message",
+    "D": "In the `system` parameter"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "`assistant` messages carry what Claude generated, including its `tool_use` blocks. The result is produced by your code, so it belongs to the `user` side of the conversation and not in a turn attributed to Claude.",
+    "B": "The `tools` parameter holds tool definitions: name, description and input schema. The output of one particular call is conversation content tied to that call by `tool_use_id`, not part of a definition.",
+    "C": "Tool results travel in the `user` turn: a `tool_result` block whose `tool_use_id` matches the call, in the message that directly follows the assistant message with the `tool_use` block. The Claude API has no separate `tool` role.",
+    "D": "The system prompt holds standing instructions, and text placed there is not linked to the pending call by `tool_use_id`. In the message history the call would remain without its result."
+   },
+   "traps": {
+    "A": "«не та роль (wrong role)»: результат приносит ваш код — это ход `user`",
+    "B": "«определение инструмента вместо результата (tool definition instead of tool result)»: `tools` описывает инструменты, а не хранит вывод вызова",
+    "D": "«результат вне истории (result outside the message history)»: без `tool_use_id` вызов остаётся без ответа"
+   },
+   "rule_ru": "Структура сообщений (message structure): `tool_use` — в сообщении `assistant`, `tool_result` — в следующем за ним сообщении `user`, связь по `tool_use_id`. Отдельной роли `tool` в Claude API нет.",
+   "trap": "«не та роль (wrong role)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-results-from-client-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ваш CI-агент вызывает Messages API напрямую. Ответ Claude содержит блок `tool_use` для `run_tests`, и ваш код выполнил набор тестов. Куда в следующем запросе помещается блок `tool_result` с выводом тестов?",
+   "options_ru": {
+    "A": "В сообщение `assistant`",
+    "B": "В параметр `tools`",
+    "C": "В сообщение `user`",
+    "D": "В параметр `system`"
+   },
+   "why_ru": {
+    "A": "Сообщения `assistant` несут то, что сгенерировал Claude, включая его блоки `tool_use`. Результат создан вашим кодом, поэтому он относится к стороне `user` в разговоре, а не к ходу, приписанному Claude.",
+    "B": "Параметр `tools` содержит определения инструментов: имя, описание и входную схему. Вывод одного конкретного вызова — это содержимое разговора, привязанное к этому вызову через `tool_use_id`, а не часть определения.",
+    "C": "Результаты инструментов передаются в ходе (turn) `user`: блок `tool_result`, у которого `tool_use_id` совпадает с вызовом, — в сообщении, которое идёт сразу за сообщением assistant с блоком `tool_use`. Отдельной роли `tool` в Claude API нет.",
+    "D": "Системный промпт содержит постоянные инструкции, а помещённый туда текст не связан с ожидающим вызовом через `tool_use_id`. В истории сообщений вызов остался бы без своего результата."
+   }
+  },
+  {
+   "id": "q0236",
+   "v": 1,
+   "domain": "D5",
+   "ts": "5.1",
+   "objective": "O7",
+   "scenario": "ci",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A CI agent investigates failing builds through a `get_build_log` tool that returns the complete log, about 3,000 lines per call. Every request resends the whole conversation, and by the tenth call the requests approach the context window limit, although a diagnosis needs only a few dozen lines scattered through each log. Which change addresses this?",
+   "options": {
+    "A": "Filter each log in the tool wrapper and return only the failing tests and error lines",
+    "B": "Add `start_line` and `end_line` parameters and let Claude request the range it needs",
+    "C": "Add a `cache_control` breakpoint at the end of the conversation in each request",
+    "D": "Tell Claude in the system prompt to read only the failure lines of each build log"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "Every tool result stays in the history and is resent with each request, so its size is paid again on every turn. Filtering the output in code before it becomes a `tool_result` keeps only what the next step needs.",
+    "B": "Claude cannot know which lines matter before it has read them. The relevant lines are scattered, so it has to request range after range, and all 3,000 lines end up in `messages` again, now with extra round trips.",
+    "C": "Prompt caching lowers the price of tokens that are sent again; it does not reduce the number of tokens in the context window. The full logs keep accumulating toward the limit.",
+    "D": "The instruction changes what Claude attends to, not what is sent. All 3,000 lines of every log still sit in `messages` and count toward the context window on each request."
+   },
+   "traps": {
+    "B": "«тот же объём по частям (same volume in pieces)»: диапазоны делят журнал, но читать придётся все",
+    "C": "«кэш как экономия контекста (prompt cache mistaken for context savings)»: кэш снижает цену токенов, а не их число",
+    "D": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: лишние строки всё равно уходят в каждом запросе"
+   },
+   "rule_ru": "Результаты инструментов остаются в истории и уходят в каждом запросе заново, поэтому лишнее отрезает код до того, как ответ станет `tool_result` (trimming verbose tool outputs). Просьба в промпте и кэш (prompt caching) не уменьшают число токенов в контексте, а выдача журнала по диапазонам строк приносит тот же объём по частям.",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context",
+    "https://platform.claude.com/docs/en/build-with-claude/context-windows#how-the-context-window-works"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "CI-агент расследует падающие сборки через инструмент `get_build_log`, который возвращает лог целиком — около 3000 строк за вызов. Каждый запрос заново отправляет весь разговор, и к десятому вызову запросы приближаются к пределу контекстного окна, хотя для диагноза нужны лишь несколько десятков строк, разбросанных по каждому логу. Какое изменение решает эту проблему?",
+   "options_ru": {
+    "A": "Фильтровать каждый лог в обёртке инструмента и возвращать только упавшие тесты и строки с ошибками",
+    "B": "Добавить параметры `start_line` и `end_line` и позволить Claude запрашивать нужный ему диапазон",
+    "C": "Добавлять в каждом запросе точку кеширования (breakpoint) `cache_control` в конец разговора",
+    "D": "Указать Claude в системном промпте читать в каждом логе сборки только строки со сбоями"
+   },
+   "why_ru": {
+    "A": "Каждый результат инструмента остаётся в истории и заново отправляется с каждым запросом, поэтому за его размер приходится платить снова на каждом ходе. Фильтрация вывода в коде до того, как он станет `tool_result`, оставляет только то, что нужно следующему шагу.",
+    "B": "Claude не может знать, какие строки важны, пока их не прочитал. Нужные строки разбросаны, поэтому ему приходится запрашивать диапазон за диапазоном, и все 3000 строк снова оказываются в `messages` — теперь ещё и с лишними обменами запросом и ответом (round trips).",
+    "C": "Кеширование промптов (prompt caching) снижает цену токенов, которые отправляются повторно; число токенов в контекстном окне оно не уменьшает. Полные логи продолжают накапливаться, приближаясь к пределу.",
+    "D": "Инструкция меняет то, на что Claude обращает внимание, а не то, что отправляется. Все 3000 строк каждого лога по-прежнему лежат в `messages` и засчитываются в контекстное окно при каждом запросе."
+   }
+  },
+  {
+   "id": "q0237",
+   "v": 1,
+   "domain": "D5",
+   "ts": "5.1",
+   "objective": "O7",
+   "scenario": "devprod",
+   "select": 1,
+   "difficulty": 1,
+   "stem": "You are building a multi-turn chat for engineers on the Messages API, using standard requests without beta features. On the fifth turn, Claude must take the first four exchanges into account. What makes that possible in your code?",
+   "options": {
+    "A": "Your code resends the earlier user and assistant messages in the `messages` array",
+    "B": "Your code passes the first result's `session_id` in the `resume` option of later calls",
+    "C": "Your code marks the system prompt with a `cache_control` breakpoint on each request",
+    "D": "Your code sends the same `metadata.user_id` value with every request of the conversation"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "By default the Messages API is stateless: it keeps nothing between requests. The application holds the conversation and sends the full history, each earlier user and assistant message, with every new request.",
+    "B": "`resume` with a session ID belongs to the Agent SDK, which writes each session's history to disk and loads it again. Standard Messages API requests have no such option: nothing is kept between calls unless your code sends it.",
+    "C": "Prompt caching reduces the cost and processing time of a prefix that you send again. It does not supply messages you leave out, so the earlier turns must still be part of the request.",
+    "D": "`metadata.user_id` is an opaque identifier of the end user, and Anthropic may use it to detect abuse. It does not link requests into a conversation, and no earlier messages are retrieved through it."
+   },
+   "traps": {
+    "B": "«механизм из другого продукта (mechanism from another product)»: `resume` и `session_id` — это Agent SDK, а не Messages API",
+    "C": "«кэш как память (prompt cache mistaken for memory)»: кэш удешевляет повторно присланный префикс, но не хранит диалог",
+    "D": "«идентификатор как память (identifier mistaken for memory)»: `metadata.user_id` не связывает запросы в диалог"
+   },
+   "rule_ru": "Messages API по умолчанию не хранит состояние (stateless): историю держит приложение и отправляет её целиком в каждом запросе (full conversation history). Идентификаторы и кэш память не заменяют, а возобновление по `session_id` (session resume) — механизм Agent SDK.",
+   "trap": "«кэш как память (prompt cache mistaken for memory)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/working-with-messages#multiple-conversational-turns",
+    "https://platform.claude.com/docs/en/api/messages/create",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-caching#how-prompt-caching-works",
+    "https://code.claude.com/docs/en/agent-sdk/sessions"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Вы создаёте для инженеров многоходовой чат (multi-turn) на Messages API, используя стандартные запросы без бета-функций. На пятом ходе Claude должен учитывать первые четыре обмена репликами. Что в вашем коде делает это возможным?",
+   "options_ru": {
+    "A": "Ваш код заново отправляет предыдущие сообщения user и assistant в массиве `messages`",
+    "B": "Ваш код передаёт `session_id` первого результата в опции `resume` последующих вызовов",
+    "C": "Ваш код в каждом запросе помечает системный промпт точкой кеширования (breakpoint) `cache_control`",
+    "D": "Ваш код отправляет одно и то же значение `metadata.user_id` с каждым запросом разговора"
+   },
+   "why_ru": {
+    "A": "По умолчанию Messages API не хранит состояние (stateless): между запросами он ничего не сохраняет. Разговор хранит приложение, и оно отправляет полную историю — каждое предыдущее сообщение user и assistant — с каждым новым запросом.",
+    "B": "`resume` с ID сессии относится к Agent SDK, который записывает историю каждой сессии на диск и загружает её снова. У стандартных запросов Messages API такой опции нет: между вызовами ничего не сохраняется — есть только то, что отправляет ваш код.",
+    "C": "Кеширование промптов (prompt caching) снижает стоимость и время обработки префикса, который вы отправляете повторно. Оно не подставляет сообщения, которые вы не отправили, поэтому предыдущие ходы всё равно должны входить в запрос.",
+    "D": "`metadata.user_id` — непрозрачный идентификатор конечного пользователя, и Anthropic может использовать его для выявления злоупотреблений. Он не связывает запросы в разговор, и никакие предыдущие сообщения по нему не извлекаются."
+   }
+  },
+  {
+   "id": "q0238",
+   "v": 1,
+   "domain": "D5",
+   "ts": "5.1",
+   "objective": "O7",
+   "scenario": "support",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "A support conversation about two orders runs past sixty turns. Because the full history is resent with every request, your code now replaces older turns with a summary. Afterwards the agent quotes a refund of 'about $200', although the customer was promised $184.50 by March 3. Which change addresses this while keeping requests small?",
+   "options": {
+    "A": "Resend the complete history and add a `cache_control` breakpoint to its stable prefix",
+    "B": "Place the summary at the start of each request, ahead of the most recent turns",
+    "C": "Have code trim each order lookup result to the fields the customer asked about",
+    "D": "Have code copy exact amounts, dates, and order IDs into a facts block in each request"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "Caching lowers the cost of a repeated prefix, not its size: the full history fills the context window again, and accuracy and recall degrade as the token count grows. The numbers return, but the requests are no longer small.",
+    "B": "Position matters when information is present but buried in a long input. Here the summary no longer contains $184.50 or March 3, so moving it to the start gives prominence to a text that has already lost the values.",
+    "C": "Trimming tool results limits what each lookup adds to the history. The promise was made in the conversation and blurred when older turns were summarized, so smaller lookup results do not bring the amount or the date back.",
+    "D": "Summaries blur exact values. Facts that must stay exact are extracted by code into a structured block and sent with each request outside the summarized history, so summarization can keep shrinking the rest without touching them."
+   },
+   "traps": {
+    "A": "«вся история без управления ростом (full history with no growth management)»: кэш удешевляет префикс, но запросы снова растут к пределу окна",
+    "B": "«изменение только в подаче (presentation-only change)»: значений в пересказе уже нет, перестановка их не вернёт",
+    "C": "«решает другую проблему (solves a different problem)»: обрезка результатов инструментов не возвращает то, что размыл пересказ"
+   },
+   "rule_ru": "Историю отправляют в каждом запросе, поэтому её рост приходится сдерживать, а пересказ (progressive summarization) размывает суммы и даты. Точные значения код выносит в блок фактов дела (case facts) и добавляет его в каждый запрос вне сжимаемой истории.",
+   "trap": "«изменение только в подаче (presentation-only change)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/compaction",
+    "https://platform.claude.com/docs/en/build-with-claude/context-windows#how-the-context-window-works",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#state-management-best-practices",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context",
+    "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Разговор в поддержке о двух заказах перевалил за шестьдесят ходов. Поскольку полная история заново отправляется с каждым запросом, ваш код теперь заменяет старые ходы сводкой. После этого агент называет сумму возврата «около $200», хотя клиенту обещали $184.50 к 3 марта. Какое изменение решает эту проблему и при этом сохраняет запросы небольшими?",
+   "options_ru": {
+    "A": "Заново отправлять полную историю и добавить точку кеширования (breakpoint) `cache_control` на её стабильный префикс",
+    "B": "Помещать сводку в начало каждого запроса, перед самыми последними ходами",
+    "C": "Пусть код обрезает каждый результат поиска заказа до полей, о которых спрашивал клиент",
+    "D": "Пусть код копирует точные суммы, даты и ID заказов в блок фактов в каждом запросе"
+   },
+   "why_ru": {
+    "A": "Кеширование снижает стоимость повторяемого префикса, но не его размер: полная история снова заполняет контекстное окно (context window), а точность и припоминание (recall) ухудшаются по мере роста числа токенов. Цифры возвращаются, но запросы перестают быть небольшими.",
+    "B": "Положение важно, когда информация есть, но затеряна в длинном входе. Здесь сводка уже не содержит ни $184.50, ни 3 марта, так что перенос её в начало выдвигает на видное место текст, который уже потерял эти значения.",
+    "C": "Обрезка результатов инструментов ограничивает то, что каждый поиск добавляет в историю. Обещание было дано в разговоре и размылось, когда старые ходы были сжаты в сводку, поэтому уменьшение результатов поиска не возвращает ни сумму, ни дату.",
+    "D": "Сводки размывают точные значения. Факты, которые должны оставаться точными, код извлекает в структурированный блок и отправляет с каждым запросом вне сжатой в сводку истории, так что суммаризация (summarization) может и дальше сокращать остальное, не затрагивая их."
+   }
+  }
+ ]
+}
