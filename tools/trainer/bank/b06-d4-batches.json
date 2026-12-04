@@ -1,0 +1,545 @@
+{
+ "batch": "b06",
+ "title": "D4: синхронный API или Message Batches",
+ "questions": [
+  {
+   "id": "q0161",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "ci",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "During an incident, a deployment pipeline step has Claude draft the rollback plan from the failed deploy's logs, and the rollback cannot start until the on-call engineer has the plan. To cut cost, finance has asked that every pipeline step move to the Message Batches API. How should this step call Claude?",
+   "options": {
+    "A": "Submit the logs as a batch with the pipeline run ID as `custom_id` and match the plan by it",
+    "B": "Call the Messages API at every deploy and keep the drafted plan on file until it is needed",
+    "C": "Call the Messages API from the step and show the plan from that response",
+    "D": "Add the logs to one nightly batch and file the drafted plans the next morning"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "`custom_id` only ties a result to its request; it does not make a batch faster. Most batches end within an hour, but processing may take up to 24 hours with no latency guarantee, and the rollback would wait all that time.",
+    "B": "At deploy time there are no failure logs to draft from, so a plan written then is not the plan this incident needs. It also pays for a call on every deploy, although finance asked for lower cost.",
+    "C": "The rollback is blocked until the plan exists, so the call has to return the answer itself. The synchronous Messages API responds as soon as generation finishes; a 50% discount does not justify a wait of up to 24 hours with no guarantee.",
+    "D": "A nightly batch suits plans nobody is waiting for. Here the rollback is held until the plan exists, so sending the logs at night and reading the results the next morning leaves the incident open for hours."
+   },
+   "traps": {
+    "A": "«типичное время вместо гарантии (typical latency instead of a guaranteed SLA)»: `custom_id` только связывает запрос с результатом, а пакет даже из одного запроса может идти до 24 часов",
+    "B": "«решает другую проблему (solves a different problem)»: до сбоя логов ещё нет, а вызов на каждый деплой расход только увеличивает",
+    "D": "«скидка вместо требования к задержке (discount over the latency requirement)»: пакет ради экономии там, где результата ждут"
+   },
+   "rule_ru": "Если человек или процесс стоит и ждёт ответа (blocking workflow), нужен синхронный Messages API: результат читают прямо из ответа на вызов. У Message Batches API нет гарантии задержки (no latency SLA): до 24 часов даже для одного запроса.",
+   "trap": "«типичное время вместо гарантии (typical latency instead of a guaranteed SLA)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#batch-limitations",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#faq",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#retrieving-batch-results"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Во время инцидента шаг конвейера деплоя поручает Claude составить план отката по логам неудавшегося деплоя, и откат не может начаться, пока дежурный инженер не получит этот план. Чтобы сократить расходы, финансовый отдел попросил перевести каждый шаг конвейера на Message Batches API. Как этот шаг должен вызывать Claude?",
+   "options_ru": {
+    "A": "Отправлять логи пакетом с ID запуска конвейера в качестве `custom_id` и сопоставлять план по нему",
+    "B": "Вызывать Messages API при каждом деплое и держать составленный план в архиве, пока он не понадобится",
+    "C": "Вызывать Messages API из шага и показывать план из ответа на этот вызов",
+    "D": "Добавлять логи в один ночной пакет и отправлять составленные планы в архив на следующее утро"
+   },
+   "why_ru": {
+    "A": "`custom_id` только связывает результат с его запросом; пакет от этого быстрее не становится. Большинство пакетов завершается в течение часа, но обработка может занять до 24 часов без гарантии по задержке (no latency guarantee), и всё это время откат будет ждать.",
+    "B": "В момент деплоя ещё нет логов сбоя, по которым можно составить план, поэтому написанный тогда план — не тот, что нужен для этого инцидента. Кроме того, за вызов придётся платить при каждом деплое, хотя финансовый отдел просил снизить расходы.",
+    "C": "Откат заблокирован, пока нет плана, поэтому ответ должен вернуть сам вызов. Синхронный (synchronous) Messages API отвечает, как только заканчивается генерация; скидка 50% не оправдывает ожидания до 24 часов без гарантии.",
+    "D": "Ночной пакет подходит для планов, которых никто не ждёт. Здесь откат задержан, пока нет плана, поэтому если отправлять логи ночью, а результаты читать на следующее утро, инцидент останется открытым на часы."
+   }
+  },
+  {
+   "id": "q0162",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A batch of 8,000 purchase-order extraction requests has ended. Each order has its own order number, and one invoice can cover several orders. The loader pairs result lines with submitted orders by position, and some totals land on the wrong orders. What should the loader match on instead?",
+   "options": {
+    "A": "The `custom_id` of each result, set to the invoice number",
+    "B": "The `custom_id` of each result, set to the order number",
+    "C": "The `id` field of each returned `message` object",
+    "D": "The invoice number Claude repeats in its output"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "`custom_id` is the right field, but its value must be unique for each request in the batch. One invoice can cover several orders, so an invoice number cannot tell their results apart.",
+    "B": "Results may come back in any sequence, so position says nothing. Each result repeats the `custom_id` its request was submitted with, and that value must be unique within the batch — the order number is, so match on it.",
+    "C": "The message `id` is generated by the API when a response is created, so it is unknown at submission and cannot be tied to an order in advance; a request that errored has no message at all.",
+    "D": "Asking Claude to repeat a number depends on the model copying it correctly from a scan and yields nothing for requests that errored or expired; an invoice number would also be the same for several orders."
+   },
+   "traps": {
+    "A": "«не уникальное значение (non-unique value)»: поле верное, но `custom_id` обязан быть уникальным в пакете, а номер счёта общий для нескольких заказов",
+    "C": "«соседнее поле (neighbouring field)»: `id` сообщения создаёт API, заранее он неизвестен, а у упавшего запроса сообщения нет",
+    "D": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: номер в ответе модели вместо поля API"
+   },
+   "rule_ru": "Результаты пакета приходят в любом порядке (order is not guaranteed): запрос и результат связывает только `custom_id` — свой идентификатор, уникальный для каждого запроса в пакете (unique within the batch). Позиция строки и `id` сообщения для этого не годятся.",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#retrieving-batch-results",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#prepare-and-create-your-batch",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#troubleshooting-common-issues",
+    "https://platform.claude.com/docs/en/api/messages/batches/create",
+    "https://platform.claude.com/docs/en/api/messages/batches/retrieve"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Пакет из 8000 запросов на извлечение из заказов на закупку завершился. У каждого заказа свой номер заказа, а один счёт может охватывать несколько заказов. Загрузчик сопоставляет строки результатов с отправленными заказами по позиции, и некоторые итоговые суммы попадают не к тем заказам. По чему загрузчику следует сопоставлять вместо этого?",
+   "options_ru": {
+    "A": "По `custom_id` каждого результата, в который записан номер счёта",
+    "B": "По `custom_id` каждого результата, в который записан номер заказа",
+    "C": "По полю `id` каждого возвращённого объекта `message`",
+    "D": "По номеру счёта, который Claude повторяет в своём выводе"
+   },
+   "why_ru": {
+    "A": "`custom_id` — верное поле, но его значение должно быть уникальным для каждого запроса в пакете. Один счёт может охватывать несколько заказов, поэтому по номеру счёта их результаты не различить.",
+    "B": "Результаты могут прийти в любом порядке, поэтому позиция ни о чём не говорит. Каждый результат повторяет `custom_id`, с которым был отправлен его запрос, и это значение должно быть уникальным в пределах пакета (unique within the batch) — номер заказа уникален, поэтому сопоставлять нужно по нему.",
+    "C": "`id` сообщения генерирует API при создании ответа, поэтому в момент отправки он неизвестен и заранее привязать его к заказу нельзя; у запроса, завершившегося ошибкой, сообщения нет вообще.",
+    "D": "Просьба к Claude повторить номер зависит от того, верно ли модель перепишет его со скана, и ничего не даёт для запросов, которые завершились ошибкой или истекли (expired); к тому же номер счёта был бы одинаковым у нескольких заказов."
+   }
+  },
+  {
+   "id": "q0163",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "Every night a retailer extracts line items from about 30,000 supplier invoices through the Message Batches API, and buyers review the output at the end of the week. A new check needs each supplier's agreed payment terms, which the ERP returns for the supplier number stored with every invoice record. Which change fits this pipeline?",
+   "options": {
+    "A": "Define a `get_payment_terms` tool in each batch request and return its result when Claude calls it",
+    "B": "Run the extraction through synchronous Messages API calls with a `get_payment_terms` tool loop",
+    "C": "Submit one batch per tool round and fetch the requested payment terms from the ERP between batches",
+    "D": "Read each supplier's terms from the ERP before submission and write them into that request's prompt"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "A batch request is a single Messages call. When Claude calls a client tool, the result ends with `stop_reason: \"tool_use\"`, and no `tool_result` can be sent back during batch processing, so that request ends without the checked output.",
+    "B": "A synchronous tool loop would work, but it gives up the 50% batch discount on 30,000 invoices nobody waits for and adds a round trip per invoice for data the pipeline can look up beforehand.",
+    "C": "It works mechanically, but takes two batch cycles: a first batch whose results stop at each `tool_use`, then a second with the `tool_result` blocks, each up to 24 hours and re-sending every invoice — for a value the pipeline can look up itself.",
+    "D": "The supplier number is known before any request is sent, so the pipeline can fetch the terms itself. With the terms in the prompt, each request stays one independent call — exactly what batch processing handles, at batch pricing."
+   },
+   "traps": {
+    "A": "«свой инструмент внутри пакета (client tool inside a batch request)»: запрос закончится на `tool_use`, вернуть `tool_result` во время обработки некуда",
+    "B": "«синхронный API там, где ответа не ждут (synchronous API for a latency-tolerant job)»: цикл с инструментом и полная цена ради данных, известных заранее",
+    "C": "«инфраструктура раньше первого шага (over-engineering before the first step)»: два пакета подряд и повторная отправка всех счетов ради значения, которое конвейер может найти сам"
+   },
+   "rule_ru": "В пакете (Message Batches) каждый запрос — один независимый вызов без возврата `tool_result`. Данные, которые можно получить заранее по известному ключу, кладут в промпт до отправки (pre-fetch), а не отдают модели как клиентский инструмент (client tool).",
+   "trap": "«свой инструмент внутри пакета (client tool inside a batch request)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#how-the-message-batches-api-works",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#server-tools-and-the-agentic-loop",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#pricing",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#faq"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Каждую ночь ритейлер извлекает позиции примерно из 30 000 счетов поставщиков через Message Batches API, а закупщики просматривают результат в конце недели. Для новой проверки нужны согласованные условия оплаты каждого поставщика, которые ERP возвращает по номеру поставщика, хранящемуся вместе с каждой записью счёта. Какое изменение подходит этому конвейеру?",
+   "options_ru": {
+    "A": "Определить инструмент `get_payment_terms` в каждом запросе пакета и возвращать его результат, когда Claude его вызывает",
+    "B": "Выполнять извлечение синхронными вызовами Messages API с циклом вызовов инструмента `get_payment_terms`",
+    "C": "Отправлять по одному пакету на каждый круг вызова инструмента и между пакетами получать запрошенные условия оплаты из ERP",
+    "D": "Считывать условия каждого поставщика из ERP до отправки и вписывать их в промпт соответствующего запроса"
+   },
+   "why_ru": {
+    "A": "Запрос в пакете — это один вызов Messages. Когда Claude вызывает клиентский инструмент (client tool), результат заканчивается на `stop_reason: \"tool_use\"`, а отправить `tool_result` обратно во время обработки пакета нельзя, поэтому такой запрос завершается без вывода с выполненной проверкой.",
+    "B": "Синхронный цикл с инструментом работал бы, но он лишает 50%-ной скидки пакета на 30 000 счетов, которых никто не ждёт, и добавляет на каждый счёт лишний обмен запросом и ответом (round trip) ради данных, которые конвейер может найти заранее.",
+    "C": "Технически это работает, но требует двух циклов пакетной обработки: первый пакет, результаты которого останавливаются на каждом `tool_use`, затем второй — с блоками `tool_result`; каждый может идти до 24 часов, и каждый счёт приходится отправлять повторно — ради значения, которое конвейер может найти сам.",
+    "D": "Номер поставщика известен ещё до отправки любого запроса, поэтому конвейер может получить условия сам. Когда условия уже в промпте, каждый запрос остаётся одним независимым вызовом — именно с этим пакетная обработка (batch processing) и справляется, причём по пакетным ценам."
+   }
+  },
+  {
+   "id": "q0164",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "research",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A research assistant answers analysts' questions over a corpus of company filings by calling two tools your backend executes, `search_filings` and `read_filing`. A question takes five to eight tool rounds, and each call depends on what the previous one returned. Forty questions are queued every evening for the next morning. How should the nightly run call Claude?",
+   "options": {
+    "A": "Process each question in a synchronous Messages API loop, returning each tool result in turn",
+    "B": "Submit the questions as one batch with both tool definitions and collect the answers when it ends",
+    "C": "Submit one batch per tool round and execute the requested tool calls between the batches",
+    "D": "Load each question's filings into its prompt before submission and submit the questions as one batch"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "Client tools are executed by your code: Claude stops with `stop_reason: \"tool_use\"` and continues only when the next request carries the `tool_result`. A synchronous loop completes five to eight such rounds in minutes, so forty questions finish overnight.",
+    "B": "The batch worker does not execute your backend's tools. Each result would stop at the first `tool_use` block, because a batch request is one independent Messages call and cannot receive a `tool_result` while it is being processed.",
+    "C": "It works mechanically, but every round becomes a separate batch that may take up to 24 hours. Five to eight rounds could stretch over days, with no guarantee of answers by the next morning.",
+    "D": "Which filings matter is discovered step by step, each call depending on the previous result. The text a question needs cannot be selected in advance, and a whole corpus does not fit into a prompt."
+   },
+   "traps": {
+    "B": "«свой инструмент внутри пакета (client tool inside a batch request)»: клиентские инструменты пакет не выполняет, ответ остановится на `tool_use`",
+    "C": "«типичное время вместо гарантии (typical latency instead of a guaranteed SLA)»: каждый круг — отдельный пакет и до 24 часов ожидания",
+    "D": "«решает другую проблему (solves a different problem)»: подставить данные заранее можно, только когда известно, какие понадобятся"
+   },
+   "rule_ru": "Многоходовый цикл со своими инструментами (multi-turn tool loop, client tools) в один запрос пакета не помещается: после `tool_use` нужен новый запрос с `tool_result`. Такого агента запускают через синхронный Messages API, даже если ответа никто не ждёт сразу.",
+   "trap": "«свой инструмент внутри пакета (client tool inside a batch request)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#how-the-message-batches-api-works",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#server-tools-and-the-agentic-loop"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Исследовательский ассистент отвечает на вопросы аналитиков по корпусу отчётов компаний, вызывая два инструмента, которые выполняет ваш бэкенд: `search_filings` и `read_filing`. На один вопрос уходит от пяти до восьми кругов вызова инструментов (tool rounds), и каждый вызов зависит от того, что вернул предыдущий. Каждый вечер в очередь ставят сорок вопросов — к следующему утру. Как ночной запуск должен вызывать Claude?",
+   "options_ru": {
+    "A": "Обрабатывать каждый вопрос в синхронном цикле Messages API, возвращая каждый результат инструмента по очереди",
+    "B": "Отправлять вопросы одним пакетом с определениями обоих инструментов и забирать ответы, когда он завершится",
+    "C": "Отправлять по одному пакету на каждый круг вызова инструментов и между пакетами выполнять запрошенные вызовы инструментов",
+    "D": "До отправки загружать в промпт каждого вопроса относящиеся к нему отчёты и отправлять вопросы одним пакетом"
+   },
+   "why_ru": {
+    "A": "Клиентские инструменты (client tools) выполняет ваш код: Claude останавливается с `stop_reason: \"tool_use\"` и продолжает, только когда следующий запрос приносит `tool_result`. Синхронный цикл проходит пять–восемь таких кругов за минуты, поэтому сорок вопросов будут готовы за ночь.",
+    "B": "Обработчик пакета не выполняет инструменты вашего бэкенда. Каждый результат остановился бы на первом блоке `tool_use`, потому что запрос в пакете — это один независимый вызов Messages, и получить `tool_result`, пока он обрабатывается, он не может.",
+    "C": "Технически это работает, но каждый круг становится отдельным пакетом, который может занять до 24 часов. Пять–восемь кругов могут растянуться на дни, без гарантии, что ответы будут к следующему утру.",
+    "D": "Какие отчёты важны, выясняется шаг за шагом: каждый вызов зависит от предыдущего результата. Текст, нужный для вопроса, нельзя отобрать заранее, а весь корпус в промпт не помещается."
+   }
+  },
+  {
+   "id": "q0165",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "devprod",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "A Claude-written digest of the previous day's build failures must be on engineers' dashboards by 08:00, when the daily triage starts. The build system finishes its daily log export at 05:00, and the digest needs about 2,000 requests, one per failure. Because the job is nightly and unattended, the lead suggests the Message Batches API. Which design fits?",
+   "options": {
+    "A": "Send the requests to the Messages API after the export finishes and collect the responses",
+    "B": "Submit the requests as one batch after the export finishes and poll until the batch has ended",
+    "C": "Split the requests into twenty batches after the export finishes and merge their results as they end",
+    "D": "Send each request to the Messages API when an engineer first opens that failure on the dashboard"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "Only three hours separate the export from the deadline, less than the 24 hours a batch may take. Synchronous calls return within seconds each, so 2,000 requests sent concurrently finish well inside the window, at standard prices.",
+    "B": "Most batches end within an hour, but nothing guarantees it: processing may run for up to 24 hours. Polling only reports the status, so on a slow night the digest is missing at 08:00.",
+    "C": "Smaller batches may end sooner, since processing time depends on batch size and demand, but each still runs without a latency guarantee and may take up to 24 hours. Splitting does not bound the worst case.",
+    "D": "The API is the right one, but the timing is not: nothing is generated until someone opens a failure, so at 08:00 the triage starts without a digest and every failure is summarized only while the meeting runs."
+   },
+   "traps": {
+    "B": "«ночная задача — значит пакет (nightly job means batch)»: до срока всего 3 часа, а пакет — до 24 часов без гарантии",
+    "C": "«дробление вместо гарантии срока (splitting instead of a latency guarantee)»: мелкий пакет может закончиться раньше, но тоже до 24 часов",
+    "D": "«не тот этап (wrong stage)»: API верный, но сводка должна лежать готовой к 08:00, а не собираться по одному отказу, когда его откроют"
+   },
+   "rule_ru": "Слово «ночной» ничего не решает: смотрят, есть ли жёсткий срок (SLA) и сколько времени от готовности данных до него (acceptable processing window). Если результат обязан быть к сроку, а окно короче худшего случая пакета — до 24 часов без гарантии (no latency SLA), — нужен синхронный Messages API. Ночной отчёт, который просто прочитают утром и опоздание которого допустимо (latency-tolerant), остаётся работой для пакета.",
+   "trap": "«ночная задача — значит пакет (nightly job means batch)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#batch-limitations",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#faq"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Написанная Claude сводка отказов сборки за предыдущий день должна быть на дашбордах инженеров к 08:00, когда начинается ежедневный разбор. Система сборки заканчивает ежедневный экспорт логов в 05:00, а для сводки нужно около 2000 запросов, по одному на каждый отказ. Поскольку задача ночная и выполняется без участия человека, руководитель группы предлагает Message Batches API. Какая схема подходит?",
+   "options_ru": {
+    "A": "Отправить запросы в Messages API после окончания экспорта и собрать ответы",
+    "B": "Отправить запросы одним пакетом после окончания экспорта и опрашивать его, пока пакет не завершится",
+    "C": "Разбить запросы на двадцать пакетов после окончания экспорта и объединять их результаты по мере завершения пакетов",
+    "D": "Отправлять каждый запрос в Messages API, когда инженер впервые открывает этот отказ на дашборде"
+   },
+   "why_ru": {
+    "A": "Между экспортом и сроком всего три часа — меньше 24 часов, которые может занять пакет. Каждый синхронный вызов возвращает ответ за секунды, поэтому 2000 запросов, отправленных параллельно, с запасом укладываются в это окно — по стандартным ценам.",
+    "B": "Большинство пакетов завершается в течение часа, но это ничем не гарантировано: обработка может идти до 24 часов. Опрос (polling) только сообщает статус, поэтому в медленную ночь сводки в 08:00 не будет.",
+    "C": "Пакеты поменьше могут завершиться раньше, поскольку время обработки зависит от размера пакета и нагрузки, но каждый всё равно идёт без гарантии по задержке (latency guarantee) и может занять до 24 часов. Дробление не ограничивает худший случай (worst case).",
+    "D": "API выбран верно, а момент — нет: ничего не генерируется, пока кто-нибудь не откроет отказ, поэтому в 08:00 разбор начинается без сводки, а каждый отказ резюмируется, только когда встреча уже идёт."
+   }
+  },
+  {
+   "id": "q0166",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "An insurer extracts fields from 50,000 claim forms every night, and analysts open the results two days later. Each synchronous request defines one tool, `record_claim`; the code reads the fields from the returned `tool_use` block and sends nothing back. Finance asks for lower cost, but a colleague objects that tool use rules out the Message Batches API. What should you do?",
+   "options": {
+    "A": "Keep the synchronous Messages API calls and cache the tool definition with `cache_control`",
+    "B": "Submit the requests in one batch without the tool and ask for JSON output in the prompt text",
+    "C": "Submit the requests in one batch with the tool and answer each `tool_use` block in a second batch",
+    "D": "Submit the requests in one batch with the tool and read each `tool_use` block from the result lines"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "Caching the short tool definition saves little, and the premise is false: single-turn tool use works in a batch. With results read two days later, staying synchronous forgoes the 50% discount for no benefit.",
+    "B": "Removing the tool is unnecessary and trades schema-shaped tool input for free-text JSON that may not parse. Tool use is among the request features a batch accepts; only a mid-request `tool_result` exchange is impossible.",
+    "C": "Nothing needs to be returned: the pipeline never executes `record_claim`, and the extracted fields are the tool call's input. A second batch with `tool_result` blocks would add waiting and cost for an answer that is already complete.",
+    "D": "Each request is a complete single call: Claude's `tool_use` block already carries the extracted fields, and no `tool_result` follows. Tool use can be batched and analysts wait two days, so the job gets the 50% discount unchanged."
+   },
+   "traps": {
+    "A": "«запрет шире, чем он есть (reading the tool limit too broadly)»: в пакете нельзя вернуть `tool_result` посреди запроса, а объявить инструмент и получить `tool_use` можно",
+    "B": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: JSON по просьбе вместо схемы инструмента",
+    "C": "«механизм, которого нет в условии (mechanism the scenario does not have)»: инструмент никто не выполняет, возвращать нечего"
+   },
+   "rule_ru": "Ограничение пакета — не «нельзя инструменты», а «нельзя многоходовый обмен с клиентскими инструментами (client tools) внутри одного запроса» (no multi-turn tool calling within a single request). Извлечение одним вызовом, где ответом служит блок `tool_use`, в Message Batches работает без изменений и вдвое дешевле.",
+   "trap": "«запрет шире, чем он есть (reading the tool limit too broadly)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#what-can-be-batched",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#pricing",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Страховая компания каждую ночь извлекает поля из 50 000 бланков страховых заявлений, а аналитики открывают результаты через два дня. В каждом синхронном запросе определён один инструмент, `record_claim`; код читает поля из возвращённого блока `tool_use` и ничего не отправляет обратно. Финансовый отдел просит снизить расходы, но коллега возражает, что использование инструментов (tool use) исключает Message Batches API. Что вам следует сделать?",
+   "options_ru": {
+    "A": "Оставить синхронные вызовы Messages API и кешировать определение инструмента с помощью `cache_control`",
+    "B": "Отправлять запросы одним пакетом без инструмента и просить вывод в JSON в тексте промпта",
+    "C": "Отправлять запросы одним пакетом с инструментом и отвечать на каждый блок `tool_use` во втором пакете",
+    "D": "Отправлять запросы одним пакетом с инструментом и читать каждый блок `tool_use` из строк результатов"
+   },
+   "why_ru": {
+    "A": "Кеширование короткого определения инструмента экономит мало, а сама посылка неверна: использование инструмента за один ход (single-turn tool use) в пакете работает. Раз результаты читают через два дня, остаться на синхронных вызовах — значит отказаться от скидки 50% без какой-либо выгоды.",
+    "B": "Убирать инструмент незачем: это меняет входные данные инструмента, оформленные по схеме, на JSON в свободном тексте, разбор которого может не удаться. Использование инструментов входит в число возможностей запроса, которые пакет принимает; невозможен только обмен `tool_result` посреди запроса.",
+    "C": "Возвращать ничего не нужно: конвейер никогда не выполняет `record_claim`, а извлечённые поля — это входные данные вызова инструмента. Второй пакет с блоками `tool_result` добавил бы ожидание и расходы ради ответа, который и так уже полон.",
+    "D": "Каждый запрос — законченный одиночный вызов: блок `tool_use` от Claude уже содержит извлечённые поля, и никакого `tool_result` за ним не следует. Использование инструментов в пакете допустимо, а аналитики ждут два дня, поэтому задача без каких-либо изменений получает скидку 50%."
+   }
+  },
+  {
+   "id": "q0167",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "Scanned delivery notes arrive around the clock, and their extracted fields must reach the warehouse system within 34 hours of each note's arrival. Extraction runs through the Message Batches API on a fixed schedule. Which of these submission intervals is the longest that still meets the deadline?",
+   "options": {
+    "A": "Every 2 hours",
+    "B": "Every 8 hours",
+    "C": "Every 12 hours",
+    "D": "Every 24 hours"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "It meets the deadline — up to 2 hours of waiting plus up to 24 hours of processing is 26 hours — but it is not the longest interval that does: a longer one still fits inside 34 hours.",
+    "B": "Worst case, a note arrives right after a submission and waits almost 8 hours; the batch may then take up to 24 hours. That is 32 hours, inside the 34-hour deadline, and the next longer interval exceeds it.",
+    "C": "A note that arrives right after a submission waits 12 hours and its batch may take up to 24 more: 36 hours, two past the deadline. Typical one-hour completions are not a guarantee to plan on.",
+    "D": "Setting the interval equal to the processing window ignores the wait before submission: 24 hours of waiting plus up to 24 hours of processing is 48 hours in the worst case."
+   },
+   "traps": {
+    "A": "«запас вместо расчёта (extra margin instead of the calculation)»: в срок укладывается, но спрашивают самый длинный интервал",
+    "C": "«интервал без худшего случая (interval without the worst case)»: 12 + 24 = 36 часов — больше срока",
+    "D": "«интервал равен окну обработки (interval equal to the processing window)»: 24 + 24 = 48 часов"
+   },
+   "rule_ru": "Частоту отправки пакетов считают по худшему случаю (worst case): ожидание до следующей отправки + до 24 часов обработки ≤ срок (SLA). Интервал ≤ SLA − 24 часа: при сроке 34 часа — не реже чем раз в 10 часов.",
+   "trap": "«интервал без худшего случая (interval without the worst case)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#batch-limitations",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#faq",
+    "https://platform.claude.com/docs/en/api/messages/batches/retrieve"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Отсканированные накладные поступают круглосуточно, и извлечённые из них поля должны попасть в складскую систему в течение 34 часов с момента поступления каждой накладной. Извлечение идёт через Message Batches API по фиксированному расписанию. Какой из этих интервалов отправки — самый длинный, при котором срок ещё соблюдается?",
+   "options_ru": {
+    "A": "Каждые 2 часа",
+    "B": "Каждые 8 часов",
+    "C": "Каждые 12 часов",
+    "D": "Каждые 24 часа"
+   },
+   "why_ru": {
+    "A": "В срок он укладывается — до 2 часов ожидания плюс до 24 часов обработки дают 26 часов, — но это не самый длинный интервал, при котором срок соблюдается: более длинный тоже укладывается в 34 часа.",
+    "B": "В худшем случае (worst case) накладная поступает сразу после отправки и ждёт почти 8 часов; затем пакет может обрабатываться до 24 часов. Получается 32 часа — в пределах 34-часового срока, а следующий по длине интервал его уже превышает.",
+    "C": "Накладная, поступившая сразу после отправки, ждёт 12 часов, а её пакет может занять ещё до 24: 36 часов, на два больше срока. Типичное завершение за час — не гарантия, на которую можно закладываться при планировании.",
+    "D": "Интервал, равный окну обработки (processing window), не учитывает ожидание до отправки: 24 часа ожидания плюс до 24 часов обработки — это 48 часов в худшем случае."
+   }
+  },
+  {
+   "id": "q0168",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "ci",
+   "select": 1,
+   "difficulty": 1,
+   "stem": "A nightly CI job generates unit tests for changed functions through the Message Batches API. After a large refactoring it must submit 250,000 requests of about 1 KB each, with tests needed by the end of the week. What is the smallest number of batches it can use?",
+   "options": {
+    "A": "1 batch",
+    "B": "2 batches",
+    "C": "3 batches",
+    "D": "4 batches"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "A single Message Batch accepts at most 100,000 requests or 256 MB, whichever is reached first. The 250,000 requests are only about 250 MB, but their number exceeds the request limit, so they cannot be submitted as one batch.",
+    "B": "With two batches, at least one would have to carry 125,000 requests or more. That is above the limit of 100,000 requests per batch, even though each batch would stay below 256 MB.",
+    "C": "One batch holds up to 100,000 requests or 256 MB. At about 1 KB per request, 100,000 requests are roughly 100 MB, so only the count matters: 250,000 requests need three batches.",
+    "D": "Four batches would be accepted, but they are not the smallest number: three batches of up to 100,000 requests already carry all 250,000, and each extra batch adds a create call, polling and a results file to track."
+   },
+   "traps": {
+    "A": "«лимит пакета забыт (batch size limit ignored)»: по объёму 250 МБ проходят, но больше 100 000 запросов один пакет не примет",
+    "B": "«не тот лимит (wrong limit)»: при двух пакетах хотя бы в одном окажется 125 000 запросов или больше — выше предела в 100 000",
+    "D": "«запас вместо расчёта (extra margin instead of the calculation)»: четыре пакета пройдут, но спрашивают наименьшее число"
+   },
+   "rule_ru": "Один пакет Message Batches — не больше 100 000 запросов или 256 МБ, смотря что наступит раньше (batch limitations). Больший объём делят на несколько пакетов; на выбор режима это не влияет.",
+   "trap": "«лимит пакета забыт (batch size limit ignored)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#batch-limitations",
+    "https://platform.claude.com/docs/en/api/messages/batches/create",
+    "https://platform.claude.com/docs/en/api/rate-limits#message-batches-api"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ночная задача CI генерирует модульные тесты для изменённых функций через Message Batches API. После большого рефакторинга она должна отправить 250 000 запросов примерно по 1 КБ каждый, причём тесты нужны к концу недели. Какое наименьшее число пакетов она может использовать?",
+   "options_ru": {
+    "A": "1 пакет",
+    "B": "2 пакета",
+    "C": "3 пакета",
+    "D": "4 пакета"
+   },
+   "why_ru": {
+    "A": "Один Message Batch принимает не больше 100 000 запросов или 256 МБ — смотря какой предел достигнут первым. 250 000 запросов занимают всего около 250 МБ, но их число превышает лимит запросов, поэтому одним пакетом их отправить нельзя.",
+    "B": "При двух пакетах хотя бы в одном пришлось бы разместить 125 000 запросов или больше. Это выше лимита в 100 000 запросов на пакет, хотя каждый пакет и остался бы меньше 256 МБ.",
+    "C": "Один пакет вмещает до 100 000 запросов или 256 МБ. При размере около 1 КБ на запрос 100 000 запросов — это примерно 100 МБ, поэтому значение имеет только количество: для 250 000 запросов нужны три пакета.",
+    "D": "Четыре пакета были бы приняты, но это не наименьшее число: три пакета, в каждом до 100 000 запросов, уже вмещают все 250 000, а каждый лишний пакет добавляет вызов создания, опрос и файл результатов, за которыми надо следить."
+   }
+  },
+  {
+   "id": "q0169",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "research",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A research group created three batches to summarize papers through the Message Batches API: soil on 5 January, water on 20 February and air on 2 March. Each ended within a day. On 12 March a loader starts importing the summaries. For which batches can it still download the results?",
+   "options": {
+    "A": "None of the three batches",
+    "B": "Only the air batch",
+    "C": "The water and air batches",
+    "D": "All three of the batches"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "The 24 hours in the API are the processing window: a batch that has not finished by then expires. Finished results stay downloadable for 29 days after the batch was created, so the two recent batches are still available.",
+    "B": "The air batch is available, but it is not the only one: the water batch was created about 20 days before the import, inside the 29 days during which results can be downloaded.",
+    "C": "Results can be downloaded for 29 days after a batch is created. On 12 March the water batch is about 20 days old and the air batch 10, while the soil batch, over 60 days old, is still listed but its results are gone.",
+    "D": "The soil batch was created more than 60 days before the import. A batch stays viewable after 29 days, but its results are no longer available for download, so seeing it in the list does not mean its output can still be read."
+   },
+   "traps": {
+    "A": "«окно обработки вместо срока хранения (processing window instead of result retention)»: 24 часа — это срок обработки пакета, а не хранения результатов",
+    "B": "«не та цифра (wrong number)»: результаты хранятся 29 дней с создания пакета, а не неделю-две",
+    "D": "«пакет виден — значит, результаты на месте (a listed batch is not stored results)»: пакет остаётся в списке, а результаты после 29 дней скачать нельзя"
+   },
+   "rule_ru": "Результаты пакета доступны для скачивания ограниченное время — 29 дней с момента создания пакета (results availability). Их забирают сразу после окончания пакета и хранят у себя; сам пакет потом виден, а результаты — нет.",
+   "trap": "«пакет виден — значит, результаты на месте (a listed batch is not stored results)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#batch-limitations",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#troubleshooting-common-issues",
+    "https://platform.claude.com/docs/en/api/messages/batches/retrieve",
+    "https://platform.claude.com/docs/en/api/messages/batches/list"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Исследовательская группа создала три пакета, чтобы составить резюме статей через Message Batches API: по почве — 5 января, по воде — 20 февраля и по воздуху — 2 марта. Каждый завершился в течение суток. 12 марта загрузчик начинает импортировать резюме. Для каких пакетов он ещё может скачать результаты?",
+   "options_ru": {
+    "A": "Ни для одного из трёх пакетов",
+    "B": "Только для пакета по воздуху",
+    "C": "Для пакетов по воде и по воздуху",
+    "D": "Для всех трёх пакетов"
+   },
+   "why_ru": {
+    "A": "24 часа в API — это окно обработки (processing window): пакет, который не закончился к этому времени, истекает. Готовые результаты остаются доступными для скачивания 29 дней после создания пакета, поэтому два недавних пакета всё ещё доступны.",
+    "B": "Пакет по воздуху доступен, но он не единственный: пакет по воде был создан примерно за 20 дней до импорта — в пределах 29 дней, в течение которых результаты можно скачать.",
+    "C": "Результаты можно скачивать 29 дней после создания пакета. На 12 марта пакету по воде около 20 дней, пакету по воздуху — 10, а пакет по почве, которому больше 60 дней, по-прежнему виден в списке, но его результатов уже нет.",
+    "D": "Пакет по почве был создан больше чем за 60 дней до импорта. Пакет остаётся видимым и после 29 дней, но его результаты уже недоступны для скачивания, поэтому то, что он виден в списке, не означает, что его вывод ещё можно прочитать."
+   }
+  },
+  {
+   "id": "q0170",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "support",
+   "select": 1,
+   "difficulty": 1,
+   "stem": "A support team re-tags 40,000 closed tickets every weekend with synchronous Messages API calls; a run costs $400 in input tokens and $200 in output tokens. Team leads read the tags on Monday, so the job moves to the Message Batches API. What should the same run cost now?",
+   "options": {
+    "A": "$500",
+    "B": "$450",
+    "C": "$400",
+    "D": "$300"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "This halves only the output tokens, to $100, and leaves input at $400. The batch discount is not limited to one kind of token: all usage is charged at 50% of standard prices, so the whole $600 is halved.",
+    "B": "That would be a quarter off. The Message Batches API charges all usage at 50% of standard prices, so the saving on a $600 run is $300, not $150.",
+    "C": "This halves only the input tokens, to $200, and leaves output at $200. The batch discount is not an input-only discount: all usage, output tokens included, is charged at 50% of standard prices.",
+    "D": "All batch usage — input and output tokens alike — is charged at 50% of standard prices: $200 plus $100. The trade-off is time: most batches end within an hour, but one may take up to 24 hours, which a weekend job tolerates."
+   },
+   "traps": {
+    "A": "«скидка только на выходные токены (discount on output tokens only)»: вдвое дешевле всё использование, а не один вид токенов",
+    "B": "«не та цифра (wrong number)»: скидка пакета — 50%, а не 25%",
+    "C": "«скидка только на входные токены (discount on input tokens only)»: вдвое дешевле всё использование, и вход, и выход"
+   },
+   "rule_ru": "Message Batches API: всё использование стоит 50% обычной цены (50% cost savings), обработка асинхронная — большинство пакетов готово за час, но срок не гарантирован, до 24 часов (no latency SLA).",
+   "trap": "«не та цифра (wrong number)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#pricing",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#batch-limitations",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#faq"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Команда поддержки каждые выходные заново размечает тегами 40 000 закрытых тикетов синхронными вызовами Messages API; один запуск стоит $400 за входные токены и $200 за выходные. Руководители групп читают теги в понедельник, поэтому задачу переводят на Message Batches API. Сколько теперь должен стоить тот же запуск?",
+   "options_ru": {
+    "A": "$500",
+    "B": "$450",
+    "C": "$400",
+    "D": "$300"
+   },
+   "why_ru": {
+    "A": "Такая сумма получается, если вдвое уменьшить только выходные токены — до $100 — и оставить входные на $400. Скидка пакета не ограничена одним видом токенов: всё использование оплачивается по 50% стандартных цен, поэтому вдвое уменьшаются все $600.",
+    "B": "Это была бы скидка в четверть. Message Batches API берёт за всё использование 50% стандартных цен, поэтому экономия на запуске за $600 составляет $300, а не $150.",
+    "C": "Такая сумма получается, если вдвое уменьшить только входные токены — до $200 — и оставить выходные на $200. Скидка пакета — не скидка только на входные токены: всё использование, включая выходные токены, оплачивается по 50% стандартных цен.",
+    "D": "Всё использование в пакете — и входные, и выходные токены — оплачивается по 50% стандартных цен: $200 плюс $100. Плата за это — время: большинство пакетов завершается в течение часа, но пакет может занять и до 24 часов, что задача выходного дня допускает."
+   }
+  }
+ ]
+}
