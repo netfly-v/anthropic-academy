@@ -1,0 +1,540 @@
+{
+ "batch": "b07",
+ "title": "D4: обратная связь по ошибкам модели",
+ "questions": [
+  {
+   "id": "q0181",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 1,
+   "stem": "A validator finds that the line items of an extracted invoice sum to 940 while the stated total is 980. Your retry request contains only the failed JSON and this error message. The retries move amounts between fields but never add the missing line. What should the request also include?",
+   "options": {
+    "A": "Few-shot examples of corrected invoices",
+    "B": "The invoice that the extraction was made from",
+    "C": "The earlier retry attempts and their errors",
+    "D": "An instruction to recompute each line total"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "Examples of other invoices show what a correct output looks like, not what this invoice says. The line that was skipped exists only in the source, so no example can bring it into the answer.",
+    "B": "By default the Messages API is stateless: the model sees only what the request carries. With the source document next to its failed output and the specific error, it can re-read the lines and find the one it missed.",
+    "C": "Earlier attempts and their errors are more outputs built from the same incomplete data. They add no source text, so the model keeps rearranging the amounts it already has instead of finding the absent line.",
+    "D": "Recomputing works on the lines present in the failed JSON, and those already sum to 940. The missing 40 sits on a line the model cannot see without the document itself."
+   },
+   "traps": {
+    "A": "«few-shot вместо недостающих данных (few-shot instead of missing data)»: чужие счета не содержат пропущенную строку этого счёта",
+    "C": "«повтор без изменений (retry without change)»: прошлые попытки не добавляют исходного текста",
+    "D": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: пересчёт по неполному JSON даёт те же 940"
+   },
+   "rule_ru": "Повтор с обратной связью (retry with error feedback) — самодостаточный запрос из трёх частей: исходный документ, неудачное извлечение, конкретная ошибка валидатора (specific validation error). API по умолчанию без памяти (stateless by default): без документа модель лишь переставляет значения в старом JSON.",
+   "trap": "«повтор без изменений (retry without change)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/working-with-messages#multiple-conversational-turns",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#chain-complex-prompts"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Валидатор обнаруживает, что строки извлечённого счёта в сумме дают 940, тогда как указанный итог — 980. Ваш повторный запрос содержит только неудачный JSON и это сообщение об ошибке. Повторы переносят суммы из одного поля в другое, но ни разу не добавляют недостающую строку. Что ещё должен содержать запрос?",
+   "options_ru": {
+    "A": "Few-shot примеры исправленных счетов",
+    "B": "Счёт, по которому было сделано извлечение",
+    "C": "Предыдущие повторные попытки и их ошибки",
+    "D": "Инструкцию пересчитать итог каждой строки"
+   },
+   "why_ru": {
+    "A": "Примеры других счетов показывают, как выглядит правильный вывод, а не что написано в этом счёте. Пропущенная строка есть только в исходном документе, поэтому ни один пример не может внести её в ответ.",
+    "B": "По умолчанию Messages API не хранит состояние (stateless): модель видит только то, что содержится в запросе. Когда рядом с её неудачным выводом и конкретной ошибкой есть исходный документ, она может перечитать строки и найти ту, которую пропустила.",
+    "C": "Прежние попытки и их ошибки — это ещё несколько выводов, построенных на тех же неполных данных. Исходного текста они не добавляют, поэтому модель продолжает переставлять суммы, которые у неё уже есть, вместо того чтобы найти отсутствующую строку.",
+    "D": "Пересчёт работает со строками, которые есть в неудачном JSON, а они и так дают в сумме 940. Недостающие 40 находятся в строке, которую модель не может увидеть без самого документа."
+   }
+  },
+  {
+   "id": "q0182",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "Your pipeline retries each rejected purchase-order extraction once, sending the order, the failed JSON and the validator's error. In the retry log, 88% of the retries that fail again concern `payment_terms` in orders from one supplier; those orders state the terms only as \"per framework contract\". What should you change for this supplier?",
+   "options": {
+    "A": "Retry this supplier's failed orders three times instead of once",
+    "B": "Add few-shot examples of this supplier's orders with `payment_terms` filled in",
+    "C": "Send the supplier's framework contract along with each of its orders",
+    "D": "Send your standard payment terms along with each of this supplier's orders"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "A retry corrects a misreading of information the model can see. The terms are not printed in the order, so further attempts read the same text and fail the same way or return an invented value.",
+    "B": "Examples teach how to read a layout. The terms filled in there belong to other orders, so the model would copy them into this order instead of reading a value that the order does not state.",
+    "C": "The log shows the cause: the value lives in a document outside the request. With the contract in the input the model can extract the terms from it; nothing else gives it that information.",
+    "D": "Standard terms are a default, not what this supplier agreed to: the orders point to the framework contract, which may set other terms. The model would return the default as if it had been extracted, and a wrong value would pass."
+   },
+   "traps": {
+    "A": "«повтор без изменений (retry without change)»: данных нет в запросе — новые попытки читают тот же текст",
+    "B": "«few-shot вместо недостающих данных (few-shot instead of missing data)»: пример не добавит факт, которого нет во входе, и подтолкнёт к выдумке (fabrication)",
+    "D": "«не тот документ (wrong document supplied)»: условия этого поставщика записаны в его рамочном договоре, а не в общих условиях компании — модель вернёт значение по умолчанию как извлечённое"
+   },
+   "rule_ru": "Повтор помогает, когда ответ есть в переданном документе, а ошибка — в формате или структуре. Если значение лежит во внешнем документе, которого нет в запросе (information absent from the source), повторы бесполезны: журнал повторов по полю и источнику это показывает, и исправляют вход — добавляют именно тот документ, на который ссылается источник; примеры и значение по умолчанию его не заменят.",
+   "trap": "«few-shot вместо недостающих данных (few-shot instead of missing data)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies",
+    "https://platform.claude.com/docs/en/build-with-claude/working-with-messages#multiple-conversational-turns"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ваш конвейер один раз повторяет каждое отклонённое извлечение из заказа на закупку, отправляя заказ, неудачный JSON и ошибку валидатора. В журнале повторов 88% повторов, которые снова заканчиваются неудачей, касаются `payment_terms` в заказах одного поставщика; в этих заказах условия указаны только словами «согласно рамочному договору». Что следует изменить для этого поставщика?",
+   "options_ru": {
+    "A": "Повторять неудачные заказы этого поставщика три раза вместо одного",
+    "B": "Добавить few-shot примеры заказов этого поставщика с заполненным `payment_terms`",
+    "C": "Отправлять рамочный договор поставщика вместе с каждым его заказом",
+    "D": "Отправлять ваши стандартные условия оплаты вместе с каждым заказом этого поставщика"
+   },
+   "why_ru": {
+    "A": "Повтор исправляет неверное прочтение информации, которую модель видит. В заказе условия не напечатаны, поэтому новые попытки читают тот же текст и либо проваливаются так же, либо возвращают выдуманное значение.",
+    "B": "Примеры учат, как читать формат документа (layout). Заполненные в них условия относятся к другим заказам, поэтому модель скопировала бы их в этот заказ, а не прочитала значение, которого в самом заказе нет.",
+    "C": "Журнал показывает причину: значение находится в документе за пределами запроса. Когда договор есть во входных данных, модель может извлечь условия из него; ничто другое этой информации ей не даст.",
+    "D": "Стандартные условия — это значение по умолчанию, а не то, о чём договорился этот поставщик: заказы ссылаются на рамочный договор, а в нём могут быть заданы другие условия. Модель вернула бы значение по умолчанию так, будто оно извлечено, и неверное значение прошло бы проверку."
+   }
+  },
+  {
+   "id": "q0183",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "Reviewers fix wrong fields in extracted insurance claims on a review screen, and each fix overwrites the stored value. Field-level accuracy has stayed at 91% for three months, through two prompt rewrites. What should you add first?",
+   "options": {
+    "A": "A log entry for each fix with its document type, field and error category",
+    "B": "A weekly accuracy chart for the whole pipeline with an alert when it falls below 90%",
+    "C": "A per-field `confidence` score calibrated on a labelled sample of past claims",
+    "D": "A sample of recently corrected claims in the prompt as few-shot examples"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "Each fix is a labelled model error that is thrown away today. Logged with document type, field and category, the fixes can be counted by segment, and the next prompt, schema or example change can aim at the largest cluster.",
+    "B": "The overall rate is already known and has not moved. A chart with an alert reports when the number changes, not which fields or document types fail, so a third rewrite would be as blind as the first two.",
+    "C": "A calibrated score says how far to trust a new extraction and which ones a reviewer should see. The reviewers already find the wrong fields; what is lost is the content of their fixes, and a score does not record it.",
+    "D": "Examples help when they cover the cases that fail. While fixes overwrite the values, nobody knows which document types or fields those are, so a recent sample is arbitrary and can miss the failing layouts."
+   },
+   "traps": {
+    "B": "«общая цифра вместо сегмента (aggregate metric instead of segment)»: общий процент не говорит, какие поля и типы документов ошибаются",
+    "C": "«решает другую проблему (solves a different problem)»: калиброванная уверенность решает, что смотреть человеку, а не что делать с его правками",
+    "D": "«случайные few-shot вместо целевых (random few-shot instead of targeted examples)»: без записи правок неизвестно, какие случаи показывать"
+   },
+   "rule_ru": "Цикл обратной связи (feedback loop) начинается с записи: каждую правку человека сохраняют структурно — тип документа, поле, было/стало, категория ошибки (structured error metadata). По таким записям видно, какой сегмент чинить; общая точность этого не покажет.",
+   "trap": "«общая цифра вместо сегмента (aggregate metric instead of segment)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation#deploy-your-prompt",
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#eval-design-principles",
+    "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Проверяющие на экране проверки исправляют неверные поля в извлечённых страховых заявлениях, и каждая правка перезаписывает сохранённое значение. Точность по полям (field-level accuracy) держится на 91% уже три месяца, за которые промпт дважды переписывали. Что следует добавить в первую очередь?",
+   "options_ru": {
+    "A": "Запись в журнале о каждой правке с типом документа, полем и категорией ошибки",
+    "B": "Еженедельный график точности всего конвейера с оповещением, когда она падает ниже 90%",
+    "C": "Оценку `confidence` по каждому полю, откалиброванную на размеченной выборке прошлых заявлений",
+    "D": "Выборку недавно исправленных заявлений в промпте в качестве few-shot примеров"
+   },
+   "why_ru": {
+    "A": "Каждая правка — это размеченная ошибка модели, которую сегодня выбрасывают. Если записывать правки с типом документа, полем и категорией, их можно подсчитать по сегментам (segment), и следующее изменение промпта, схемы или примеров можно нацелить на самый большой кластер.",
+    "B": "Общий показатель уже известен и не сдвинулся. График с оповещением сообщает, когда число меняется, а не какие поля или типы документов дают ошибки, поэтому третье переписывание промпта было бы таким же слепым, как первые два.",
+    "C": "Калиброванная оценка говорит, насколько можно доверять новому извлечению и какие из них должен увидеть проверяющий. Проверяющие и так находят неверные поля; теряется содержание их правок, а оценка его не записывает.",
+    "D": "Примеры помогают, когда покрывают те случаи, в которых модель ошибается. Пока правки перезаписывают значения, никто не знает, какие это типы документов или поля, поэтому недавняя выборка произвольна и может не захватить форматы документов, на которых модель ошибается."
+   }
+  },
+  {
+   "id": "q0184",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "Your correction log for lab-report extraction records document source, field and error category. Last month 64% of all corrections were `unit` values in reports from one lab network, which prints the unit once in the column header instead of beside each result. Other sources are within target. What should you change?",
+   "options": {
+    "A": "Add a `root_cause` field to the correction log and collect another month of data",
+    "B": "Add a rule to the prompt requiring every unit to be checked against the report",
+    "C": "Route all reports from that lab network to a reviewer before results are saved",
+    "D": "Show the header-unit layout in few-shot examples with the expected output"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "The log already isolates the failure: one source, one field, one layout. Another field and another month postpone the fix for a pattern visible now, while reviewers keep correcting the same units by hand.",
+    "B": "A rule to check units names neither the layout nor what to do with it. The model is not skipping a check; it has not been shown that a unit printed in the header applies to every row beneath.",
+    "C": "Reviewers already correct these values, which is how the pattern reached the log. Routing the whole network to them makes the manual work permanent and leaves the model's reading of the layout unchanged.",
+    "D": "The pattern is one document structure the prompt does not cover. Examples of that structure with the correct output show how to carry the header unit to each result and target only the failing segment."
+   },
+   "traps": {
+    "A": "«ещё метаданные вместо действия (more logging instead of acting on the pattern)»: шаблон уже виден",
+    "B": "«общая просьба вместо целевой правки (generic instruction instead of a targeted fix)»: «проверяй единицы» не называет формат документа",
+    "C": "«человек вместо исправления причины (human review instead of fixing the cause)»: ручная правка остаётся навсегда"
+   },
+   "rule_ru": "Когда журнал ошибок показывает один сегмент — источник, поле, формат документа, — правят именно его: добавляют few-shot примеры этого формата (targeted few-shot examples for a document structure). Общее правило «проверяй», ещё месяц сбора данных и ручная проверка причину не устраняют.",
+   "trap": "«общая просьба вместо целевой правки (generic instruction instead of a targeted fix)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#account-specifically-for-expected-edge-cases",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency#constrain-with-examples"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ваш журнал исправлений для извлечения из лабораторных отчётов фиксирует источник документа, поле и категорию ошибки. В прошлом месяце 64% всех исправлений пришлись на значения `unit` в отчётах одной сети лабораторий, которая печатает единицу измерения один раз в заголовке столбца, а не рядом с каждым результатом. Остальные источники укладываются в целевой показатель. Что следует изменить?",
+   "options_ru": {
+    "A": "Добавить в журнал исправлений поле `root_cause` и собрать данные ещё за один месяц",
+    "B": "Добавить в промпт правило, требующее сверять каждую единицу измерения с отчётом",
+    "C": "Направлять все отчёты этой сети лабораторий проверяющему до сохранения результатов",
+    "D": "Показать в few-shot примерах с ожидаемым выводом формат, где единица измерения стоит в заголовке"
+   },
+   "why_ru": {
+    "A": "Журнал уже локализует сбой: один источник, одно поле, один формат документа. Ещё одно поле и ещё один месяц откладывают исправление закономерности (pattern), которая видна уже сейчас, а проверяющие тем временем продолжают вручную исправлять одни и те же единицы.",
+    "B": "Правило проверять единицы не называет ни формат документа, ни то, что с ним делать. Модель не пропускает проверку; ей не показали, что единица, напечатанная в заголовке, относится к каждой строке под ним.",
+    "C": "Проверяющие и так исправляют эти значения — именно так закономерность и попала в журнал. Если направлять им отчёты всей сети, ручная работа станет постоянной, а то, как модель читает этот формат, не изменится.",
+    "D": "Закономерность — это одна структура документа, которую промпт не охватывает. Примеры этой структуры с правильным выводом показывают, как переносить единицу из заголовка к каждому результату, и нацелены только на тот сегмент, где возникают ошибки."
+   }
+  },
+  {
+   "id": "q0185",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "An extraction tool has the fields `issue_date` and `due_date`, each described in the schema only as \"Date\". The correction log, grouped by field and error category, shows that 58% of corrections are these two dates swapped, in documents from every source. What is the most effective change?",
+   "options": {
+    "A": "Add a `format: date` constraint to both date fields in the schema",
+    "B": "Add few-shot examples of the two dates for every document source",
+    "C": "Expand both field descriptions with the meaning of each date",
+    "D": "Extract each of the two dates in its own, separate request"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "Both dates are already well-formed; the error is that each sits in the other's field. A format constraint checks the shape of one value at a time and passes a swapped pair unchanged.",
+    "B": "Examples per source treat one schema-wide ambiguity as many layout problems. The swap occurs in every source because of one vague description; fixing that description is a smaller change aimed at the actual cause.",
+    "C": "The description is what tells the model which value belongs in a field, and \"Date\" fits both. The log shows the confusion everywhere, so stating what each date means removes the cause for all sources at once.",
+    "D": "A separate request still asks for a field described only as \"Date\". Isolating the fields doubles the calls and leaves the model with the same question of which printed date is meant."
+   },
+   "traps": {
+    "A": "«схема = форма, не смысл (schema guarantees syntax, not semantics)»: формат каждой даты верен, перепутаны поля",
+    "B": "«few-shot вместо лучшего описания (few-shot instead of a better description)»: примеры на каждый источник при одной причине в схеме",
+    "D": "«инфраструктура раньше первого шага (over-engineering before the first step)»: вдвое больше запросов с тем же описанием «Date»"
+   },
+   "rule_ru": "Если журнал ошибок показывает, что модель путает два поля во всех источниках, причина в самой схеме: уточняют описания полей (field descriptions) — что означает каждое. Ограничение формата проверяет форму, а не смысл; примеры на каждый источник и отдельные запросы — лишняя работа мимо причины.",
+   "trap": "«схема = форма, не смысл (schema guarantees syntax, not semantics)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error",
+    "https://www.anthropic.com/engineering/writing-tools-for-agents",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "У инструмента извлечения есть поля `issue_date` и `due_date`, и каждое описано в схеме только как «Date». Журнал исправлений, сгруппированный по полю и категории ошибки, показывает, что 58% исправлений — это случаи, когда эти две даты перепутаны местами, причём в документах из каждого источника. Какое изменение самое эффективное?",
+   "options_ru": {
+    "A": "Добавить в схему ограничение `format: date` для обоих полей с датами",
+    "B": "Добавить few-shot примеры этих двух дат для каждого источника документов",
+    "C": "Дополнить описания обоих полей тем, что означает каждая дата",
+    "D": "Извлекать каждую из двух дат в собственном, отдельном запросе"
+   },
+   "why_ru": {
+    "A": "Обе даты и так записаны в правильном виде; ошибка в том, что каждая стоит в поле другой. Ограничение формата проверяет форму одного значения за раз и пропускает перепутанную пару без изменений.",
+    "B": "Примеры по каждому источнику рассматривают одну неоднозначность на уровне всей схемы как множество проблем с форматами документов. Даты путаются в каждом источнике из-за одного расплывчатого описания; исправить это описание — меньшее изменение, и оно направлено на настоящую причину.",
+    "C": "Именно описание поля (field description) сообщает модели, какое значение должно в нём стоять, а «Date» подходит обоим. Журнал показывает путаницу повсюду, поэтому указание, что означает каждая дата, устраняет причину сразу для всех источников.",
+    "D": "Отдельный запрос всё равно запрашивает поле, описанное только как «Date». Разделение полей удваивает число вызовов и оставляет модель с тем же вопросом: какая из напечатанных дат имеется в виду."
+   }
+  },
+  {
+   "id": "q0186",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "ci",
+   "select": 1,
+   "difficulty": 1,
+   "stem": "Your CI review returns findings as JSON with `file`, `line`, `severity` and `message`. Developers dismiss about 40% of roughly 3,000 findings a month, and the prompt owner cannot tell which review criteria to rewrite. What should the pipeline add?",
+   "options": {
+    "A": "A `detected_pattern` field in the schema of each finding",
+    "B": "A `confidence` score beside the `message` of each finding",
+    "C": "A `suggested_fix` patch beside the `message` of each finding",
+    "D": "A free-text `dismissal_reason` on each dismissal"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "A label for the code construct behind each finding is a stable key to group by. Joined with the dismissal status, it shows which patterns are rejected most often, and those are the criteria to rewrite.",
+    "B": "Confidence is the model's own estimate and is tied to no construct. High and low scores among dismissed findings still do not say which criteria in the prompt produce the noise.",
+    "C": "A proposed patch makes a correct finding easier to act on. It does not make dismissed findings comparable with one another, so the 40% stay an undivided total.",
+    "D": "Free text records why one developer refused one finding. Across thousands of findings a month the wording varies and cannot be counted, and it describes the refusal, not what the reviewer reacted to."
+   },
+   "traps": {
+    "B": "«уверенность модели без калибровки (uncalibrated self-confidence)»: число не привязано к конструкции кода",
+    "C": "«решает другую проблему (solves a different problem)»: патч помогает исправлять верные находки, а не разбирать отказы",
+    "D": "«свободный текст вместо ключа для группировки (free text instead of a groupable key)»: причина отказа — не то, что вызвало находку"
+   },
+   "rule_ru": "Чтобы отклонённые находки (dismissed findings) улучшали промпт, каждой находке нужна метка `detected_pattern` — какая конструкция кода её вызвала. Доля отказов по меткам показывает, какие критерии переписывать; уверенность, патч и свободный текст причины так не сгруппировать.",
+   "trap": "«свободный текст вместо ключа для группировки (free text instead of a groupable key)»",
+   "sources": [
+    "https://code.claude.com/docs/en/code-review-pull-requests#respond-to-findings",
+    "https://code.claude.com/docs/en/code-review-customize#choose-what-to-write-in-review-md",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation#deploy-your-prompt",
+    "https://code.claude.com/docs/en/headless#get-structured-output"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ваше ревью в CI возвращает находки в виде JSON с `file`, `line`, `severity` и `message`. Разработчики отклоняют около 40% из примерно 3000 находок в месяц, и владелец промпта не может определить, какие критерии ревью переписывать. Что должен добавить конвейер?",
+   "options_ru": {
+    "A": "Поле `detected_pattern` в схеме каждой находки",
+    "B": "Оценку `confidence` рядом с `message` каждой находки",
+    "C": "Патч `suggested_fix` рядом с `message` каждой находки",
+    "D": "Свободный текст `dismissal_reason` при каждом отклонении"
+   },
+   "why_ru": {
+    "A": "Метка конструкции кода, которая стоит за каждой находкой, — это устойчивый ключ для группировки. В соединении со статусом отклонения она показывает, какие шаблоны отвергают чаще всего, а это и есть критерии, которые нужно переписать.",
+    "B": "Уверенность (confidence) — это собственная оценка модели, и она не привязана ни к какой конструкции кода. Высокие и низкие оценки у отклонённых находок по-прежнему не говорят, какие критерии в промпте порождают шум.",
+    "C": "Предложенный патч облегчает работу с верной находкой. Он не делает отклонённые находки (dismissed findings) сопоставимыми друг с другом, поэтому 40% остаются неразделённым итогом.",
+    "D": "Свободный текст фиксирует, почему один разработчик отказался от одной находки. На тысячах находок в месяц формулировки различаются и не поддаются подсчёту, к тому же они описывают отказ, а не то, на что отреагировал ревьюер."
+   }
+  },
+  {
+   "id": "q0187",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "ci",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "Every finding of your CI review carries a `detected_pattern`. Over six weeks, 71% of the dismissed findings have the pattern `unvalidated_input` and point at handlers whose request body a framework decorator has already validated; the same pattern in other handlers is usually fixed. What is the most effective change?",
+   "options": {
+    "A": "Remove `unvalidated_input` from the patterns the reviewer is allowed to report",
+    "B": "Add few-shot examples of genuine `unvalidated_input` findings from the other handlers",
+    "C": "Post `unvalidated_input` findings only when the reviewer rates them `high` severity",
+    "D": "Define when `unvalidated_input` applies and add a decorator-validated counterexample"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "Dropping the pattern silences the true findings with the false ones: in handlers without the decorator it is usually fixed. Switching a category off suits one that is noisy everywhere, while its criteria are rewritten; here the data singles out one context.",
+    "B": "Examples of genuine findings show the case the reviewer already gets right: in handlers without the decorator the finding is usually fixed. None of them shows a body the decorator has validated, so the false positives in that context continue.",
+    "C": "Severity says how bad an issue would be, not whether it is real. Unvalidated input is serious wherever it is real, so the findings in decorated handlers are rated high and still posted, while real ones rated lower are dropped.",
+    "D": "The dismissals isolate one pattern in one context: the reviewer does not count the decorator as validation. An explicit criterion with an acceptable counterexample corrects that case and keeps the pattern where it finds real issues."
+   },
+   "traps": {
+    "A": "«выключить весь шаблон вместо уточнения контекста (removing the whole pattern instead of refining where it applies)»: вместе с ложными пропадут настоящие находки",
+    "B": "«примеры не того случая (examples of the case that already works)»: показаны только настоящие находки, допустимого кода с декоратором среди них нет",
+    "C": "«severity вместо достоверности (severity instead of validity)»: серьёзность не говорит, верна ли находка"
+   },
+   "rule_ru": "Данные об отказах по `detected_pattern` используют точечно: если шаблон отклоняют в одном контексте, а в остальных он находит настоящие ошибки, для него пишут явный критерий (explicit criteria) и пример допустимого кода (acceptable pattern vs genuine issue). Временно отключить категорию (temporarily disabling a noisy category) уместно, когда шумит вся категория и пока её критерии переписывают; убрать навсегда шаблон с настоящими находками, поднять порог severity или показать примеры одних настоящих находок — мимо причины.",
+   "trap": "«выключить весь шаблон вместо уточнения контекста (removing the whole pattern instead of refining where it applies)»",
+   "sources": [
+    "https://code.claude.com/docs/en/code-review-customize#choose-what-to-write-in-review-md",
+    "https://code.claude.com/docs/en/code-review-pull-requests#respond-to-findings",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8#code-review-harnesses",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Каждая находка вашего ревью в CI содержит `detected_pattern`. За шесть недель 71% отклонённых находок имеют шаблон `unvalidated_input` и указывают на обработчики, тело запроса в которых уже прошло валидацию в декораторе фреймворка; тот же шаблон в других обработчиках обычно исправляют. Какое изменение самое эффективное?",
+   "options_ru": {
+    "A": "Убрать `unvalidated_input` из шаблонов, о которых ревьюеру разрешено сообщать",
+    "B": "Добавить few-shot примеры настоящих находок `unvalidated_input` из остальных обработчиков",
+    "C": "Публиковать находки `unvalidated_input`, только когда ревьюер оценивает их серьёзность (severity) как `high`",
+    "D": "Определить, когда применим `unvalidated_input`, и добавить контрпример с валидацией в декораторе"
+   },
+   "why_ru": {
+    "A": "Отказ от шаблона заглушает верные находки вместе с ложными: в обработчиках без декоратора такую находку обычно исправляют. Отключение категории подходит для той, что шумит везде, и на время, пока её критерии переписывают; здесь же данные выделяют один контекст.",
+    "B": "Примеры настоящих находок показывают случай, с которым ревьюер и так справляется: в обработчиках без декоратора находку обычно исправляют. Ни один из них не показывает тело запроса, прошедшее валидацию в декораторе, поэтому ложные срабатывания (false positives) в этом контексте продолжатся.",
+    "C": "Серьёзность (severity) говорит, насколько тяжёлой была бы проблема, а не настоящая ли она. Невалидированный ввод серьёзен везде, где он настоящий, поэтому находки в обработчиках с декоратором получают высокую оценку и всё равно публикуются, а настоящие, оценённые ниже, отбрасываются.",
+    "D": "Отклонённые находки выделяют один шаблон в одном контексте: ревьюер не считает декоратор валидацией. Явный критерий (explicit criteria) с контрпримером допустимого кода исправляет этот случай и сохраняет шаблон там, где он находит настоящие проблемы."
+   }
+  },
+  {
+   "id": "q0188",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "ci",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "Your CI review logs each finding with its `detected_pattern`, file path and whether it was dismissed. Dismissals are spread evenly over a dozen patterns, but 68% of them are in files under `proto/gen/`, which a code generator rewrites on every build. What should you change?",
+   "options": {
+    "A": "Rewrite the criteria for the three patterns with the most dismissals",
+    "B": "Tell the reviewer in its prompt to skip files under `proto/gen/`",
+    "C": "Add few-shot examples of acceptable code for each of the patterns",
+    "D": "Add a required `confidence` field and post only findings above 0.8"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "No pattern stands out: dismissals are even across a dozen. Rewriting the top three changes criteria developers mostly accept in hand-written code, while findings in generated files keep arriving under the other nine.",
+    "B": "The cluster is a location, not a construct: files the generator overwrites, where no finding can be acted on. Excluding the path removes about two thirds of the dismissals and leaves hand-written code reviewed as before.",
+    "C": "Examples of acceptable code per pattern refine criteria that developers already accept in hand-written files. In generated files nothing is worth reporting, since any fix is overwritten by the next build, so a dozen example sets miss the cause.",
+    "D": "A finding in a generated file can be both correct and confident, so the threshold would still post it. Self-reported confidence is uncalibrated, and the cut would also drop uncertain but real findings elsewhere."
+   },
+   "traps": {
+    "A": "«не то измерение (wrong dimension of the pattern)»: по шаблонам отказы ровные, перекос — по пути",
+    "C": "«инфраструктура раньше первого шага (over-engineering before the first step)»: примеры на каждый шаблон вместо одного правила пропуска",
+    "D": "«уверенность модели без калибровки (uncalibrated self-confidence)»: верная находка в сгенерированном файле пройдёт порог"
+   },
+   "rule_ru": "Метаданные отказов режут по нескольким измерениям: шаблон (detected_pattern), путь, тип файла — и правят то, где есть перекос. Если отказы сосредоточены в сгенерированных файлах (generated files), ревью велят пропускать этот путь, а не переписывают критерии шаблонов.",
+   "trap": "«не то измерение (wrong dimension of the pattern)»",
+   "sources": [
+    "https://code.claude.com/docs/en/code-review-customize#choose-what-to-write-in-review-md",
+    "https://code.claude.com/docs/en/code-review-customize#example-review-md"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ваше ревью в CI записывает в журнал каждую находку с её `detected_pattern`, путём к файлу и отметкой, была ли она отклонена. Отклонённые находки распределены равномерно по дюжине шаблонов, но 68% из них находятся в файлах внутри `proto/gen/`, которые генератор кода перезаписывает при каждой сборке. Что следует изменить?",
+   "options_ru": {
+    "A": "Переписать критерии для трёх шаблонов с наибольшим числом отклонений",
+    "B": "Указать ревьюеру в его промпте, чтобы он пропускал файлы внутри `proto/gen/`",
+    "C": "Добавить few-shot примеры допустимого кода для каждого из шаблонов",
+    "D": "Добавить обязательное поле `confidence` и публиковать только находки выше 0.8"
+   },
+   "why_ru": {
+    "A": "Ни один шаблон не выделяется: отклонения распределены поровну между дюжиной шаблонов. Переписывание первой тройки меняет критерии, которые разработчики в основном принимают в написанном вручную коде, а находки в сгенерированных файлах продолжают приходить по остальным девяти шаблонам.",
+    "B": "Кластер здесь — место, а не конструкция кода: файлы, которые перезаписывает генератор и в которых ни по одной находке нельзя ничего сделать. Исключение этого пути убирает около двух третей отклонений, а написанный вручную код проверяется как прежде.",
+    "C": "Примеры допустимого кода по каждому шаблону уточняют критерии, которые разработчики и так принимают в написанных вручную файлах. В сгенерированных файлах (generated files) сообщать не о чем, потому что любое исправление перезапишет следующая сборка, так что дюжина наборов примеров бьёт мимо причины.",
+    "D": "Находка в сгенерированном файле может быть одновременно верной и уверенной, поэтому порог всё равно пропустил бы её в публикацию. Уверенность, о которой сообщает сама модель, не откалибрована (uncalibrated), а отсечение заодно отбросило бы неуверенные, но настоящие находки в других местах."
+   }
+  },
+  {
+   "id": "q0189",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "support",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "Supervisors rate 94% of your support agent's resolutions as correct, above the 90% target, yet formal complaints have doubled this quarter. For every wrong resolution the supervisors record the customer intent and an error type. What should the team do first?",
+   "options": {
+    "A": "Count the recorded errors for each customer intent and each error type",
+    "B": "Add a second model instance to review each resolution before it is sent",
+    "C": "Add the wrong resolutions with their intent and error type to the prompt as examples",
+    "D": "Plot the share of correct resolutions week by week over the quarter"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "An overall 94% can hide an intent where most resolutions are wrong. The records already carry intent and error type; counting them shows which segment drives the complaints and what kind of mistake the prompt must address.",
+    "B": "An independent reviewer catches some wrong answers at the price of a second call on every chat, including the 94% handled correctly. It does not show which intents fail, so the prompt stays as it is.",
+    "C": "The records carry intent and error type, but put into the prompt uncounted they show neither the correct behaviour nor which segment dominates. The examples can teach patterns unrelated to the complaints and crowd out the cases that matter.",
+    "D": "The weekly trend redraws the number the team already has: the overall share of correct resolutions. It can show when quality moved, not which intents fail, so a small segment where most resolutions are wrong stays hidden inside the 94%."
+   },
+   "traps": {
+    "B": "«инфраструктура раньше первого шага (over-engineering before the first step)»: проверка каждого ответа раньше, чем разобраны уже записанные ошибки",
+    "C": "«случайные few-shot вместо целевых (random few-shot instead of targeted examples)»: ошибки с метками, но без подсчёта — неизвестно, какой сегмент показывать",
+    "D": "«общая цифра вместо сегмента (aggregate metric instead of segment)»: недельный график той же общей доли не показывает, в каких намерениях ошибки"
+   },
+   "rule_ru": "Общая точность выше цели не значит, что править нечего (aggregate metric hides a segment): записанные ошибки считают по сегментам — намерение клиента, тип ошибки — и чинят самый большой кластер. Второй экземпляр на каждый ответ, свалка ошибок в промпт и недельный график той же общей доли сегмент не находят.",
+   "trap": "«инфраструктура раньше первого шага (over-engineering before the first step)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation#deploy-your-prompt",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#establish-success-criteria",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#account-specifically-for-expected-edge-cases",
+    "https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Супервайзеры оценивают 94% решений вашего агента поддержки как верные, что выше целевых 90%, однако число официальных жалоб в этом квартале удвоилось. По каждому неверному решению супервайзеры записывают намерение клиента (customer intent) и тип ошибки. Что команде следует сделать в первую очередь?",
+   "options_ru": {
+    "A": "Подсчитать записанные ошибки по каждому намерению клиента и каждому типу ошибки",
+    "B": "Добавить второй экземпляр модели, чтобы он проверял каждое решение перед отправкой",
+    "C": "Добавить неверные решения с их намерением и типом ошибки в промпт в качестве примеров",
+    "D": "Построить график доли верных решений по неделям за квартал"
+   },
+   "why_ru": {
+    "A": "За общими 94% может скрываться намерение, по которому большинство решений неверны. В записях уже есть намерение и тип ошибки; подсчёт показывает, какой сегмент (segment) порождает жалобы и какого рода ошибку должен устранить промпт.",
+    "B": "Независимый проверяющий ловит часть неверных ответов ценой второго вызова в каждом чате, включая те 94%, что обработаны верно. Он не показывает, в каких намерениях возникают ошибки, поэтому промпт остаётся прежним.",
+    "C": "В записях есть намерение и тип ошибки, но, попав в промпт без подсчёта, они не показывают ни правильного поведения, ни того, какой сегмент преобладает. Такие примеры могут научить шаблонам, не связанным с жалобами, и вытеснить те случаи, которые важны.",
+    "D": "Недельный тренд заново рисует число, которое у команды уже есть, — общую долю верных решений. Он может показать, когда качество изменилось, но не в каких намерениях возникают ошибки, поэтому небольшой сегмент, где большинство решений неверны, остаётся скрытым внутри 94%."
+   }
+  },
+  {
+   "id": "q0190",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "research",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "A fact-checking step in a multi-agent research system logs each rejected claim with the agent where the defect arose and a category. Over a month, 80% of rejections are `date_dropped`: the web-search subagent returned a publication date with the statistic, and the draft report omitted it. What change addresses this pattern?",
+   "options": {
+    "A": "Require the web-search subagent to return a publication date with each statistic",
+    "B": "Give the fact-checking step a search tool for looking up the missing dates",
+    "C": "Require the synthesis agent to keep each statistic's source and date in the draft",
+    "D": "Add a confidence rating to every statistic in the synthesis agent's draft"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "The log says the subagent already returns the date; the defect arises later. Tightening a requirement the subagent meets changes nothing in the draft, where the date is lost.",
+    "B": "The dates exist in the findings the system already holds. Searching for them again at the end repeats work, can land on a different publication, and leaves the synthesis step dropping dates as before.",
+    "C": "The log places the defect in synthesis: the date arrives and is not written out. Requiring each claim to keep its source and date through synthesis fixes the step where the information is lost.",
+    "D": "A confidence rating is the agent's opinion of a claim, not its provenance. A statistic rated 0.9 with no publication date is rejected by the fact-checker for the same reason as before."
+   },
+   "traps": {
+    "A": "«исправление не на том этапе (fix at the wrong stage)»: подагент дату уже возвращает",
+    "B": "«инфраструктура раньше первого шага (over-engineering before the first step)»: повторный поиск того, что уже есть в находках",
+    "D": "«рейтинг уверенности вместо источника (confidence rating instead of provenance)»: оценка не заменяет дату публикации"
+   },
+   "rule_ru": "Журнал отклонённых утверждений с этапом, где возник дефект, и категорией показывает, что чинить: требования к выводу именно этого агента. Если синтез теряет дату публикации (publication date), её обязывают сохранять вместе с источником (claim-source mapping) — а не ужесточают подагент, который дату уже отдаёт.",
+   "trap": "«исправление не на том этапе (fix at the wrong stage)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#research-and-information-gathering",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#be-clear-and-direct"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Этап проверки фактов (fact-checking) в мультиагентной исследовательской системе записывает в журнал каждое отклонённое утверждение вместе с агентом, у которого возник дефект, и категорией. За месяц 80% отклонений относятся к `date_dropped`: субагент веб-поиска вернул дату публикации вместе со статистическим показателем, а в черновике отчёта она опущена. Какое изменение устраняет эту закономерность?",
+   "options_ru": {
+    "A": "Обязать субагента веб-поиска возвращать дату публикации с каждым статистическим показателем",
+    "B": "Дать этапу проверки фактов инструмент поиска, чтобы находить недостающие даты",
+    "C": "Обязать агента синтеза сохранять в черновике источник и дату каждого статистического показателя",
+    "D": "Добавить оценку уверенности к каждому статистическому показателю в черновике агента синтеза"
+   },
+   "why_ru": {
+    "A": "Судя по журналу, субагент уже возвращает дату; дефект возникает позже. Ужесточение требования, которое субагент и так выполняет, ничего не меняет в черновике, где дата и теряется.",
+    "B": "Даты есть в находках, которые уже имеются в системе. Искать их заново в конце — значит повторять работу и рисковать попасть на другую публикацию, а этап синтеза будет терять даты, как и раньше.",
+    "C": "Журнал относит дефект к синтезу: дата приходит, но в текст не записывается. Требование, чтобы каждое утверждение проходило через синтез со своим источником и датой (claim-source mapping), исправляет тот этап, где информация теряется.",
+    "D": "Оценка уверенности — это мнение агента об утверждении, а не его происхождение (provenance). Статистический показатель с оценкой 0.9 и без даты публикации этап проверки фактов отклонит по той же причине, что и раньше."
+   }
+  }
+ ]
+}
