@@ -1,0 +1,651 @@
+{
+ "batch": "b08",
+ "title": "D4/D5: схема извлечения и маршрутизация на проверку",
+ "questions": [
+  {
+   "id": "q0201",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O23",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 1,
+   "stem": "An extraction tool for equipment lease agreements defines `renewal_date` as a required string. About one lease in five has no renewal clause, and for those leases the output contains plausible dates that appear nowhere in the document. Which change addresses the cause?",
+   "options": {
+    "A": "Add few-shot examples of renewal clauses worded in several different ways",
+    "B": "Allow `null` as a value of the `renewal_date` field in the schema",
+    "C": "Add date normalization rules for `renewal_date` to the extraction prompt",
+    "D": "Set `strict: true` on the extraction tool definition"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "Examples of differently worded clauses help the model find a renewal clause that exists. These leases have none, and the required string still demands a value, so the model keeps supplying a date, now shaped like the examples.",
+    "B": "A required non-null field forces some value into every record, and with nothing to copy the model supplies a plausible one. A nullable field gives it a valid way to report that the lease has no renewal clause.",
+    "C": "Normalization rules bring dates printed in different notations to one format. They act on a date the document contains; for a lease without a renewal clause there is nothing to normalize, and the required field still receives an invented value.",
+    "D": "Strict mode guarantees that every required field is present and correctly typed. It secures the form of the output and says nothing about whether a value exists in the lease, so a required date is still produced for every record."
+   },
+   "traps": {
+    "A": "«решает другую проблему (solves a different problem)»: примеры помогают найти пункт, который в документе есть, а в этих договорах его нет",
+    "C": "«проверка формата вместо источника (format check instead of source)»: правила нормализации приводят к одному виду дату, которая есть в документе; выдуманная дата тоже будет в верном формате",
+    "D": "«схема = форма, не смысл (syntax, not semantics)»: strict гарантирует наличие и тип поля, а не то, что значение есть в документе"
+   },
+   "rule_ru": "Если значения может не быть в источнике, поле делают допускающим `null` (nullable) или необязательным (optional). Обязательное поле без `null` (required, non-null) заставляет модель выдумать (fabricate) правдоподобное значение; примеры (few-shot), правила нормализации формата и strict выдумку не убирают.",
+   "trap": "«схема = форма, не смысл (syntax, not semantics)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#when-claude-uses-tools",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use#why-strict-tool-use-matters-for-agents",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency#specify-the-output-format-you-want"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Инструмент извлечения для договоров аренды оборудования определяет `renewal_date` как обязательную строку (required string). Примерно в каждом пятом договоре нет пункта о продлении, и для таких договоров вывод содержит правдоподобные даты, которых нет нигде в документе. Какое изменение устраняет причину?",
+   "options_ru": {
+    "A": "Добавить few-shot примеры пунктов о продлении, сформулированных несколькими разными способами",
+    "B": "Разрешить в схеме `null` как значение поля `renewal_date`",
+    "C": "Добавить в промпт извлечения правила нормализации дат для `renewal_date`",
+    "D": "Задать `strict: true` в определении инструмента извлечения"
+   },
+   "why_ru": {
+    "A": "Примеры по-разному сформулированных пунктов помогают модели найти пункт о продлении, когда он в договоре есть. В этих договорах его нет, а обязательная строка по-прежнему требует значения, поэтому модель продолжает подставлять дату — теперь по образцу примеров.",
+    "B": "Обязательное поле, не допускающее null (required, non-null), заставляет поместить какое-то значение в каждую запись, и когда списывать не с чего, модель подставляет правдоподобное. Поле, допускающее null (nullable), даёт ей допустимый способ сообщить, что в договоре нет пункта о продлении.",
+    "C": "Правила нормализации приводят даты, записанные по-разному, к одному формату. Они действуют на дату, которая есть в документе; в договоре без пункта о продлении нормализовать нечего, а обязательное поле всё равно получает выдуманное значение.",
+    "D": "Режим strict гарантирует, что каждое обязательное поле присутствует и имеет правильный тип. Он обеспечивает форму вывода и ничего не говорит о том, есть ли значение в договоре, поэтому обязательная дата по-прежнему выдаётся для каждой записи."
+   }
+  },
+  {
+   "id": "q0202",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O23",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A pipeline assigns each expense receipt a `category` from an enum of six values. A review shows that receipts for coworking passes and software subscriptions, which match none of the six, end up split between `travel` and `office_supplies`. Finance expects further kinds of expense to appear and wants the records to show what they are. Which schema change fits best?",
+   "options": {
+    "A": "Add an `unclear` value to the enum and send the receipts that carry it to a reviewer",
+    "B": "Make `category` nullable and have the model return `null` for receipts of this kind",
+    "C": "Describe each of the six values in the field description with its typical receipts",
+    "D": "Add an `other` value to the enum and a `category_detail` string filled in for that value"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "`unclear` marks a receipt whose category the text leaves open. These receipts are plain; their kind is simply not listed, so a reviewer would handle every one by hand and the records would still not name the kind.",
+    "B": "Null gives the model an exit, but an empty value carries no information: finance learns that a receipt matched nothing and not what it was. It also blurs two cases, an unlisted kind of expense and an unreadable receipt.",
+    "C": "Sharper descriptions help when a receipt belongs to one of the six values and the model confuses them. Coworking passes and subscriptions belong to none, so the enum still forces each of them into a listed category.",
+    "D": "An enum admits only the listed values, so an unlisted case is forced into the nearest wrong one. `other` gives the model a valid value, and the detail string shows finance which kinds to add to the list."
+   },
+   "traps": {
+    "A": "«unclear вместо other (unclear instead of other + detail)»: «неоднозначно» и «вне списка» — разные ситуации, а вид расхода в записи так и не назван",
+    "B": "«null вместо other (null instead of other + detail)»: выход у модели есть, но что это был за расход — не видно",
+    "C": "«решает другую проблему (solves a different problem)»: описания помогают различать шесть значений, а эти чеки не относятся ни к одному из них"
+   },
+   "rule_ru": "Закрытый `enum` загоняет непредусмотренный случай в ближайшую неверную категорию. Для расширяемого списка (extensible categories) добавляют значение `other` и строку с уточнением (detail field): модель отвечает честно, а по уточнениям видно, какие категории пора добавить.",
+   "trap": "«null вместо other (null instead of other + detail)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Конвейер присваивает каждому чеку о расходах `category` из enum с шестью значениями. Проверка показывает, что чеки за абонементы в коворкинг и подписки на ПО, которые не подходят ни под одно из шести значений, оказываются распределены между `travel` и `office_supplies`. Финансовый отдел ожидает, что появятся и другие виды расходов, и хочет, чтобы по записям было видно, что это за расходы. Какое изменение схемы подходит лучше всего?",
+   "options_ru": {
+    "A": "Добавить в enum значение `unclear` и отправлять чеки с этим значением проверяющему",
+    "B": "Сделать `category` допускающим `null` (nullable) и поручить модели возвращать `null` для чеков такого рода",
+    "C": "Расписать в описании поля каждое из шести значений с типичными для него чеками",
+    "D": "Добавить в enum значение `other` и строку `category_detail`, которая заполняется при этом значении"
+   },
+   "why_ru": {
+    "A": "`unclear` помечает чек, категорию которого текст оставляет неопределённой. С этими чеками всё ясно: их вида просто нет в списке, поэтому проверяющий обрабатывал бы каждый из них вручную, а вид расхода в записях так и не был бы назван.",
+    "B": "Значение null даёт модели выход, но пустое значение не несёт информации: финансовый отдел узнаёт, что чек ни под что не подошёл, но не узнаёт, что это был за расход. К тому же оно смешивает два случая: вид расхода, которого нет в списке, и нечитаемый чек.",
+    "C": "Более чёткие описания помогают, когда чек относится к одному из шести значений, а модель их путает. Абонементы в коворкинг и подписки не относятся ни к одному, поэтому enum по-прежнему загоняет каждый такой чек в одну из перечисленных категорий.",
+    "D": "Enum допускает только перечисленные значения, поэтому случай, которого нет в списке, загоняется в ближайшее неверное. `other` даёт модели допустимое значение, а строка с уточнением (detail string) показывает финансовому отделу, какие виды расходов добавить в список."
+   }
+  },
+  {
+   "id": "q0203",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O23",
+   "scenario": "research",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "A research pipeline records each paper's `study_design` from its abstract as one of `randomized_trial`, `cohort`, `case_control` or `other`. Some abstracts are worded so loosely that two listed designs fit equally well; the model picks one, and reviewers find about half of those picks wrong. Analysts count `other` records to decide which designs to add to the list. What should change?",
+   "options": {
+    "A": "Add a `design_confidence` number and send records scored below 0.9 to a human reviewer",
+    "B": "Add a `design_detail` string and have the model return `other` with a note for such abstracts",
+    "C": "Add an `unclear` value to the enum and send the records that carry it to a human reviewer",
+    "D": "Add few-shot examples of difficult abstracts, each labelled with one listed design"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "The score is the model's own estimate, and nothing has compared it with labelled abstracts: a confident wrong pick passes unchanged. The enum still has no value for an abstract that fits two designs, so every record carries a guess.",
+    "B": "`other` means a design outside the list, and analysts count it to extend the list. These abstracts fit listed designs, so sending them there corrupts that count, and reviewers cannot tell which records need a second look.",
+    "C": "When the text does not determine the design, any listed value is a guess. An `unclear` value lets the model report the ambiguity itself, keeps `other` for unlisted designs, and gives code a clean signal for routing to a reviewer.",
+    "D": "Examples help when the answer is in the text and the model misreads it. Here the abstract supports two designs, so an example with a single label teaches the model to choose one anyway, only more consistently."
+   },
+   "traps": {
+    "A": "«уверенность модели без калибровки (uncalibrated self-confidence)»: уверенная ошибка проходит, а честного значения у модели так и нет",
+    "B": "«other вместо unclear (other instead of unclear)»: «вне списка» и «неоднозначно» — разные ситуации, счётчик `other` портится",
+    "D": "«выдумать вероятное значение (guessing the likely value)»: примеры не добавят того, чего нет в тексте"
+   },
+   "rule_ru": "Неоднозначный источник (ambiguous source) — отдельное значение `unclear` в `enum`, и такие записи идут человеку. `other` с уточнением — для случаев вне списка (extensible categories); смешивать их нельзя. Оценка уверенности и few-shot не дают модели честного ответа «по тексту не определить».",
+   "trap": "«other вместо unclear (other instead of unclear)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Исследовательский конвейер записывает `study_design` каждой статьи по её аннотации как одно из значений: `randomized_trial`, `cohort`, `case_control` или `other`. Некоторые аннотации сформулированы настолько расплывчато, что два дизайна из списка подходят одинаково хорошо; модель выбирает один, и проверяющие находят, что примерно половина таких выборов неверна. Аналитики подсчитывают записи `other`, чтобы решить, какие дизайны добавить в список. Что следует изменить?",
+   "options_ru": {
+    "A": "Добавить число `design_confidence` и отправлять записи с оценкой ниже 0,9 на проверку человеку",
+    "B": "Добавить строку `design_detail` и поручить модели возвращать для таких аннотаций `other` с примечанием",
+    "C": "Добавить в enum значение `unclear` и отправлять записи с этим значением на проверку человеку",
+    "D": "Добавить few-shot примеры трудных аннотаций, каждая из которых помечена одним дизайном из списка"
+   },
+   "why_ru": {
+    "A": "Это число — собственная оценка модели (self-reported confidence), и с размеченными аннотациями её никто не сверял: уверенный неверный выбор проходит без изменений. В enum по-прежнему нет значения для аннотации, которой подходят два дизайна, поэтому каждая запись содержит догадку.",
+    "B": "`other` означает дизайн вне списка, и аналитики подсчитывают такие записи, чтобы расширять список. Этим аннотациям подходят дизайны из списка, поэтому, если отправлять их туда, подсчёт искажается, а проверяющие не могут определить, какие записи нужно посмотреть ещё раз.",
+    "C": "Когда текст не определяет дизайн, любое значение из списка — догадка. Значение `unclear` позволяет модели сообщить о самой неоднозначности (ambiguity), оставляет `other` для дизайнов вне списка и даёт коду чёткий сигнал, по которому запись направляется проверяющему.",
+    "D": "Примеры помогают, когда ответ есть в тексте, а модель читает его неверно. Здесь аннотация допускает два дизайна, поэтому пример с одной меткой учит модель всё равно выбирать один, только более последовательно."
+   }
+  },
+  {
+   "id": "q0204",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O23",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A tool extracts `net_weight_kg` and `gross_weight_kg` from packing lists. Every response is valid JSON with both fields present and numeric, yet in 4% of records the net weight exceeds the gross weight, although the documents print both values correctly. What is the most effective fix?",
+   "options": {
+    "A": "Compare the two fields in code after extraction and retry with the specific error",
+    "B": "Add `minimum` and `maximum` bounds to both weight fields in the extraction tool's schema",
+    "C": "Set `strict: true` on the tool definition and keep the two number fields",
+    "D": "Add a `conflict_detected` boolean to the schema and send flagged records to a reviewer"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "The relation between two fields is a semantic rule that a schema cannot express. A check in code catches every record where net exceeds gross, and a retry that names the mismatch lets the model re-read values the document does contain.",
+    "B": "Bounds test each number on its own, so a plausible pair in the wrong order passes; they say nothing about one field relative to the other. Strict schemas also do not support numeric bounds such as `minimum` and `maximum`.",
+    "C": "Strict mode guarantees that both fields exist and hold numbers, which the responses already do. It constrains the form of the output and cannot tell whether a number was read from the right line of the packing list.",
+    "D": "A conflict flag is for documents that contradict themselves. These packing lists print both weights correctly, so the model has no conflict to report: the error is its own, and a reviewer would be handling what a retry can fix."
+   },
+   "traps": {
+    "B": "«проверка одного поля вместо связи полей (single-field range instead of cross-field check)»: правдоподобная пара в неверном порядке проходит",
+    "C": "«схема = форма, не смысл (syntax, not semantics)»: strict не проверяет, верно ли значение",
+    "D": "«флаг противоречия без противоречия (conflict flag for a model error)»: источник согласован, ошиблась модель, а не документ"
+   },
+   "rule_ru": "Схема и strict гарантируют форму (syntax): поля на месте, типы верны. Смысл (semantic errors) — связь между полями, значение не в том поле — проверяет код после извлечения; при расхождении — повтор с конкретной ошибкой (retry with error feedback), если ответ есть в документе.",
+   "trap": "«схема = форма, не смысл (syntax, not semantics)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use#why-strict-tool-use-matters-for-agents",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#chain-complex-prompts"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Инструмент извлекает `net_weight_kg` и `gross_weight_kg` из упаковочных листов. Каждый ответ — корректный JSON, в котором оба поля присутствуют и содержат числа, однако в 4% записей вес нетто превышает вес брутто, хотя в документах оба значения напечатаны правильно. Какое исправление наиболее эффективно?",
+   "options_ru": {
+    "A": "Сравнивать эти два поля в коде после извлечения и повторять запрос с конкретной ошибкой",
+    "B": "Добавить границы `minimum` и `maximum` для обоих полей веса в схеме инструмента извлечения",
+    "C": "Задать `strict: true` в определении инструмента и оставить два числовых поля",
+    "D": "Добавить в схему булево поле `conflict_detected` и отправлять помеченные записи проверяющему"
+   },
+   "why_ru": {
+    "A": "Соотношение между двумя полями — это смысловое правило (semantic rule), которое схема выразить не может. Проверка в коде ловит каждую запись, где нетто превышает брутто, а повтор (retry), в котором названо расхождение, позволяет модели перечитать значения, которые в документе действительно есть.",
+    "B": "Границы проверяют каждое число по отдельности, поэтому правдоподобная пара в неверном порядке проходит; они ничего не говорят об одном поле относительно другого. Кроме того, схемы в режиме strict не поддерживают числовые границы вроде `minimum` и `maximum`.",
+    "C": "Режим strict гарантирует, что оба поля существуют и содержат числа, а в ответах это и так выполняется. Он ограничивает форму вывода и не может определить, с нужной ли строки упаковочного листа считано число.",
+    "D": "Флаг конфликта нужен для документов, которые противоречат сами себе. В этих упаковочных листах оба веса напечатаны правильно, поэтому сообщать о конфликте модели не о чем: ошибка её собственная, и проверяющий занимался бы тем, что можно исправить повтором."
+   }
+  },
+  {
+   "id": "q0205",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O23",
+   "scenario": "support",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "A support pipeline extracts `product`, `serial_number` and `purchase_date` from customer messages to open warranty cases. `purchase_date` is nullable in the schema, but a validator rejects `null` and triggers a retry with the message \"purchase_date is missing\". After the retries, a third of the cases carry purchase dates that the customers never wrote. What should change?",
+   "options": {
+    "A": "Include the full customer message and the rejected output in each retry request",
+    "B": "Add a `date_confidence` number and send the low-scoring cases to a human agent",
+    "C": "Send the cases that fail validation to a larger model for a second extraction",
+    "D": "Let `null` pass validation and have the agent ask the customer for the date"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "Resending the message with the failed output and the error lets the model correct a value it misread or misformatted. The customer wrote no date, so the added context holds nothing to find and the retry still demands a value.",
+    "B": "The validator still rejects `null`, so every case keeps receiving a date and only gains a score next to it. That score is the model's own unchecked estimate, and an invented date reported with high confidence goes straight into the case.",
+    "C": "A retry cannot recover information the message does not contain, whichever model runs it. A stronger model asked for the same missing value returns a more convincing guess, at a higher price for every rejected case.",
+    "D": "Retries work for format or structure errors, not for data absent from the source. Accepting `null` removes the pressure to invent a date, and the missing fact comes from the one party who has it, the customer."
+   },
+   "traps": {
+    "A": "«повтор при отсутствии данных (retry for absent information)»: повтор с контекстом исправляет формат и структуру, а даты в сообщении нет",
+    "B": "«уверенность модели без калибровки (uncalibrated self-confidence)»: валидатор по-прежнему требует дату, выдумка остаётся в заявке и только получает оценку",
+    "C": "«повтор без изменений (retry without change)»: данных в источнике нет, более крупная модель их не создаст"
+   },
+   "rule_ru": "Повтор с текстом ошибки (retry with error feedback) исправляет формат и структуру, но не создаёт данных, которых нет в источнике (information absent from the source). Для отсутствующего значения `null` — верный ответ: его принимают, а факт берут там, где он есть, — у клиента, во внешней системе, у человека.",
+   "trap": "«повтор при отсутствии данных (retry for absent information)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#when-claude-uses-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Конвейер поддержки извлекает `product`, `serial_number` и `purchase_date` из сообщений клиентов, чтобы открывать гарантийные заявки. В схеме `purchase_date` допускает `null` (nullable), но валидатор отклоняет `null` и запускает повтор с сообщением «purchase_date is missing». После повторов в трети заявок стоят даты покупки, которых клиенты нигде не писали. Что следует изменить?",
+   "options_ru": {
+    "A": "Включать в каждый повторный запрос полное сообщение клиента и отклонённый вывод",
+    "B": "Добавить число `date_confidence` и отправлять заявки с низкой оценкой агенту-человеку",
+    "C": "Отправлять заявки, не прошедшие валидацию, более крупной модели на повторное извлечение",
+    "D": "Разрешить `null` проходить валидацию и поручить агенту запросить дату у клиента"
+   },
+   "why_ru": {
+    "A": "Повторная отправка сообщения вместе с неудачным выводом и ошибкой позволяет модели исправить значение, которое она неверно прочитала или неверно отформатировала. Клиент даты не писал, поэтому в добавленном контексте искать нечего, а повтор по-прежнему требует значения.",
+    "B": "Валидатор по-прежнему отклоняет `null`, поэтому каждая заявка всё так же получает дату, а рядом с ней лишь появляется оценка. Это число — собственная непроверенная оценка модели, и выдуманная дата, о которой сообщено с высокой уверенностью, попадает прямо в заявку.",
+    "C": "Повтор не может восстановить информацию, которой в сообщении нет, какая бы модель его ни выполняла. Более сильная модель, у которой запрашивают то же отсутствующее значение, возвращает более убедительную догадку — и по более высокой цене за каждую отклонённую заявку.",
+    "D": "Повторы (retries) работают для ошибок формата или структуры, а не для данных, которых нет в источнике (absent from the source). Когда `null` принимается, исчезает давление, заставляющее выдумывать дату, а недостающий факт поступает от единственной стороны, у которой он есть, — от клиента."
+   }
+  },
+  {
+   "id": "q0206",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O23",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "A pipeline extracts `delivery_date` from purchase orders into a single required field. In some orders the header and the terms section state different dates, both clearly printed. The model returns one of them without comment, and the warehouse plans against a date the supplier may not have meant. How should the extraction be redesigned?",
+   "options": {
+    "A": "Add a `conflict_detected` boolean and a second date field, and route flagged orders to review",
+    "B": "Make `delivery_date` nullable and have the model return `null` for the orders of this kind",
+    "C": "State in the `delivery_date` description which section of the order the date is taken from",
+    "D": "Extract both dates, compare them in code and retry with the specific error whenever they differ"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "The source contradicts itself, so no single value is correct and the model cannot settle it. Returning both dates with an explicit flag represents the document honestly and lets code route exactly those orders to a person.",
+    "B": "Null means the order states no date. Here it states two, and returning nothing discards both readings: code cannot tell a contradictory order from one with no date, and the warehouse is left without either value.",
+    "C": "A fixed preference for one section settles by position a question that needs a person's judgment. The output looks clean, the conflict is hidden, and the warehouse still plans against a date nobody confirmed.",
+    "D": "Comparing the two dates in code does detect the mismatch, but a retry helps only when the model misread a document that holds one answer. This order prints two, so every retry returns the same pair and nothing is settled."
+   },
+   "traps": {
+    "B": "«нет данных ≠ противоречие (null for a conflict)»: `null` теряет оба значения и неотличим от документа без даты",
+    "C": "«позиционное правило вместо человека (positional rule instead of review)»: конфликт спрятан, а решение требует суждения",
+    "D": "«повтор при противоречии в источнике (retry for a source conflict)»: повтор исправляет ошибку модели, а не документ, в котором напечатаны две даты"
+   },
+   "rule_ru": "Источник противоречит сам себе (inconsistent source data) — это не «нет данных»: возвращают оба значения и флаг `conflict_detected`, запись уходит человеку. `null` — для отсутствующего значения; правило «брать из такого-то раздела» конфликт прячет, а повтор запроса (retry) его не устраняет: в документе по-прежнему две даты.",
+   "trap": "«нет данных ≠ противоречие (null for a conflict)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Конвейер извлекает `delivery_date` из заказов на закупку в одно обязательное поле. В некоторых заказах в шапке и в разделе условий указаны разные даты, обе напечатаны чётко. Модель возвращает одну из них без комментариев, и склад строит планы по дате, которую поставщик, возможно, не имел в виду. Как следует перестроить извлечение?",
+   "options_ru": {
+    "A": "Добавить булево поле `conflict_detected` и второе поле даты, а помеченные заказы направлять на проверку",
+    "B": "Сделать `delivery_date` допускающим `null` (nullable) и поручить модели возвращать `null` для заказов такого рода",
+    "C": "Указать в описании `delivery_date`, из какого раздела заказа берётся дата",
+    "D": "Извлекать обе даты, сравнивать их в коде и повторять запрос с конкретной ошибкой всякий раз, когда они различаются"
+   },
+   "why_ru": {
+    "A": "Источник противоречит сам себе (inconsistent source), поэтому ни одно отдельное значение не является верным, и модель не может разрешить это противоречие. Возврат обеих дат с явным флагом честно отражает документ и позволяет коду направлять человеку именно такие заказы.",
+    "B": "Значение null означает, что в заказе дата не указана. Здесь их указано две, и если не вернуть ничего, теряются оба прочтения: код не может отличить противоречивый заказ от заказа без даты, а склад остаётся без обоих значений.",
+    "C": "Жёсткое предпочтение одного раздела решает по расположению вопрос, который требует суждения человека. Вывод выглядит чистым, конфликт скрыт, а склад по-прежнему строит планы по дате, которую никто не подтвердил.",
+    "D": "Сравнение двух дат в коде действительно обнаруживает расхождение, но повтор (retry) помогает только тогда, когда модель неверно прочитала документ, в котором ответ один. В этом заказе напечатано два, поэтому каждый повтор возвращает ту же пару, и ничего не решается."
+   }
+  },
+  {
+   "id": "q0207",
+   "v": 1,
+   "domain": "D5",
+   "ts": "5.5",
+   "objective": "O27",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A lender extracts fields from pay stubs, tax returns and bank statements, and reviewers check every extraction. On a labeled set of 2,000 documents overall field accuracy is 96.8%, above the 95% target. Operations propose to stop reviewing high-confidence extractions. What should be done first?",
+   "options": {
+    "A": "Double the labeled set and confirm that field accuracy holds on the larger sample",
+    "B": "Stop the review as proposed and check a weekly stratified sample of high-confidence extractions",
+    "C": "Break the labeled-set accuracy down by document type and field and compare each with the target",
+    "D": "Find the one confidence threshold at which labeled-set accuracy reaches 99% and auto-accept above it"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "A larger sample narrows the uncertainty of the average and leaves the average an average. A weak document type or field stays hidden inside it however many documents are added, so the decision is no better informed.",
+    "B": "Sampling accepted output is the right ongoing control once review has been reduced. Used first, it withdraws review on the strength of the pooled figure, and a weak segment's errors reach the lender's records before any sample reveals them.",
+    "C": "An overall figure can hide a segment far below target, for example one field on one document type. Accuracy per document type and field shows where review can safely be reduced and where it must stay.",
+    "D": "A threshold tuned on the pooled set reaches its target on average. A document type or field where the model is confidently wrong can sit above it, and without per-segment accuracy nobody knows whether such a segment exists."
+   },
+   "traps": {
+    "A": "«больше данных вместо разбивки (more data instead of a breakdown)»: среднее станет точнее, слабый сегмент останется невидимым",
+    "B": "«верный инструмент не на том шаге (right control at the wrong stage)»: выборка из принятого — контроль после сокращения проверки, а само решение по-прежнему стоит на общей цифре",
+    "D": "«общая цифра вместо сегмента (aggregate metric instead of segment)»: порог по всему набору прячет слабый сегмент так же, как средняя точность"
+   },
+   "rule_ru": "Высокая общая точность (aggregate accuracy) может скрывать слабый сегмент. Прежде чем убирать проверку человеком, точность считают по типу документа и полю (per document type and field) на размеченном наборе и автоматизируют только сегменты, которые достигли цели. Выборка из автоматически принятого (stratified sampling) — контроль после этого шага, а не вместо него.",
+   "trap": "«общая цифра вместо сегмента (aggregate metric instead of segment)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#define-your-success-criteria",
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#eval-design-principles",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#establish-success-criteria",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation#deploy-your-prompt"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Кредитор извлекает поля из расчётных листков, налоговых деклараций и банковских выписок, и проверяющие проверяют каждое извлечение. На размеченном наборе (labeled set) из 2000 документов общая точность по полям составляет 96,8% — выше целевых 95%. Операционный отдел предлагает перестать проверять извлечения с высокой уверенностью. Что следует сделать в первую очередь?",
+   "options_ru": {
+    "A": "Удвоить размеченный набор и убедиться, что точность по полям сохраняется на более крупной выборке",
+    "B": "Прекратить проверку, как предложено, и проверять еженедельную стратифицированную выборку извлечений с высокой уверенностью",
+    "C": "Разбить точность на размеченном наборе по типу документа и полю и сравнить каждое значение с целевым",
+    "D": "Найти единый порог уверенности, при котором точность на размеченном наборе достигает 99%, и автоматически принимать всё, что выше него"
+   },
+   "why_ru": {
+    "A": "Более крупная выборка сужает неопределённость среднего, но среднее остаётся средним. Слабый тип документа или слабое поле остаются скрытыми внутри него, сколько бы документов ни добавили, поэтому решение не становится лучше обоснованным.",
+    "B": "Выборка из принятого вывода — правильный постоянный контроль после того, как проверку сократили. Если же начать с неё, проверка снимается на основании одной лишь общей цифры, и ошибки слабого сегмента попадают в записи кредитора раньше, чем их выявит какая-либо выборка.",
+    "C": "Общий показатель (aggregate accuracy) может скрывать сегмент, который намного ниже цели, — например, одно поле в одном типе документа. Точность по типу документа и полю показывает, где проверку можно безопасно сократить, а где она должна остаться.",
+    "D": "Порог, подобранный по всему набору целиком, достигает цели в среднем. Тип документа или поле, где модель уверенно ошибается, может оказаться выше него, а без точности по сегментам никто не знает, существует ли такой сегмент."
+   }
+  },
+  {
+   "id": "q0208",
+   "v": 1,
+   "domain": "D5",
+   "ts": "5.5",
+   "objective": "O27",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "An insurance pipeline extracts twelve fields per claim form, and the model reports one confidence score for the whole document. Forms scoring 0.9 or more skip review. An audit of skipped forms finds `policy_number` wrong in 7% of them, while the other fields are almost always right. Which change directs reviewer attention best?",
+   "options": {
+    "A": "Set the document score threshold on labeled forms where whole-form accuracy meets the target",
+    "B": "Have the model score each field, and set each field's threshold on labeled forms",
+    "C": "Route forms to reviewers by claim amount, starting with the largest claims",
+    "D": "Send a weekly stratified random sample of the skipped forms to the reviewers"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "A calibrated threshold on one score for twelve fields is still one score: it cannot single out a weak field. To reach the target it sends many more whole forms to review, where eleven correct fields are re-read along with the doubtful one.",
+    "B": "One score per document cannot single out a weak field among eleven strong ones. Field-level scores, with thresholds set where accuracy on labeled forms meets the target, send reviewers to the `policy_number` values likely to be wrong and let the rest pass.",
+    "C": "Claim amount says how costly an error would be, not how likely the extraction is wrong. Reviewers would re-check large claims that were read correctly while wrong policy numbers on small claims continue to pass.",
+    "D": "A stratified sample measures the error rate of skipped forms, which the audit has already done. Most forms it draws are correct, so it does not steer reviewers to the policy numbers likely to be wrong; it only keeps counting them."
+   },
+   "traps": {
+    "A": "«одна оценка на документ вместо оценки по полям (document-level instead of field-level confidence)»: порог откалиброван, но слабое поле внутри общей оценки по-прежнему не видно",
+    "C": "«severity вместо уверенности при маршрутизации (severity instead of calibrated confidence for routing)»: сумма — цена ошибки, а не её вероятность",
+    "D": "«выборка измеряет, а не отбирает (sampling measures, routing selects)»: случайная выборка считает долю ошибок, но не направляет проверяющих к сомнительным значениям"
+   },
+   "rule_ru": "Уверенность нужна по каждому полю (field-level confidence), а не одна на документ, и порог для каждого поля ставят по размеченному набору (labeled validation set) — там, где точность достигает цели. Сумма или важность документа говорит о цене ошибки, а не о её вероятности; случайная выборка (random sampling) измеряет долю ошибок, но не отбирает сомнительные значения.",
+   "trap": "«одна оценка на документ вместо оценки по полям (document-level instead of field-level confidence)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#common-use-cases",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs",
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#build-evaluations",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation#deploy-your-prompt"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Страховой конвейер извлекает двенадцать полей из каждого страхового заявления, а модель сообщает одну оценку уверенности (confidence score) на весь документ. Заявления с оценкой 0,9 и выше проходят без проверки. Аудит заявлений, прошедших без проверки, обнаруживает, что `policy_number` неверен в 7% из них, тогда как остальные поля почти всегда верны. Какое изменение лучше всего направляет внимание проверяющих?",
+   "options_ru": {
+    "A": "Установить порог оценки документа по размеченным заявлениям — там, где точность по заявлению целиком достигает цели",
+    "B": "Поручить модели оценивать каждое поле и установить порог для каждого поля по размеченным заявлениям",
+    "C": "Направлять заявления проверяющим по заявленной сумме, начиная с самых крупных сумм",
+    "D": "Отправлять проверяющим еженедельную стратифицированную случайную выборку заявлений, прошедших без проверки"
+   },
+   "why_ru": {
+    "A": "Откалиброванный порог для одной оценки на двенадцать полей — это всё равно одна оценка: выделить слабое поле она не может. Чтобы достичь цели, такой порог отправляет на проверку намного больше заявлений целиком, и там одиннадцать верных полей перечитывают вместе с сомнительным.",
+    "B": "Одна оценка на документ не может выделить слабое поле среди одиннадцати сильных. Оценки по полям (field-level confidence) с порогами, установленными там, где точность на размеченных заявлениях достигает цели, направляют проверяющих к тем значениям `policy_number`, которые скорее всего неверны, а остальное пропускают.",
+    "C": "Заявленная сумма говорит о том, во что обошлась бы ошибка, а не о том, насколько вероятно, что извлечение неверно. Проверяющие перепроверяли бы крупные заявления, прочитанные правильно, а неверные номера полисов в мелких заявлениях продолжали бы проходить.",
+    "D": "Стратифицированная выборка (stratified sample) измеряет долю ошибок в заявлениях, прошедших без проверки, а это уже сделал аудит. Большинство заявлений, которые в неё попадают, верны, поэтому она не направляет проверяющих к номерам полисов, которые скорее всего неверны, а лишь продолжает их подсчитывать."
+   }
+  },
+  {
+   "id": "q0209",
+   "v": 1,
+   "domain": "D5",
+   "ts": "5.5",
+   "objective": "O27",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "An invoice pipeline accepts fields above confidence thresholds calibrated on a labeled set built at launch. Quality is tracked through the corrections reviewers make in the low-confidence queue. After one supplier changed its invoice layout, wrong `due_date` values were accepted for six weeks before accounting noticed. Which control would have surfaced the problem early?",
+   "options": {
+    "A": "A weekly stratified sample of accepted fields per supplier, checked by reviewers",
+    "B": "A monthly rerun of the labeled set with accuracy broken down by supplier and field",
+    "C": "A weekly breakdown of the low-confidence queue's corrections by supplier and field",
+    "D": "An alert on the weekly mean confidence of accepted fields dropping below its usual level"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "Errors in accepted fields are invisible to a review queue that never sees them. A regular sample taken from accepted output in every stratum measures their real error rate and exposes a new pattern such as a changed layout.",
+    "B": "The labeled set was collected at launch, before the supplier changed its layout. A breakdown by supplier and field describes how the pipeline performs on old documents and contains no invoice in the new layout to fail on.",
+    "C": "The queue holds only fields that fell below their thresholds. The wrong due dates were accepted, so they never reached a reviewer, and a finer breakdown of the queue's corrections still describes fields the pipeline already doubted.",
+    "D": "The wrong values were accepted, so their scores stayed above the threshold and the mean would hardly have moved. Confidence calibrated on old documents says little about documents unlike them, which is exactly the case to detect."
+   },
+   "traps": {
+    "B": "«проверка только известных случаев (checking known cases only)»: в старом размеченном наборе нет нового шаблона",
+    "C": "«не та совокупность (measuring the wrong population)»: очередь видит только то, в чём модель сомневалась, а ошибки были среди принятого",
+    "D": "«уверенность модели без калибровки (uncalibrated self-confidence)»: на новом шаблоне модель осталась уверенной"
+   },
+   "rule_ru": "То, что принято без человека, тоже проверяют: регулярная стратифицированная случайная выборка (stratified random sampling) из автоматически принятого — по типу документа, поставщику, полю. Она измеряет реальную долю ошибок и ловит новые виды сбоев (novel error patterns); очередь проверяющих и старый размеченный набор их не покажут.",
+   "trap": "«проверка только известных случаев (checking known cases only)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation#deploy-your-prompt",
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#eval-design-principles",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#advanced-techniques"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Конвейер обработки счетов принимает поля с уверенностью выше порогов, откалиброванных на размеченном наборе (labeled set), собранном при запуске. Качество отслеживается по исправлениям, которые проверяющие вносят в очереди низкой уверенности. После того как один поставщик изменил шаблон своих счетов, неверные значения `due_date` принимались шесть недель, прежде чем это заметила бухгалтерия. Какая мера контроля выявила бы проблему на раннем этапе?",
+   "options_ru": {
+    "A": "Еженедельная стратифицированная выборка принятых полей по каждому поставщику, которую проверяют проверяющие",
+    "B": "Ежемесячный повторный прогон размеченного набора с разбивкой точности по поставщику и полю",
+    "C": "Еженедельная разбивка исправлений из очереди низкой уверенности по поставщику и полю",
+    "D": "Оповещение о том, что средняя за неделю уверенность принятых полей упала ниже обычного уровня"
+   },
+   "why_ru": {
+    "A": "Ошибки в принятых полях невидимы для очереди проверки, в которую эти поля вообще не попадают. Регулярная выборка из принятого вывода в каждом слое (stratum) измеряет реальную долю ошибок в нём и выявляет новую закономерность — например, изменившийся шаблон.",
+    "B": "Размеченный набор собран при запуске, до того как поставщик изменил шаблон. Разбивка по поставщику и полю описывает, как конвейер работает на старых документах, а счетов в новом шаблоне, на которых он мог бы ошибиться, в наборе нет.",
+    "C": "В очереди находятся только поля, оказавшиеся ниже своих порогов. Неверные сроки оплаты были приняты, поэтому до проверяющего они так и не дошли, а более подробная разбивка исправлений из очереди по-прежнему описывает поля, в которых конвейер и так сомневался.",
+    "D": "Неверные значения были приняты, значит, их оценки остались выше порога, и среднее почти не сдвинулось бы. Уверенность, откалиброванная на старых документах, мало что говорит о документах, непохожих на них, а именно такой случай и нужно обнаружить."
+   }
+  },
+  {
+   "id": "q0210",
+   "v": 1,
+   "domain": "D5",
+   "ts": "5.5",
+   "objective": "O27",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A pipeline extracts fields from 5,000 customs declarations a day, and reviewers can check about 300. Field-level confidence scores have been calibrated on a labeled set. Which selection rule makes the best use of the reviewers' time?",
+   "options": {
+    "A": "A stratified random sample of declarations by importer and document type",
+    "B": "The declarations with the highest declared value of the goods on that day",
+    "C": "The declarations with the lowest confidence averaged over all their fields",
+    "D": "The declarations with a field below its threshold or with contradictory values"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "A stratified sample is the tool for measuring error rates across segments, and most of what it draws is correct. Used as the selection rule, it spreads the reviewers' checks evenly instead of placing them where an error is likely.",
+    "B": "Value of goods measures how costly a mistake would be, not how likely a field is wrong. It can order the queue of doubtful items; used alone it sends reviewers to correctly extracted declarations while doubtful fields pass.",
+    "C": "Averaging over a document dilutes one doubtful field among many confident ones, so the declaration looks safe and passes. Calibration was done per field, and that is the level at which the signal is meaningful.",
+    "D": "Calibrated field scores mark the values most likely to be wrong, and a declaration with conflicting values is risky even when the model is confident. These go to reviewers first; if more than 300 qualify, the cost of an error orders the queue."
+   },
+   "traps": {
+    "A": "«выборка измеряет, а не отбирает (sampling measures, routing selects)»: стратифицированная выборка — для контроля принятого, а не для очереди проверяющих",
+    "B": "«severity вместо уверенности при маршрутизации (severity instead of calibrated confidence for routing)»: цена ошибки — не её вероятность",
+    "C": "«общая цифра вместо сегмента (aggregate metric instead of segment)»: среднее по документу прячет одно слабое поле"
+   },
+   "rule_ru": "Ограниченное время проверяющих (limited reviewer capacity) направляют туда, где ошибка вероятнее: поля ниже откалиброванного порога (calibrated field-level confidence) и документы с противоречивым или неоднозначным источником (contradictory source). Цена ошибки задаёт порядок в очереди, а случайная выборка служит для измерения, не для отбора.",
+   "trap": "«severity вместо уверенности при маршрутизации (severity instead of calibrated confidence for routing)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation#evaluate-your-prompt",
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#build-evaluations",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Конвейер извлекает поля из 5000 таможенных деклараций в день, а проверяющие успевают проверить около 300. Оценки уверенности по полям (field-level confidence) откалиброваны на размеченном наборе. Какое правило отбора позволяет лучше всего использовать время проверяющих?",
+   "options_ru": {
+    "A": "Стратифицированная случайная выборка деклараций по импортёру и типу документа",
+    "B": "Декларации с самой высокой заявленной стоимостью товаров за этот день",
+    "C": "Декларации с самой низкой уверенностью, усреднённой по всем их полям",
+    "D": "Декларации, в которых есть поле ниже своего порога или противоречивые значения"
+   },
+   "why_ru": {
+    "A": "Стратифицированная выборка (stratified sample) — это средство для измерения доли ошибок по сегментам, и большая часть того, что в неё попадает, верна. В роли правила отбора она распределяет проверки равномерно, вместо того чтобы направлять их туда, где ошибка вероятна.",
+    "B": "Стоимость товаров показывает, во что обошлась бы ошибка, а не насколько вероятно, что поле неверно. По ней можно упорядочить очередь сомнительных позиций; если же использовать только её, проверяющие попадают к правильно извлечённым декларациям, а сомнительные поля проходят.",
+    "C": "Усреднение по документу растворяет одно сомнительное поле среди множества уверенных, поэтому декларация выглядит надёжной и проходит. Калибровка проводилась по полям, и именно на этом уровне сигнал имеет смысл.",
+    "D": "Откалиброванные оценки по полям (calibrated field scores) отмечают значения, которые вероятнее всего неверны, а декларация с противоречивыми значениями рискованна, даже когда модель уверена. Такие декларации идут к проверяющим первыми; если под правило подпадает больше 300, порядок в очереди задаёт цена ошибки."
+   }
+  },
+  {
+   "id": "q0211",
+   "v": 1,
+   "domain": "D5",
+   "ts": "5.5",
+   "objective": "O27",
+   "scenario": "research",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A research system extracts numeric findings from journal articles (85% of volume), preprints (10%) and conference posters (5%). High-confidence findings enter the database unreviewed, and each week an analyst checks a simple random sample of 100 of them. Poster errors keep surfacing months later. How should the check change?",
+   "options": {
+    "A": "Double the weekly sample to 200 accepted findings and keep the draw fully random",
+    "B": "Draw a fixed number of accepted findings from each source type, such as 40 per type",
+    "C": "Draw the weekly 100 findings in proportion to each source type's share of volume",
+    "D": "Keep the 100 findings and report the weekly error rate separately by source type"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "At 5% of volume, posters get about ten of 200 random picks, still too few to see their error rate move, while most of the doubled effort goes to articles that were already well covered.",
+    "B": "A simple random sample mirrors the volume, so posters get about five checks a week and their errors stay invisible. A fixed quota per source type gives every stratum enough checked findings to measure its error rate.",
+    "C": "Proportional allocation fixes what a simple random sample gives on average: about five posters in 100. The draw becomes steadier from week to week, yet the rare type still gets too few checks for its error rate to show.",
+    "D": "Splitting the report does not change who was sampled: the poster figure would rest on about five findings and swing from week to week. The presentation changes, the number of posters checked does not."
+   },
+   "traps": {
+    "A": "«больше данных вместо стратификации (bigger sample instead of stratifying)»: редкий тип всё равно получает горстку проверок",
+    "C": "«пропорциональная выборка для редкого слоя (proportional allocation for a rare stratum)»: слои есть, но редкий тип по-прежнему получает около пяти проверок",
+    "D": "«изменение только в подаче (presentation-only change)»: цифра по пяти примерам — шум"
+   },
+   "rule_ru": "Простая случайная выборка (simple random sampling) повторяет доли потока: редкий тип документа получает горстку проверок. Стратифицированная выборка (stratified sampling) берёт заданный минимум из каждого слоя — типа источника, поля, — и доля ошибок видна в каждом, включая редкий. Выборка пропорционально долям (proportional allocation) редкому слою не помогает.",
+   "trap": "«изменение только в подаче (presentation-only change)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#eval-design-principles",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#establish-success-criteria",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation#deploy-your-prompt"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Исследовательская система извлекает числовые результаты из журнальных статей (85% объёма), препринтов (10%) и постеров с конференций (5%). Результаты с высокой уверенностью попадают в базу данных без проверки, и каждую неделю аналитик проверяет простую случайную выборку (simple random sample) из 100 таких результатов. Ошибки из постеров продолжают всплывать месяцы спустя. Как следует изменить проверку?",
+   "options_ru": {
+    "A": "Удвоить еженедельную выборку до 200 принятых результатов и оставить отбор полностью случайным",
+    "B": "Отбирать фиксированное число принятых результатов из каждого типа источника, например по 40 на тип",
+    "C": "Отбирать еженедельные 100 результатов пропорционально доле каждого типа источника в объёме",
+    "D": "Оставить 100 результатов и сообщать еженедельную долю ошибок отдельно по каждому типу источника"
+   },
+   "why_ru": {
+    "A": "При 5% объёма на постеры приходится около десяти из 200 случайных выборов — всё ещё слишком мало, чтобы увидеть, как меняется доля ошибок в них, а большая часть удвоенных усилий уходит на статьи, которые и так были хорошо охвачены.",
+    "B": "Простая случайная выборка (simple random sample) повторяет доли объёма, поэтому на постеры приходится около пяти проверок в неделю, и их ошибки остаются невидимыми. Фиксированная квота на каждый тип источника даёт каждому слою (stratum) достаточно проверенных результатов, чтобы измерить долю ошибок в нём.",
+    "C": "Пропорциональное распределение (proportional allocation) закрепляет то, что простая случайная выборка даёт в среднем: около пяти постеров на 100. Отбор становится стабильнее от недели к неделе, но редкий тип по-прежнему получает слишком мало проверок, чтобы доля ошибок в нём стала видна.",
+    "D": "Разделение отчёта не меняет того, что попало в выборку: цифра по постерам опиралась бы примерно на пять результатов и скакала бы от недели к неделе. Меняется подача, а число проверенных постеров — нет."
+   }
+  },
+  {
+   "id": "q0212",
+   "v": 1,
+   "domain": "D5",
+   "ts": "5.5",
+   "objective": "O27",
+   "scenario": "support",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A support pipeline files a ticket automatically when the model's confidence in the extracted `issue_type` is 0.9 or higher; the team lead chose that number. An audit finds the wrong type on 14% of auto-filed tickets. What should the team do first?",
+   "options": {
+    "A": "Add few-shot examples of tickets that show which confidence level to report for each",
+    "B": "Have reviewers check a stratified random sample of the auto-filed tickets every week",
+    "C": "Measure accuracy at each confidence level on labeled tickets and move the threshold",
+    "D": "Route tickets to manual filing by customer tier, starting with the enterprise accounts"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "Examples make the reported numbers more uniform, and uniform is not the same as accurate: a score can be consistently 0.95 on a ticket type the model often gets wrong. Only comparison with known answers shows what a score is worth.",
+    "B": "A weekly sample would measure the error rate of auto-filed tickets, which the audit has just done: 14%. It keeps counting the wrong types that pass and leaves the unmeasured 0.9 in place as the rule for filing.",
+    "C": "A self-reported score means nothing until it is compared with known answers. Measuring how often the type is right at each score level on labeled tickets shows where accuracy meets the target, and the threshold goes there.",
+    "D": "Customer tier reflects how much a mistake matters to the business, not how likely the extracted type is wrong. Enterprise tickets filed correctly would be redone by hand while wrong types on other tickets keep being auto-filed."
+   },
+   "traps": {
+    "A": "«единообразие вместо точности (consistency instead of accuracy)»: few-shot выравнивает шкалу, но не делает оценку верной",
+    "B": "«измерить ещё раз вместо исправления (measuring again instead of fixing)»: аудит уже показал долю ошибок, а порог остаётся непроверенным",
+    "D": "«severity вместо уверенности при маршрутизации (severity instead of calibrated confidence for routing)»: важность клиента — не вероятность ошибки"
+   },
+   "rule_ru": "Уверенность модели (self-reported confidence) — сгенерированное число. Порог калибруют (calibrate) на размеченном наборе (labeled validation set): смотрят, как часто модель права при каждом уровне уверенности, и ставят порог там, где точность достигает цели. Few-shot, повторное измерение доли ошибок и «0,9 на глаз» этого не заменяют.",
+   "trap": "«единообразие вместо точности (consistency instead of accuracy)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#build-evaluations",
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#define-your-success-criteria",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#run-your-evaluation",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation#deploy-your-prompt"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Конвейер поддержки автоматически заводит тикет, когда уверенность модели в извлечённом `issue_type` составляет 0,9 или выше; это число выбрал руководитель команды. Аудит обнаруживает неверный тип в 14% автоматически заведённых тикетов. Что команде следует сделать в первую очередь?",
+   "options_ru": {
+    "A": "Добавить few-shot примеры тикетов, показывающие, какой уровень уверенности сообщать для каждого",
+    "B": "Поручить проверяющим каждую неделю проверять стратифицированную случайную выборку автоматически заведённых тикетов",
+    "C": "Измерить точность при каждом уровне уверенности на размеченных тикетах и сдвинуть порог",
+    "D": "Направлять тикеты на ручное оформление по уровню клиента, начиная с корпоративных аккаунтов"
+   },
+   "why_ru": {
+    "A": "Примеры делают сообщаемые числа более единообразными, а единообразие — не то же самое, что точность: оценка может стабильно быть 0,95 для типа тикетов, в котором модель часто ошибается. Только сравнение с известными ответами показывает, чего стоит оценка.",
+    "B": "Еженедельная выборка измеряла бы долю ошибок в автоматически заведённых тикетах, а это только что сделал аудит: 14%. Она продолжает подсчитывать неверные типы, которые проходят, и оставляет ничем не измеренное 0,9 в силе как правило, по которому заводятся тикеты.",
+    "C": "Оценка, которую модель сообщает о себе сама (self-reported score), ничего не значит, пока её не сравнили с известными ответами. Измерение того, как часто тип верен при каждом уровне оценки на размеченных тикетах, показывает, где точность достигает цели, — туда и ставят порог.",
+    "D": "Уровень клиента отражает, насколько ошибка важна для бизнеса, а не насколько вероятно, что извлечённый тип неверен. Тикеты корпоративных клиентов, заведённые правильно, переделывались бы вручную, а тикеты с неверным типом у остальных клиентов продолжали бы заводиться автоматически."
+   }
+  }
+ ]
+}
