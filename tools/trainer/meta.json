@@ -1,0 +1,402 @@
+{
+ "note": "Справочник тренажёра CCAR-F. Цели (objectives) — из отчёта экзамена 04.12.2026, score — результат владельца по цели. Названия доменов и task statements build.py берёт из tools/site/ccarf-map.json. ts — task statements, под которые обычно пишутся вопросы цели (допустимы и вне домена цели: например, хуки Claude Code для O16 — 1.5).",
+ "weak_threshold": 50,
+ "scenarios": [
+  {
+   "id": "support",
+   "title": "Агент поддержки клиентов",
+   "en": "Customer Support Resolution Agent"
+  },
+  {
+   "id": "codegen",
+   "title": "Генерация кода с Claude Code",
+   "en": "Code Generation with Claude Code"
+  },
+  {
+   "id": "research",
+   "title": "Мультиагентное исследование",
+   "en": "Multi-Agent Research System"
+  },
+  {
+   "id": "devprod",
+   "title": "Продуктивность разработчика",
+   "en": "Developer Productivity with Claude"
+  },
+  {
+   "id": "ci",
+   "title": "Claude Code в CI/CD",
+   "en": "Claude Code for Continuous Integration"
+  },
+  {
+   "id": "extraction",
+   "title": "Извлечение структурированных данных",
+   "en": "Structured Data Extraction"
+  }
+ ],
+ "objectives": [
+  {
+   "id": "O1",
+   "domains": [
+    "D1"
+   ],
+   "score": 0,
+   "en": "Design orchestration-layer safeguards ensuring every agent session ends with a completed resolution or human escalation, regardless of how the agentic loop terminates",
+   "ts": [
+    "1.4",
+    "1.1"
+   ],
+   "title": "Сессия всегда заканчивается решением или эскалацией"
+  },
+  {
+   "id": "O2",
+   "domains": [
+    "D1"
+   ],
+   "score": 100,
+   "en": "Design structured handoff packages that preserve accumulated context, findings, and authorization state when transferring control between agent steps or to a human operator",
+   "ts": [
+    "1.4",
+    "5.1"
+   ],
+   "title": "Пакет передачи (handoff) с контекстом и полномочиями"
+  },
+  {
+   "id": "O3",
+   "domains": [
+    "D1"
+   ],
+   "score": 83,
+   "en": "Apply session resumption techniques—including targeted re-analysis of changed files and context injection—to restore agent state accurately without repeating prior work",
+   "ts": [
+    "1.7"
+   ],
+   "title": "Возобновление сессии без повторной работы"
+  },
+  {
+   "id": "O4",
+   "domains": [
+    "D1"
+   ],
+   "score": 50,
+   "en": "Decompose complex tasks into dynamically generated subtasks that adapt as new information is discovered, rather than executing a fixed sequence regardless of intermediate findings",
+   "ts": [
+    "1.6"
+   ],
+   "title": "Динамическая декомпозиция задач"
+  },
+  {
+   "id": "O5",
+   "domains": [
+    "D1"
+   ],
+   "score": 100,
+   "en": "Apply PreToolUse and PostToolUse hook patterns to enforce business rules and policy constraints not delegated to model discretion",
+   "ts": [
+    "1.5",
+    "1.4"
+   ],
+   "title": "Хуки PreToolUse/PostToolUse для бизнес-правил"
+  },
+  {
+   "id": "O6",
+   "domains": [
+    "D1"
+   ],
+   "score": 50,
+   "en": "Explain how the agentic loop uses model responses and stop_reason signals to decide whether to continue tool execution or terminate and return a final response",
+   "ts": [
+    "1.1"
+   ],
+   "title": "Агентный цикл и stop_reason"
+  },
+  {
+   "id": "O7",
+   "domains": [
+    "D1",
+    "D5"
+   ],
+   "score": 50,
+   "en": "Explain why conversation history must be explicitly included in each API request and identify the correct mechanism for maintaining state across multiple turns in a stateless API",
+   "ts": [
+    "1.1",
+    "5.1"
+   ],
+   "title": "История диалога в каждом запросе (stateless API)"
+  },
+  {
+   "id": "O8",
+   "domains": [
+    "D2"
+   ],
+   "score": 0,
+   "en": "Improve tool selection reliability by expanding tool descriptions with use-case examples, input format specifications, and explicit disambiguation guidance for semantically similar tools",
+   "ts": [
+    "2.1"
+   ],
+   "title": "Описания инструментов для надёжного выбора"
+  },
+  {
+   "id": "O9",
+   "domains": [
+    "D2"
+   ],
+   "score": 0,
+   "en": "Configure the tool_choice parameter to guarantee tool invocation when structured output is required, and sequence multi-tool workflows so prerequisite data is obtained before dependent tools are called",
+   "ts": [
+    "2.3",
+    "4.3"
+   ],
+   "title": "tool_choice и порядок вызовов инструментов"
+  },
+  {
+   "id": "O10",
+   "domains": [
+    "D2"
+   ],
+   "score": 100,
+   "en": "Implement MCP tool error handling that surfaces structured, type-specific error information to the agent—including recoverability status and suggested next actions—rather than generic failure messages",
+   "ts": [
+    "2.2"
+   ],
+   "title": "Структурные ошибки MCP-инструментов"
+  },
+  {
+   "id": "O11",
+   "domains": [
+    "D2",
+    "D3"
+   ],
+   "score": 0,
+   "en": "Configure MCP servers and project settings at the correct scope—project-level for shared team tooling and user-level for personal or experimental configurations",
+   "ts": [
+    "2.4",
+    "3.1"
+   ],
+   "title": "Область действия MCP и настроек (project / user)"
+  },
+  {
+   "id": "O12",
+   "domains": [
+    "D2"
+   ],
+   "score": 100,
+   "en": "Integrate MCP servers into Claude Code and agent applications by selecting the correct server scope, configuring authentication via environment variable expansion, and verifying tool discovery",
+   "ts": [
+    "2.4"
+   ],
+   "title": "Подключение MCP: scope, env-переменные, проверка"
+  },
+  {
+   "id": "O13",
+   "domains": [
+    "D2"
+   ],
+   "score": 50,
+   "en": "Apply systematic codebase exploration strategies using Grep, Glob, and Read tools that build incremental understanding while managing context window constraints",
+   "ts": [
+    "2.5",
+    "5.4"
+   ],
+   "title": "Исследование кода через Grep, Glob, Read"
+  },
+  {
+   "id": "O14",
+   "domains": [
+    "D3"
+   ],
+   "score": 0,
+   "en": "Select the correct Claude Code configuration mechanism—CLAUDE.md, .claude/rules/ with glob patterns, Skills, hooks, or settings permissions—based on guidance type and when it should apply",
+   "ts": [
+    "3.1",
+    "3.2",
+    "3.3"
+   ],
+   "title": "Выбор механизма Claude Code: CLAUDE.md, rules, skills, hooks, permissions"
+  },
+  {
+   "id": "O15",
+   "domains": [
+    "D3"
+   ],
+   "score": 0,
+   "en": "Select the appropriate method for providing project context to Claude Code—@ references, CLAUDE.md, or inline description—based on reusability, specificity, and cross-session need",
+   "ts": [
+    "3.1"
+   ],
+   "title": "Как дать контекст: @, CLAUDE.md или в запросе"
+  },
+  {
+   "id": "O16",
+   "domains": [
+    "D3"
+   ],
+   "score": 0,
+   "en": "Implement PostToolUse hooks that automatically enforce code quality constraints—such as formatting, linting, or test execution—after every file edit, independent of model instruction-following",
+   "ts": [
+    "1.5",
+    "3.1"
+   ],
+   "title": "PostToolUse-хуки для качества кода"
+  },
+  {
+   "id": "O17",
+   "domains": [
+    "D3"
+   ],
+   "score": 100,
+   "en": "Distinguish instructions that must be enforced through settings permissions or hooks from those appropriately placed in CLAUDE.md, and restructure configurations accordingly",
+   "ts": [
+    "3.1",
+    "1.5"
+   ],
+   "title": "Что принуждать permissions/hooks, а что писать в CLAUDE.md"
+  },
+  {
+   "id": "O18",
+   "domains": [
+    "D3"
+   ],
+   "score": 100,
+   "en": "Create and deploy custom slash commands in the correct project or user directory so they are available to intended users and invoked on demand for task-specific workflows",
+   "ts": [
+    "3.2"
+   ],
+   "title": "Свои slash-команды: project или user"
+  },
+  {
+   "id": "O19",
+   "domains": [
+    "D3"
+   ],
+   "score": 100,
+   "en": "Determine when to use plan mode versus direct execution based on task scope, reversibility, architectural uncertainty, and the need for stakeholder review before implementation",
+   "ts": [
+    "3.4"
+   ],
+   "title": "Plan mode или прямое выполнение"
+  },
+  {
+   "id": "O20",
+   "domains": [
+    "D3"
+   ],
+   "score": 50,
+   "en": "Structure iterative refinement workflows by providing concrete input-output examples, targeted feedback on specific failures, and batched issue descriptions for consolidated evaluation",
+   "ts": [
+    "3.5"
+   ],
+   "title": "Итеративная доработка: примеры, точечная обратная связь"
+  },
+  {
+   "id": "O21",
+   "domains": [
+    "D4"
+   ],
+   "score": 0,
+   "en": "Select the appropriate API processing mode—synchronous Messages API or asynchronous Message Batches API—based on latency requirements, workflow blocking behavior, and acceptable processing windows",
+   "ts": [
+    "4.5"
+   ],
+   "title": "Синхронный API или Message Batches"
+  },
+  {
+   "id": "O22",
+   "domains": [
+    "D4"
+   ],
+   "score": 0,
+   "en": "Design feedback loop mechanisms that capture structured metadata about model errors and use those patterns to improve prompts, schemas, or few-shot examples in future iterations",
+   "ts": [
+    "4.4"
+   ],
+   "title": "Обратная связь по ошибкам модели"
+  },
+  {
+   "id": "O23",
+   "domains": [
+    "D4"
+   ],
+   "score": 33,
+   "en": "Design extraction schemas with optional fields, nullable values, and appropriate enum definitions that allow the model to accurately represent missing or ambiguous information without fabricating values",
+   "ts": [
+    "4.3",
+    "4.4"
+   ],
+   "title": "Схема извлечения: optional, nullable, enum"
+  },
+  {
+   "id": "O24",
+   "domains": [
+    "D4"
+   ],
+   "score": 75,
+   "en": "Apply extraction accuracy patterns—structured schemas with optional fields, format normalization instructions, and few-shot examples—to reduce hallucination and improve consistency across varied document formats",
+   "ts": [
+    "4.2",
+    "4.4"
+   ],
+   "title": "Точность извлечения: схема, нормализация, few-shot"
+  },
+  {
+   "id": "O25",
+   "domains": [
+    "D4"
+   ],
+   "score": 100,
+   "en": "Select and implement the most reliable structured output method—tool use with JSON schema, prompt-based formatting, or prefilled responses—based on required schema compliance strictness",
+   "ts": [
+    "4.3"
+   ],
+   "title": "Самый надёжный способ структурированного вывода"
+  },
+  {
+   "id": "O26",
+   "domains": [
+    "D4"
+   ],
+   "score": 100,
+   "en": "Implement tool use with defined JSON schemas to enforce structured output compliance, and configure tool_choice to guarantee tool invocation when conversational responses would cause downstream failures",
+   "ts": [
+    "4.3",
+    "2.3"
+   ],
+   "title": "Tool use с JSON Schema и tool_choice"
+  },
+  {
+   "id": "O27",
+   "domains": [
+    "D5"
+   ],
+   "score": 33,
+   "en": "Design human review routing strategies that direct extractions to reviewers based on confidence scores, document characteristics, and field-level ambiguity rather than random sampling",
+   "ts": [
+    "5.5"
+   ],
+   "title": "Маршрутизация на проверку человеком"
+  },
+  {
+   "id": "O28",
+   "domains": [
+    "D5"
+   ],
+   "score": 100,
+   "en": "Apply context management strategies—subagent isolation, scratchpad files, and targeted file reading—to sustain coherent codebase exploration across sessions exceeding context limits",
+   "ts": [
+    "5.4"
+   ],
+   "title": "Контекст при долгом исследовании кода"
+  },
+  {
+   "id": "O29",
+   "domains": [
+    "D5"
+   ],
+   "score": 100,
+   "en": "Apply escalation decision criteria to determine when an agent should immediately honor a human escalation request versus attempt autonomous resolution using available tools",
+   "ts": [
+    "5.2"
+   ],
+   "title": "Когда сразу эскалировать к человеку"
+  }
+ ]
+}

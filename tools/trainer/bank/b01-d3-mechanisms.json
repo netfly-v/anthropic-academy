@@ -1,0 +1,1073 @@
+{
+ "batch": "b01",
+ "title": "D3: какой механизм Claude Code и какой способ дать контекст",
+ "questions": [
+  {
+   "id": "q0001",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O14",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "Your repository switched from npm to pnpm two months ago. In the past week Claude ran `npm install` or `npm run` in sessions of four different developers, during frontend, backend and tooling tasks alike, mostly to run scripts and tests; nothing in the repository's Claude configuration mentions the package manager. One npm command remains legitimate: the release workflow, which Claude also runs, publishes with `npm publish`. Which change is the most appropriate response?",
+   "options": {
+    "A": "Deny all npm commands through one rule in the shared project settings file, and commit it",
+    "B": "Scope a rule file to package manifest files that tells Claude to use pnpm commands",
+    "C": "Name pnpm as the package manager in a line of the project CLAUDE.md, and commit that line",
+    "D": "Create a project skill about dependency management whose description mentions installs"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "A deny rule blocks every matching command, and an allow rule cannot carve an exception out of it. The release workflow's legitimate npm publish would be refused, so the block fixes one problem by creating another.",
+    "B": "A path-scoped rule loads only when Claude reads or edits a matching file. The wrong commands mostly ran scripts and tests in frontend, backend and tooling tasks, which does not open a package manifest, so the rule would usually be absent.",
+    "C": "The mistake happens in any kind of task and for every developer, and one npm command must stay allowed. A committed CLAUDE.md line is loaded in every session and leaves Claude room for the release exception.",
+    "D": "A skill's body loads when someone invokes it or when Claude judges the request relevant. Tasks that are not about dependencies would not trigger it, yet those are the sessions where the stray npm commands appeared."
+   },
+   "traps": {
+    "A": "«жёсткий запрет для правила с исключениями (hard enforcement for a guideline with exceptions)»",
+    "B": "«не тот триггер загрузки: путь файла вместо каждой сессии (wrong trigger: path-scoped instead of always-loaded)»",
+    "D": "«по требованию вместо всегда загруженного (on-demand instead of always-loaded)»"
+   },
+   "rule_ru": "Ошибка повторяется в любых задачах и у всех — значит, факт нужен в каждой сессии: это строка в CLAUDE.md проекта (always-loaded project context). Запрет через deny не знает исключений, правило с paths и skill загружаются не всегда; жёсткий механизм нужен только там, где исключений нет.",
+   "trap": "«жёсткий запрет для правила с исключениями (hard enforcement for a guideline with exceptions)»",
+   "sources": [
+    "https://code.claude.com/docs/en/memory",
+    "https://code.claude.com/docs/en/features-overview",
+    "https://code.claude.com/docs/en/permissions",
+    "https://code.claude.com/docs/en/best-practices"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ваш репозиторий два месяца назад перешёл с npm на pnpm. За последнюю неделю Claude запускал `npm install` или `npm run` в сессиях четырёх разных разработчиков — в равной мере в задачах по фронтенду, бэкенду и инструментарию, в основном чтобы запустить скрипты и тесты; в конфигурации Claude в репозитории менеджер пакетов нигде не упоминается. Одна команда npm остаётся законной: процесс релиза, который тоже выполняет Claude, публикует командой `npm publish`. Какое изменение будет самым уместным ответом?",
+   "options_ru": {
+    "A": "Запретить (deny) все команды npm одним правилом в общем файле настроек проекта и закоммитить его",
+    "B": "Ограничить файлами манифестов пакетов область действия (scope) файла правил, который велит Claude использовать команды pnpm",
+    "C": "Назвать pnpm менеджером пакетов в строке CLAUDE.md проекта и закоммитить эту строку",
+    "D": "Создать проектный skill об управлении зависимостями, в описании которого упоминается установка"
+   },
+   "why_ru": {
+    "A": "Правило deny блокирует каждую подходящую под него команду, и правило allow не может выделить из него исключение. Законный npm publish в процессе релиза был бы отклонён, так что блокировка решает одну проблему, создавая другую.",
+    "B": "Правило с областью действия по пути (path-scoped rule) загружается, только когда Claude читает или правит подходящий файл. Неверные команды в основном запускали скрипты и тесты в задачах по фронтенду, бэкенду и инструментарию, а при этом манифест пакетов не открывается, поэтому правила в контексте обычно не было бы.",
+    "C": "Ошибка случается в задачах любого рода и у каждого разработчика, а одна команда npm должна остаться разрешённой. Закоммиченная строка CLAUDE.md загружается в каждой сессии (always-loaded) и оставляет Claude возможность сделать исключение для релиза.",
+    "D": "Тело skill загружается по требованию (on-demand): когда его кто-то вызывает или когда Claude сочтёт запрос подходящим. Задачи, не связанные с зависимостями, его бы не запустили, а именно в таких сессиях и появлялись неуместные команды npm."
+   }
+  },
+  {
+   "id": "q0002",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.3",
+   "objective": "O14",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "Your monorepo has 14 teams. The payments team wants Claude to follow its ledger conventions whenever it works on code under the payments package; the conventions concern nothing outside that package, and the team revises them almost every week. Repository policy lets a team merge changes inside its own package after one internal review, while any change outside it, including the root Claude configuration, waits for the platform team, typically three to four days. Where should the conventions live?",
+   "options": {
+    "A": "In a CLAUDE.md inside the payments package, maintained by the payments team with its code",
+    "B": "In a rule file in the root rules directory, scoped by a path pattern to the payments package",
+    "C": "In a payments section of the root CLAUDE.md, under a heading that names the package",
+    "D": "In the user-level CLAUDE.md of each payments developer, updated from a shared template"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "A CLAUDE.md inside the package loads when Claude works with files there and is versioned with the team's code. Weekly revisions stay inside the package, so they need only the team's own review.",
+    "B": "The loading behaviour would be right, but the file sits in the central configuration at the repository root. Every weekly revision would wait three to four days for the platform team's review.",
+    "C": "The root CLAUDE.md is loaded in every session of all 14 teams, and a heading does not limit that. Each revision would also be a change outside the package and wait for the platform team.",
+    "D": "User-level files follow the person, not the package: they load in all of that developer's projects, are not versioned with the code, and are missing for anyone else who touches the payments package."
+   },
+   "traps": {
+    "B": "«верный механизм не в том месте: центральное правило вместо файла владельцев каталога (right mechanism, wrong location)»",
+    "C": "«всегда загружено вместо загрузки по каталогу (always-loaded instead of directory-scoped)»",
+    "D": "«личное вместо общего (personal instead of shared)»"
+   },
+   "rule_ru": "Соглашение привязано к одному каталогу и его ведут владельцы каталога — это CLAUDE.md внутри каталога (directory-level CLAUDE.md): он версионируется вместе с кодом и загружается при работе в нём. Правило с paths в корневом .claude/rules/ — для соглашений, которые ведутся централизованно или касаются файлов, разбросанных по репозиторию.",
+   "trap": "«верный механизм не в том месте: центральное правило вместо файла владельцев каталога (right mechanism, wrong location)»",
+   "sources": [
+    "https://code.claude.com/docs/en/memory",
+    "https://code.claude.com/docs/en/large-codebases"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "В вашем монорепозитории 14 команд. Команда payments хочет, чтобы Claude следовал её соглашениям по учётной книге (ledger) всякий раз, когда он работает с кодом в пакете payments; соглашения не касаются ничего за пределами этого пакета, и команда пересматривает их почти каждую неделю. Политика репозитория позволяет команде сливать изменения внутри собственного пакета после одного внутреннего ревью, а любое изменение за его пределами, включая корневую конфигурацию Claude, ждёт платформенную команду — обычно три-четыре дня. Где должны храниться соглашения?",
+   "options_ru": {
+    "A": "В CLAUDE.md внутри пакета payments; его ведёт команда payments вместе со своим кодом",
+    "B": "В файле правил в корневом каталоге правил; шаблон пути ограничивает область действия (scope) файла пакетом payments",
+    "C": "В разделе о payments корневого CLAUDE.md, под заголовком с названием пакета",
+    "D": "В CLAUDE.md уровня пользователя (user-level) у каждого разработчика payments; файл обновляется из общего шаблона"
+   },
+   "why_ru": {
+    "A": "CLAUDE.md внутри пакета (directory-level CLAUDE.md) загружается, когда Claude работает с файлами в этом пакете, и версионируется вместе с кодом команды. Еженедельные правки остаются внутри пакета, поэтому им нужно только ревью самой команды.",
+    "B": "Поведение при загрузке было бы верным, но файл лежит в центральной конфигурации в корне репозитория. Каждая еженедельная правка три-четыре дня ждала бы ревью платформенной команды.",
+    "C": "Корневой CLAUDE.md загружается в каждой сессии всех 14 команд (always-loaded), и заголовок этого не ограничивает. К тому же каждая правка была бы изменением за пределами пакета и ждала бы платформенную команду.",
+    "D": "Файлы уровня пользователя (user-level) следуют за человеком, а не за пакетом: они загружаются во всех проектах этого разработчика, не версионируются вместе с кодом, и их нет у всех остальных, кто трогает пакет payments."
+   }
+  },
+  {
+   "id": "q0003",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.2",
+   "objective": "O14",
+   "scenario": "devprod",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "Four maintainers rotate release duty for an internal CLI; a release happens about twice a month. The 45-line release procedure sits in the project CLAUDE.md, so the dozens of bug-fix sessions each week carry it too. Every bug fix also adds an entry to the changelog file, and maintainers usually begin a release by typing a short request such as \"cut 2.4.1\". You want the procedure out of ordinary sessions without making releases harder for whoever is on duty. Which change fits best?",
+   "options": {
+    "A": "Give the procedure its own topic file in the project's rules directory and commit that file",
+    "B": "Put the procedure in a rule file that a path pattern limits to the project's changelog file",
+    "C": "Have this month's release owner keep the procedure as a personal skill in the home directory",
+    "D": "Turn the procedure into a project skill, commit it, and invoke it whenever a release starts"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "A topic file in the rules directory without a path scope loads at launch like CLAUDE.md. The file is tidier, but every bug-fix session would still start with the 45 lines in context.",
+    "B": "A path-scoped rule loads whenever Claude reads or edits a matching file. Every bug fix adds a changelog entry, so the procedure would load in the very sessions it is supposed to leave.",
+    "C": "A personal skill loads on demand but exists only on its owner's machine. Release duty rotates among four maintainers, so three of them would have no procedure when their turn comes.",
+    "D": "A skill's body enters context only when the skill is used, so bug-fix sessions no longer carry it. Committed with the project, it is there for whichever maintainer is on duty; `disable-model-invocation: true` keeps Claude from starting it unasked."
+   },
+   "traps": {
+    "A": "«всегда загружено вместо по требованию (always-loaded instead of on-demand)»",
+    "B": "«не тот триггер загрузки: путь файла вместо вызова (wrong trigger: path match instead of invocation)»",
+    "C": "«личное вместо общего (personal instead of shared)»"
+   },
+   "rule_ru": "Процедура, которую запускают по случаю (task-specific workflow), — проектный skill: тело загружается при вызове (on-demand invocation), а файл приходит всем с репозиторием. Правило без paths загружается всегда, правило с paths — при любом касании файла, даже когда процедура не нужна.",
+   "trap": "«не тот триггер загрузки: путь файла вместо вызова (wrong trigger: path match instead of invocation)»",
+   "sources": [
+    "https://code.claude.com/docs/en/skills",
+    "https://code.claude.com/docs/en/memory",
+    "https://code.claude.com/docs/en/best-practices"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Четыре мейнтейнера по очереди дежурят по релизам внутреннего CLI; релиз выходит примерно дважды в месяц. Процедура релиза на 45 строк лежит в CLAUDE.md проекта, поэтому её несут и десятки сессий по исправлению багов каждую неделю. Каждое исправление бага к тому же добавляет запись в файл changelog, а релиз мейнтейнеры обычно начинают с того, что вводят короткий запрос вроде «cut 2.4.1». Вы хотите убрать процедуру из обычных сессий, не усложняя релизы тому, кто дежурит. Какое изменение подходит лучше всего?",
+   "options_ru": {
+    "A": "Вынести процедуру в отдельный тематический файл в каталоге правил проекта и закоммитить этот файл",
+    "B": "Поместить процедуру в файл правил, который шаблон пути ограничивает файлом changelog проекта",
+    "C": "Пусть ответственный за релизы в этом месяце хранит процедуру как личный skill в домашнем каталоге",
+    "D": "Превратить процедуру в проектный skill, закоммитить его и вызывать всякий раз, когда начинается релиз"
+   },
+   "why_ru": {
+    "A": "Тематический файл в каталоге правил без области действия по пути (path scope) загружается при запуске, как и CLAUDE.md. Файл аккуратнее, но каждая сессия по исправлению багов всё равно начиналась бы с этими 45 строками в контексте.",
+    "B": "Правило с областью действия по пути (path-scoped rule) загружается всякий раз, когда Claude читает или правит подходящий файл. Каждое исправление бага добавляет запись в changelog, поэтому процедура загружалась бы именно в тех сессиях, из которых она должна уйти.",
+    "C": "Личный skill загружается по требованию (on-demand), но существует только на машине своего владельца. Дежурство по релизам переходит между четырьмя мейнтейнерами, так что у троих из них процедуры не будет, когда придёт их очередь.",
+    "D": "Тело skill попадает в контекст, только когда skill используют (on-demand), поэтому сессии по исправлению багов его больше не несут. Закоммиченный вместе с проектом, он есть у любого мейнтейнера, который дежурит; `disable-model-invocation: true` не даёт Claude запускать его без просьбы."
+   }
+  },
+  {
+   "id": "q0004",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O14",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "Legal policy at your company requires every new source file to start with a license header, which a script in the repository inserts. The first line of the project CLAUDE.md, marked IMPORTANT, tells Claude to run the script after creating a file. An audit of the last quarter still found 14 new files without the header, created in sessions of five different developers. Which change closes the gap?",
+   "options": {
+    "A": "A hook in the tech lead's user settings that runs the script after each file-writing call",
+    "B": "A hook in the shared project settings that runs the script after each file-writing tool call",
+    "C": "A rule file scoped to source files that repeats the header instruction when such files are opened",
+    "D": "A reviewing subagent that inspects each new file for the header before Claude reports the task done"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "The event is right, but a hook in user settings runs only in that person's sessions. The 14 files came from five developers, so the other developers would still create files without the header.",
+    "B": "A hook runs in Claude Code itself, not at the model's discretion. In the committed project settings it fires after each file write in every developer's session, so the script runs even when the instruction is missed.",
+    "C": "A path-scoped rule is still an instruction that Claude may or may not act on. The audit shows that a prominent instruction already leaves gaps, and moving it to another file changes nothing about that.",
+    "D": "A subagent has to be started by Claude and is itself a model making a judgement. The header would then depend on two model decisions instead of one, at extra cost for every created file."
+   },
+   "traps": {
+    "A": "«не та область действия (wrong scope)»",
+    "C": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+    "D": "«ещё одно решение модели вместо гарантии (another model decision instead of a guarantee)»"
+   },
+   "rule_ru": "Шаг, который нельзя пропускать, выполняет hook (deterministic hook), а не указание модели: правило, skill и субагент оставляют решение за ней. Hook действует там, где записан: чтобы он работал у всей команды, его кладут в общий .claude/settings.json (project scope), а не в личные настройки.",
+   "trap": "«не та область действия (wrong scope)»",
+   "sources": [
+    "https://code.claude.com/docs/en/hooks-guide",
+    "https://code.claude.com/docs/en/settings",
+    "https://code.claude.com/docs/en/best-practices"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Юридическая политика вашей компании требует, чтобы каждый новый файл исходного кода начинался с лицензионного заголовка, который вставляет скрипт из репозитория. Первая строка CLAUDE.md проекта, помеченная IMPORTANT, велит Claude запускать скрипт после создания файла. Аудит за прошлый квартал всё равно обнаружил 14 новых файлов без заголовка, созданных в сессиях пяти разных разработчиков. Какое изменение закрывает этот пробел?",
+   "options_ru": {
+    "A": "Хук в пользовательских настройках (user settings) техлида, который запускает скрипт после каждого вызова, записывающего файл",
+    "B": "Хук в общих настройках проекта, который запускает скрипт после каждого вызова инструмента, записывающего файл",
+    "C": "Файл правил, область действия (scope) которого — файлы исходного кода; он повторяет указание о заголовке, когда такие файлы открывают",
+    "D": "Субагент-ревьюер, который осматривает каждый новый файл на наличие заголовка, прежде чем Claude сообщит, что задача выполнена"
+   },
+   "why_ru": {
+    "A": "Событие выбрано верно, но хук в пользовательских настройках (user settings) срабатывает только в сессиях этого человека. Эти 14 файлов создали пять разработчиков, так что остальные разработчики по-прежнему создавали бы файлы без заголовка.",
+    "B": "Хук выполняется в самом Claude Code, а не по усмотрению модели, — это детерминированное применение (deterministic enforcement). В закоммиченных настройках проекта он срабатывает после каждой записи файла в сессии каждого разработчика, поэтому скрипт запускается, даже если указание пропущено.",
+    "C": "Правило с областью действия по пути (path-scoped rule) — всё равно указание, которое Claude может выполнить, а может и не выполнить. Аудит показывает, что заметное указание и так оставляет пробелы, и перенос его в другой файл ничего в этом не меняет.",
+    "D": "Субагента должен запустить Claude, и сам он — тоже модель, выносящая суждение. Тогда заголовок зависел бы от двух решений модели вместо одного, да ещё и с дополнительными затратами на каждый созданный файл."
+   }
+  },
+  {
+   "id": "q0005",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O14",
+   "scenario": "ci",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "Your repository has a `secrets/` directory with customer encryption keys. The project CLAUDE.md says not to read anything in it. Last night's CI job, which runs Claude Code at the repository root with permission prompts bypassed, opened a key file while searching for a configuration value; two developers' interactive sessions did the same last month. Developers also start their sessions at the repository root. Which change stops this for all of these sessions?",
+   "options": {
+    "A": "Place a CLAUDE.md inside `secrets/` explaining that files in this directory must not be read",
+    "B": "Alert the security channel on such reads through a `PostToolUse` hook in each developer's user settings",
+    "C": "Add a `Read` deny rule for `secrets/` to `permissions.deny` in the committed `.claude/settings.json`",
+    "D": "Have each developer add a `Read` deny rule for `secrets/` to `permissions.deny` in `~/.claude/settings.json`"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "A CLAUDE.md in a subdirectory loads only once Claude has read or edited a file there, which is after the first key file was opened. It is also guidance, not something Claude Code enforces.",
+    "B": "A PostToolUse hook fires after the read has succeeded, so the key material is already in Claude's context. The alert reports the read without stopping it, and a hook in user settings is absent on the CI runner.",
+    "C": "A deny rule is applied by Claude Code itself and holds in every permission mode, including the bypassed prompts of the CI job. Committed in the project settings, it covers every session started at the repository root.",
+    "D": "The rule itself is right, but user settings exist only on each developer's machine. The CI runner has no such file, and it is the CI job that read the key last night."
+   },
+   "traps": {
+    "A": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+    "B": "«верный приём не на той стадии (right technique, wrong stage)»",
+    "D": "«личное вместо общего (personal instead of shared)»"
+   },
+   "rule_ru": "То, что не должно случиться ни при каких условиях, запрещают правилом permissions.deny (settings permissions): его применяет Claude Code, а не модель, в любом режиме разрешений. Чтобы запрет действовал у всех и в CI, правило кладут в закоммиченный .claude/settings.json (project scope), а не в личный ~/.claude/settings.json.",
+   "trap": "«личное вместо общего (personal instead of shared)»",
+   "sources": [
+    "https://code.claude.com/docs/en/permissions",
+    "https://code.claude.com/docs/en/settings",
+    "https://code.claude.com/docs/en/best-practices"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "В вашем репозитории есть каталог `secrets/` с ключами шифрования клиентов. В CLAUDE.md проекта сказано ничего в нём не читать. Прошлой ночью задание CI, которое запускает Claude Code в корне репозитория с обходом запросов разрешений, открыло файл ключа, когда искало значение конфигурации; в прошлом месяце то же самое сделали интерактивные сессии двух разработчиков. Разработчики тоже запускают свои сессии в корне репозитория. Какое изменение прекратит это для всех этих сессий?",
+   "options_ru": {
+    "A": "Положить внутрь `secrets/` файл CLAUDE.md с объяснением, что файлы в этом каталоге читать нельзя",
+    "B": "Оповещать канал безопасности о таких чтениях через хук `PostToolUse` в пользовательских настройках (user settings) каждого разработчика",
+    "C": "Добавить правило deny на `Read` для `secrets/` в `permissions.deny` в закоммиченном `.claude/settings.json`",
+    "D": "Пусть каждый разработчик добавит правило deny на `Read` для `secrets/` в `permissions.deny` в `~/.claude/settings.json`"
+   },
+   "why_ru": {
+    "A": "CLAUDE.md в подкаталоге загружается только после того, как Claude прочитал или отредактировал там файл, то есть уже после того, как первый файл ключа был открыт. К тому же это указание (guidance), а не то, что Claude Code применяет принудительно.",
+    "B": "Хук PostToolUse срабатывает после того, как чтение уже удалось, поэтому содержимое ключа уже находится в контексте Claude. Оповещение сообщает о чтении, не останавливая его, а на CI-раннере хука из пользовательских настроек нет.",
+    "C": "Правило deny применяет сам Claude Code, и оно действует в любом режиме разрешений (permission mode), включая обход запросов в задании CI. Закоммиченное в настройках проекта, оно охватывает каждую сессию, запущенную в корне репозитория.",
+    "D": "Само правило верное, но пользовательские настройки (user settings) существуют только на машине каждого разработчика. На CI-раннере такого файла нет, а прошлой ночью ключ прочитало именно задание CI."
+   }
+  },
+  {
+   "id": "q0006",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.3",
+   "objective": "O14",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "In your monorepo with 30 feature folders, Storybook files (`*.stories.tsx`) sit next to the components they document. A developer put the team's story conventions into a CLAUDE.md in several feature folders. Results are uneven: two copies have diverged, and the conventions load for unrelated files in those folders. Last week Claude, asked only to \"fix the failing build\", rewrote two story files in a folder without a copy and broke the conventions. Which approach addresses all of this?",
+   "options": {
+    "A": "Add the missing CLAUDE.md copies and a CI check that fails whenever the copies differ",
+    "B": "Keep the conventions in one shared file and import it from a CLAUDE.md in every feature folder",
+    "C": "Create a skill in `.claude/skills/` for the conventions, with a description that mentions stories",
+    "D": "Create one file in `.claude/rules/` for the conventions, with `paths: [\"**/*.stories.tsx\"]`"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "This closes the gaps and stops the drift at the cost of 30 files and new CI tooling. The files stay bound to their folders, so the conventions still load for every unrelated file edited there.",
+    "B": "An import gives one source of text, which ends the drift. But it loads with each folder's CLAUDE.md for any file edited there, not only for stories, and each new folder needs its own file again.",
+    "C": "A skill described this way loads when someone invokes it or when Claude judges the request relevant, not because a story file was opened. A request to fix the build gives Claude no cue to load it.",
+    "D": "A path-scoped rule is one file, so nothing can be missing or diverge. It loads whenever Claude reads or edits a file matching the pattern in any folder, whatever the request said, and not for other files."
+   },
+   "traps": {
+    "A": "«инфраструктура раньше первого шага (over-engineering before the first step)»",
+    "B": "«@import как волшебное решение (@import as a cure-all)»",
+    "C": "«по требованию вместо загрузки по пути файла (on-demand instead of path-triggered loading)»"
+   },
+   "rule_ru": "Соглашение для файлов одного типа, разбросанных по каталогам, — одно правило в .claude/rules/ с glob-шаблоном в paths (path-specific rule): оно загружается по пути файла в любом каталоге. CLAUDE.md подкаталога привязан к каталогу (directory-bound), а skill с описанием загружается по вызову или по решению модели (model-invoked), а не по пути файла.",
+   "trap": "«по требованию вместо загрузки по пути файла (on-demand instead of path-triggered loading)»",
+   "sources": [
+    "https://code.claude.com/docs/en/memory",
+    "https://code.claude.com/docs/en/large-codebases",
+    "https://code.claude.com/docs/en/skills"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "В вашем монорепозитории с 30 папками фич файлы Storybook (`*.stories.tsx`) лежат рядом с компонентами, которые они документируют. Один разработчик положил соглашения команды о stories в CLAUDE.md в нескольких папках фич. Результаты неровные: две копии разошлись, а соглашения загружаются для не относящихся к ним файлов в этих папках. На прошлой неделе Claude, которого попросили только «починить падающую сборку», переписал два файла stories в папке без копии и нарушил соглашения. Какой подход решает всё это?",
+   "options_ru": {
+    "A": "Добавить недостающие копии CLAUDE.md и проверку в CI, которая падает всякий раз, когда копии различаются",
+    "B": "Держать соглашения в одном общем файле и импортировать его из CLAUDE.md в каждой папке фич",
+    "C": "Создать для соглашений skill в `.claude/skills/` с описанием, в котором упоминаются stories",
+    "D": "Создать для соглашений один файл в `.claude/rules/` с `paths: [\"**/*.stories.tsx\"]`"
+   },
+   "why_ru": {
+    "A": "Это закрывает пробелы и останавливает расхождение ценой 30 файлов и нового инструментария в CI. Файлы остаются привязанными к своим папкам (directory-bound), поэтому соглашения по-прежнему загружаются для каждого постороннего файла, который там правят.",
+    "B": "Импорт (@import) даёт единый источник текста, и расхождение прекращается. Но он загружается вместе с CLAUDE.md каждой папки для любого файла, который там правят, а не только для stories, и каждой новой папке опять нужен свой файл.",
+    "C": "Skill с таким описанием загружается по требованию (on-demand) — когда его кто-то вызывает или когда Claude сочтёт запрос подходящим, — а не оттого, что открыт файл stories. Просьба починить сборку не даёт Claude никакого сигнала его загрузить.",
+    "D": "Правило с областью действия по пути (path-scoped rule) — это один файл, поэтому ничто не может отсутствовать или разойтись. Оно загружается всякий раз, когда Claude читает или правит файл, подходящий под шаблон, в любой папке, что бы ни говорилось в запросе, и не загружается для других файлов."
+   }
+  },
+  {
+   "id": "q0007",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O14",
+   "scenario": "devprod",
+   "select": 2,
+   "difficulty": 3,
+   "stem": "Your project CLAUDE.md has reached 640 lines. About 300 lines are an incident runbook used a few times a quarter, 180 lines are conventions for the Terraform code in the infrastructure folder, and the rest are build commands and repository-wide conventions. Frontend developers, who start their sessions at the repository root, complain that every session begins with the whole file in context. Which two changes reduce what is loaded into sessions that involve neither incidents nor Terraform? (Choose two.)",
+   "options": {
+    "A": "Split the file into three topic files and pull all of them back in with imports from CLAUDE.md",
+    "B": "Give the Terraform conventions their own rule file, limited by a path pattern to Terraform files",
+    "C": "Move the runbook and the Terraform conventions into two topic files in the project's rules directory",
+    "D": "Move the incident runbook into a project skill with a description of when it should be used",
+    "E": "Move the whole file from the repository root into the project's Claude configuration folder"
+   },
+   "key": [
+    "B",
+    "D"
+   ],
+   "why": {
+    "A": "Imported files are expanded and loaded together with the CLAUDE.md that imports them. The three files are easier to maintain, but all 640 lines still arrive at the start of every session.",
+    "B": "A rule with a path pattern loads only when Claude works with a matching file. Frontend sessions that open no Terraform file no longer carry those 180 lines of conventions.",
+    "C": "Topic files in the rules directory load at launch with the same priority as the project CLAUDE.md unless a path pattern scopes them. The content is better organised, but every session still starts with all of it.",
+    "D": "By default only a skill's name and description are in context; the body loads when the skill is used. The 300-line runbook stops costing anything in sessions that have no incident to handle.",
+    "E": "Both locations are the same project-level scope and are loaded in the same way at launch. The repository root looks tidier, but the amount of content in each session does not change."
+   },
+   "traps": {
+    "A": "«@import как волшебное решение (@import as a cure-all)»",
+    "C": "«изменение только в подаче (presentation-only change)»",
+    "E": "«изменение только в подаче (presentation-only change)»"
+   },
+   "rule_ru": "Контекст экономит только то, что меняет момент загрузки: правило с paths (path-scoped rule) грузится по пути файла, тело skill — при вызове (on-demand). @import, файлы правил без paths и перенос файла лишь перекладывают текст: он всё так же загружается в каждую сессию.",
+   "trap": "«изменение только в подаче (presentation-only change)»",
+   "sources": [
+    "https://code.claude.com/docs/en/memory",
+    "https://code.claude.com/docs/en/skills",
+    "https://code.claude.com/docs/en/features-overview"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "CLAUDE.md вашего проекта дорос до 640 строк. Около 300 строк — runbook по инцидентам, которым пользуются несколько раз в квартал, 180 строк — соглашения для кода Terraform в папке инфраструктуры, а остальное — команды сборки и соглашения для всего репозитория. Фронтенд-разработчики, которые запускают свои сессии в корне репозитория, жалуются, что каждая сессия начинается со всем файлом в контексте. Какие два изменения уменьшают то, что загружается в сессии, не связанные ни с инцидентами, ни с Terraform? (Выберите два.)",
+   "options_ru": {
+    "A": "Разбить файл на три тематических файла и подтянуть их все обратно импортами из CLAUDE.md",
+    "B": "Выделить соглашениям по Terraform собственный файл правил, который шаблон пути ограничивает файлами Terraform",
+    "C": "Перенести runbook и соглашения по Terraform в два тематических файла в каталоге правил проекта",
+    "D": "Перенести runbook по инцидентам в проектный skill с описанием того, когда его следует использовать",
+    "E": "Перенести весь файл из корня репозитория в папку конфигурации Claude в проекте"
+   },
+   "why_ru": {
+    "A": "Импортированные файлы (@import) разворачиваются и загружаются вместе с тем CLAUDE.md, который их импортирует. Три файла проще сопровождать, но все 640 строк по-прежнему приходят в начале каждой сессии.",
+    "B": "Правило с шаблоном пути (path-scoped rule) загружается, только когда Claude работает с подходящим файлом. Фронтенд-сессии, в которых не открывается ни один файл Terraform, больше не несут эти 180 строк соглашений.",
+    "C": "Тематические файлы в каталоге правил загружаются при запуске с тем же приоритетом, что и CLAUDE.md проекта, если только шаблон пути не ограничивает их область действия (scope). Содержимое организовано лучше, но каждая сессия по-прежнему начинается со всем этим содержимым.",
+    "D": "По умолчанию в контексте находятся только имя и описание skill; тело загружается, когда skill используют (on-demand). Runbook на 300 строк перестаёт чего-либо стоить в сессиях, где нет инцидента, с которым надо разбираться.",
+    "E": "Оба расположения — одна и та же область действия уровня проекта (project-level scope), и загружаются они одинаково — при запуске. Корень репозитория выглядит аккуратнее, но объём содержимого в каждой сессии не меняется."
+   }
+  },
+  {
+   "id": "q0008",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.2",
+   "objective": "O14",
+   "scenario": "devprod",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "A few times a week someone on your team asks Claude to find feature flags that can be removed. Each run performs dozens of searches across a large codebase; afterwards the context meter shows that the audit took about 40% of the window, and developers report that Claude has lost decisions made earlier in the same session. The team wants one shared way to run the audit that leaves ongoing work in the session intact. Which approach fits?",
+   "options": {
+    "A": "A project skill for the audit that runs in a forked subagent context and returns the flag list",
+    "B": "A project skill for the audit that runs inline and ends by summarising the flags in ten lines",
+    "C": "A custom MCP server with a flag-search tool that returns only the removable flags to Claude",
+    "D": "A hook that shortens every search result to its first lines before the result reaches Claude"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "With `context: fork` the skill's instructions become the task of a separate subagent. Its dozens of searches fill that subagent's context, and only the resulting flag list comes back into the session.",
+    "B": "A summary at the end shortens the final message only. The dozens of searches and their results still run in the session's own context, which is where the 40% went.",
+    "C": "This would keep search output away from Claude, but it means building and operating a server for something a skill setting already provides. It is far more than the problem calls for.",
+    "D": "A hook on search results applies to every search in every task, not just the audit, and it cuts away matches the audit itself needs. It trades one problem for incomplete results everywhere."
+   },
+   "traps": {
+    "B": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+    "C": "«инфраструктура раньше первого шага (over-engineering before the first step)»",
+    "D": "«противоположная крайность: слишком широко (over-broad fix)»"
+   },
+   "rule_ru": "Повторяемую задачу с объёмным выводом оформляют как skill с context: fork (forked subagent context): поиск идёт в отдельном контексте, в сессию возвращается только итог. Итоговая сводка в обычном skill не убирает сам поиск из контекста сессии.",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "sources": [
+    "https://code.claude.com/docs/en/skills",
+    "https://code.claude.com/docs/en/features-overview"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Несколько раз в неделю кто-нибудь из вашей команды просит Claude найти фича-флаги, которые можно удалить. Каждый запуск выполняет десятки поисков по большой кодовой базе; после этого индикатор контекста показывает, что аудит занял около 40% окна, а разработчики сообщают, что Claude потерял решения, принятые ранее в той же сессии. Команда хочет один общий способ запускать аудит, который оставляет текущую работу в сессии нетронутой. Какой подход подойдёт?",
+   "options_ru": {
+    "A": "Проектный skill для аудита, который выполняется в отдельном контексте субагента (forked subagent context) и возвращает список флагов",
+    "B": "Проектный skill для аудита, который выполняется прямо в сессии (inline) и в конце резюмирует флаги в десяти строках",
+    "C": "Собственный MCP-сервер с инструментом поиска флагов, который возвращает Claude только те флаги, которые можно удалить",
+    "D": "Хук, который сокращает каждый результат поиска до первых строк, прежде чем результат дойдёт до Claude"
+   },
+   "why_ru": {
+    "A": "С `context: fork` инструкции skill становятся заданием отдельного субагента. Десятки его поисков заполняют контекст этого субагента, а в сессию возвращается только итоговый список флагов.",
+    "B": "Сводка в конце сокращает только итоговое сообщение. Десятки поисков и их результаты по-прежнему выполняются в собственном контексте сессии — именно туда и ушли 40%.",
+    "C": "Так вывод поиска не доходил бы до Claude, но для этого нужно построить и эксплуатировать сервер ради того, что уже даёт настройка skill. Это намного больше, чем требует задача (over-engineering).",
+    "D": "Хук на результаты поиска применяется к каждому поиску в каждой задаче, а не только к аудиту, и отрезает совпадения, которые нужны самому аудиту. Он обменивает одну проблему на неполные результаты повсюду."
+   }
+  },
+  {
+   "id": "q0009",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O14",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "Your team's CLAUDE.md says: \"Prefer composition over inheritance in new services.\" After a hook fixed a formatting problem, the tech lead wants this line enforced too. You review the last 40 pull requests written with Claude: inheritance was introduced six times; reviewers accepted five of them (ORM models and framework controllers, where a base class is required) and rejected one. What should you recommend for this line?",
+   "options": {
+    "A": "Block file writes that add a class inheriting from another, using a hook in the project settings",
+    "B": "Keep it as CLAUDE.md guidance and extend the line with the two accepted kinds of exception",
+    "C": "Keep it in CLAUDE.md, mark the line IMPORTANT and state that it allows no exceptions",
+    "D": "Add a prompt-based hook that asks a model to judge each file write against the line"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "A blocking hook suits a rule with no exceptions. Five of the six cases were legitimate and required by the framework, so the block would reject correct code far more often than it prevents a mistake.",
+    "B": "Five of six deviations were correct and one was caught in review, so the line works as guidance. Naming the accepted exceptions makes it more specific, and Claude keeps the judgement that these cases need.",
+    "C": "Stronger wording does not turn CLAUDE.md into enforcement, and here it points the wrong way. Five of the six deviations were required by the framework, so a no-exceptions line would push Claude against correct code.",
+    "D": "A model-judged hook could weigh exceptions, but it adds a model call to every file write to catch one rejected case in 40 pull requests. That is disproportionate while review already catches it."
+   },
+   "traps": {
+    "A": "«жёсткий запрет для правила с исключениями (hard enforcement for a guideline with exceptions)»",
+    "C": "«усиление формулировки вместо уточнения (stronger wording instead of a more specific rule)»",
+    "D": "«инфраструктура раньше первого шага (over-engineering before the first step)»"
+   },
+   "rule_ru": "Hook и deny — для правил без исключений (enforcement). Если отклонения в основном законны и требуют суждения, правило остаётся указанием в CLAUDE.md (guidance), а улучшают его формулировку: называют допустимые исключения.",
+   "trap": "«жёсткий запрет для правила с исключениями (hard enforcement for a guideline with exceptions)»",
+   "sources": [
+    "https://code.claude.com/docs/en/best-practices",
+    "https://code.claude.com/docs/en/memory",
+    "https://code.claude.com/docs/en/hooks-guide"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "В CLAUDE.md вашей команды сказано: «В новых сервисах предпочитай композицию наследованию.» После того как хук исправил проблему с форматированием, техлид хочет, чтобы принудительно применялась (enforced) и эта строка. Вы просматриваете последние 40 пул-реквестов, написанных с Claude: наследование вводилось шесть раз; пять из этих случаев ревьюеры приняли (ORM-модели и контроллеры фреймворка, где базовый класс обязателен), а один отклонили. Что вам следует порекомендовать для этой строки?",
+   "options_ru": {
+    "A": "Блокировать записи файлов, добавляющие класс, который наследуется от другого, с помощью хука в настройках проекта",
+    "B": "Оставить её указанием (guidance) в CLAUDE.md и дополнить строку двумя принятыми видами исключений",
+    "C": "Оставить её в CLAUDE.md, пометить строку IMPORTANT и указать, что она не допускает исключений",
+    "D": "Добавить хук на основе промпта (prompt-based hook), который просит модель оценить каждую запись файла на соответствие этой строке"
+   },
+   "why_ru": {
+    "A": "Блокирующий хук как принудительное применение (enforcement) подходит для правила без исключений. Пять из шести случаев были законными и требовались фреймворком, поэтому блокировка отклоняла бы правильный код гораздо чаще, чем предотвращала ошибку.",
+    "B": "Пять из шести отклонений были правильными, а одно поймали на ревью, так что строка работает как указание (guidance). Названные в ней принятые исключения делают её конкретнее, а за Claude остаётся суждение, которого требуют такие случаи.",
+    "C": "Более сильная формулировка не превращает CLAUDE.md в принудительное применение (enforcement), а здесь она ещё и направляет не туда. Пять из шести отклонений требовал фреймворк, поэтому строка без исключений толкала бы Claude против правильного кода.",
+    "D": "Хук с оценкой модели мог бы взвешивать исключения, но он добавляет вызов модели к каждой записи файла, чтобы поймать один отклонённый случай на 40 пул-реквестов. Это несоразмерно, пока ревью и так его ловит."
+   }
+  },
+  {
+   "id": "q0010",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.3",
+   "objective": "O14",
+   "scenario": "codegen",
+   "select": 2,
+   "difficulty": 3,
+   "stem": "Your team builds gRPC services and has two open problems. After an edit to a `.proto` file the client stubs must be regenerated with `make stubs`; CLAUDE.md asks for this, yet stale stubs reached code review four times last month. Separately, resolver files named `*.resolver.ts`, about 5% of the files in 20 service folders, should follow a 60-line batching convention that has nothing to do with the other code in those folders. Which two configurations solve these problems? (Choose two.)",
+   "options": {
+    "A": "A `PostToolUse` hook on file edits in the project settings that runs `make stubs` for `.proto` files",
+    "B": "A `PreToolUse` hook on file edits in the project settings that runs `make stubs` for `.proto` files",
+    "C": "A rule file with the batching convention and `paths: [\"services/**\"]` in its frontmatter",
+    "D": "A project skill with the batching convention and a description that mentions resolvers",
+    "E": "A rule file with the batching convention and `paths: [\"**/*.resolver.ts\"]` in its frontmatter"
+   },
+   "key": [
+    "A",
+    "E"
+   ],
+   "why": {
+    "A": "A PostToolUse hook runs after each matching edit has been applied, without waiting for the model to remember. The stubs are then regenerated from the changed `.proto` file every time, in every developer's session.",
+    "B": "A PreToolUse hook runs before the edit is applied, so `make stubs` would build from the old `.proto` content. The stubs would be stale again as soon as the edit lands.",
+    "C": "This pattern matches every file in the service folders, so the 60 lines would load for the other 95% of files too. The mechanism is right, but the pattern is far too broad for the convention.",
+    "D": "A skill described this way loads when Claude judges a request relevant or someone invokes it. An edit to a resolver file under a differently worded request can proceed without the convention in context.",
+    "E": "A rule whose pattern matches only resolver files loads when Claude reads or edits one of them, in whichever of the 20 folders it sits, and stays out of context for the rest of the code."
+   },
+   "traps": {
+    "B": "«верный приём не на той стадии (right technique, wrong stage)»",
+    "C": "«верный механизм, слишком широкий шаблон (right mechanism, over-broad matcher)»",
+    "D": "«по требованию вместо загрузки по пути файла (on-demand instead of path-triggered loading)»"
+   },
+   "rule_ru": "Механизм выбирают по типу указания, а затем проверяют событие и охват: обязательный шаг после правки — hook на PostToolUse (после, а не до правки); соглашение для файлов одного типа — правило с paths, шаблон которого совпадает только с этими файлами (path-specific rule).",
+   "trap": "«верный приём не на той стадии (right technique, wrong stage)»",
+   "sources": [
+    "https://code.claude.com/docs/en/hooks-guide",
+    "https://code.claude.com/docs/en/hooks",
+    "https://code.claude.com/docs/en/memory"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ваша команда разрабатывает gRPC-сервисы, и у неё две нерешённые проблемы. После правки файла `.proto` клиентские стабы нужно перегенерировать командой `make stubs`; CLAUDE.md об этом просит, и всё же в прошлом месяце устаревшие стабы четыре раза дошли до код-ревью. Отдельно: файлы резолверов с именами вида `*.resolver.ts` — около 5% файлов в 20 папках сервисов — должны следовать соглашению о батчинге на 60 строк, которое никак не связано с остальным кодом в этих папках. Какие две конфигурации решают эти проблемы? (Выберите два.)",
+   "options_ru": {
+    "A": "Хук `PostToolUse` на правки файлов в настройках проекта, который запускает `make stubs` для файлов `.proto`",
+    "B": "Хук `PreToolUse` на правки файлов в настройках проекта, который запускает `make stubs` для файлов `.proto`",
+    "C": "Файл правил с соглашением о батчинге и с `paths: [\"services/**\"]` во frontmatter",
+    "D": "Проектный skill с соглашением о батчинге и описанием, в котором упоминаются резолверы",
+    "E": "Файл правил с соглашением о батчинге и с `paths: [\"**/*.resolver.ts\"]` во frontmatter"
+   },
+   "why_ru": {
+    "A": "Хук PostToolUse выполняется после того, как каждая подходящая правка применена, и не ждёт, пока модель вспомнит. Поэтому стабы перегенерируются из изменённого файла `.proto` каждый раз, в сессии каждого разработчика.",
+    "B": "Хук PreToolUse выполняется до того, как правка применена, поэтому `make stubs` собирал бы стабы из старого содержимого `.proto`. Стабы снова устарели бы, как только правка попадёт в файл.",
+    "C": "Этот шаблон совпадает с каждым файлом в папках сервисов, поэтому 60 строк загружались бы и для остальных 95% файлов. Механизм верный, но шаблон слишком широк для этого соглашения (over-broad matcher).",
+    "D": "Skill с таким описанием загружается по требованию (on-demand): когда Claude сочтёт запрос подходящим или когда кто-то его вызовет. Правка файла резолвера по запросу, сформулированному иначе, может пройти без соглашения в контексте.",
+    "E": "Правило, шаблон которого совпадает только с файлами резолверов (path-specific rule), загружается, когда Claude читает или правит один из них, в какой бы из 20 папок тот ни лежал, и остаётся вне контекста для остального кода."
+   }
+  },
+  {
+   "id": "q0011",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O15",
+   "scenario": "devprod",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "You are asking Claude Code to find out why an integration test fails today. One thing Claude cannot see in the repository: this morning operations restored the staging database from last week's snapshot, and the nightly sync will bring it up to date again tonight, so orders from the past week are missing for now. How should you give Claude this context?",
+   "options": {
+    "A": "Put it in the project CLAUDE.md, where it is loaded automatically when a session starts",
+    "B": "Note it in your personal, uncommitted instructions file for this project, out of version control",
+    "C": "Reference the staging database configuration file with @ and let Claude work out the state",
+    "D": "State it in the prompt in which you ask Claude to investigate the failing test"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "The project CLAUDE.md is shared through version control and loaded into every session of every developer. A fact that expires tonight would turn into stale, misleading context for the whole team.",
+    "B": "The file is personal, but it is still persistent: it would load into each of your later sessions in this project, long after the snapshot fact has stopped being true.",
+    "C": "An @ reference can only deliver what a file contains. The restore happened in operations and is recorded in no file of the repository, so the configuration file would tell Claude nothing about the missing orders.",
+    "D": "Context written in the prompt lives only in this conversation. That matches a fact that one investigation needs today and that will be wrong, and should be gone, by tomorrow."
+   },
+   "traps": {
+    "A": "«постоянная память вместо разового контекста (persistent memory for a one-off need)»",
+    "B": "«постоянная память вместо разового контекста (persistent memory for a one-off need)»",
+    "C": "«ссылка на файл, в котором нужного нет (file reference for a fact that is in no file)»"
+   },
+   "rule_ru": "Факт, которого нет ни в одном файле и который нужен одной задаче, сообщают прямо в запросе (inline description). Ссылка @ передаёт только содержимое файла, а CLAUDE.md и CLAUDE.local.md — постоянные механизмы (cross-session) для того, что пригодится и завтра.",
+   "trap": "«постоянная память вместо разового контекста (persistent memory for a one-off need)»",
+   "sources": [
+    "https://code.claude.com/docs/en/memory",
+    "https://code.claude.com/docs/en/best-practices",
+    "https://code.claude.com/docs/en/common-workflows"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Вы просите Claude Code выяснить, почему сегодня падает интеграционный тест. Одного Claude не может увидеть в репозитории: сегодня утром команда эксплуатации восстановила staging-базу данных из снапшота прошлой недели, а ночная синхронизация сегодня ночью снова приведёт её в актуальное состояние, так что заказов за прошедшую неделю пока нет. Как вам следует дать Claude этот контекст?",
+   "options_ru": {
+    "A": "Записать его в CLAUDE.md проекта, где он автоматически загружается при старте сессии",
+    "B": "Записать его в ваш личный незакоммиченный файл инструкций для этого проекта, вне системы контроля версий",
+    "C": "Сослаться через @ на файл конфигурации staging-базы данных и предоставить Claude самому выяснить состояние",
+    "D": "Изложить его в промпте, в котором вы просите Claude разобраться с падающим тестом"
+   },
+   "why_ru": {
+    "A": "CLAUDE.md проекта распространяется через систему контроля версий и загружается в каждую сессию каждого разработчика. Факт, который теряет силу сегодня ночью, превратился бы в устаревший, вводящий в заблуждение контекст для всей команды.",
+    "B": "Файл личный, но всё равно постоянный (persistent): он загружался бы в каждую вашу последующую сессию в этом проекте, ещё долго после того, как факт о снапшоте перестанет быть верным.",
+    "C": "Ссылка через @ (@ reference) может передать только то, что содержится в файле. Восстановление произошло на стороне эксплуатации и не записано ни в одном файле репозитория, поэтому файл конфигурации ничего не сказал бы Claude о недостающих заказах.",
+    "D": "Контекст, написанный в промпте, живёт только в этом разговоре. Это соответствует факту, который нужен одному расследованию сегодня, а к завтрашнему дню будет неверным и должен исчезнуть."
+   }
+  },
+  {
+   "id": "q0012",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O15",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "You need a new InvoiceExporter class that works like the existing OrderExporter: constructor injection, a streaming interface, wrapped errors. The exporters folder holds six classes, and the other five predate the streaming interface and buffer their output. You described the three patterns in your prompt; Claude's result buffered the output and wrapped errors differently. No further exporters are planned. What is the most effective way to give Claude the context?",
+   "options": {
+    "A": "Reference the exporters folder with @ in the prompt and have Claude compare all six classes",
+    "B": "Reference the OrderExporter file with @ in the prompt and have Claude model the new class on it",
+    "C": "Record the three exporter patterns in the project CLAUDE.md and commit them for later sessions",
+    "D": "Expand the description in the prompt to spell out the streaming and error-wrapping behaviour"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "An @ reference to a directory gives Claude a file listing, not file contents. If Claude then reads the classes, five of the six show the buffered style that the new class must not copy.",
+    "B": "An @ reference to the file puts the exact implementation into the conversation. Claude models the new class on the one exporter that has all three patterns, not on a paraphrase or on its older siblings.",
+    "C": "CLAUDE.md loads in every session for everyone, but no further exporters are planned. The entry would also still be a description of the patterns, which is what just produced the wrong result.",
+    "D": "A longer description is still a paraphrase of code that exists in exact form. The first description already led to buffering, and more sentences add more chances to leave a detail out."
+   },
+   "traps": {
+    "A": "«ссылка на каталог вместо точного файла (directory reference instead of the exact file)»",
+    "C": "«постоянная память вместо разового контекста (persistent memory for a one-off need)»",
+    "D": "«описать словами вместо сослаться на файл (describe in words instead of referencing the file)»"
+   },
+   "rule_ru": "Если образец существует, ссылаются через @ на конкретный файл (@ file reference): ссылка на каталог даёт только список файлов, а пересказ теряет детали. Для разовой задачи достаточно ссылки в запросе — CLAUDE.md не нужен.",
+   "trap": "«ссылка на каталог вместо точного файла (directory reference instead of the exact file)»",
+   "sources": [
+    "https://code.claude.com/docs/en/best-practices",
+    "https://code.claude.com/docs/en/common-workflows"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Вам нужен новый класс InvoiceExporter, который работает как существующий OrderExporter: внедрение через конструктор, потоковый интерфейс, обёрнутые ошибки. В папке экспортёров шесть классов, и остальные пять появились раньше потокового интерфейса и буферизуют свой вывод. Вы описали эти три паттерна в своём промпте; результат, полученный от Claude, буферизовал вывод и оборачивал ошибки иначе. Новых экспортёров больше не планируется. Какой способ дать Claude контекст наиболее эффективен?",
+   "options_ru": {
+    "A": "Сослаться в промпте через @ на папку экспортёров и поручить Claude сравнить все шесть классов",
+    "B": "Сослаться в промпте через @ на файл OrderExporter и поручить Claude сделать новый класс по его образцу",
+    "C": "Записать три паттерна экспортёров в CLAUDE.md проекта и закоммитить их для последующих сессий",
+    "D": "Расширить описание в промпте, подробно расписав поведение потоковой передачи и оборачивания ошибок"
+   },
+   "why_ru": {
+    "A": "Ссылка через @ на каталог даёт Claude список файлов, а не их содержимое. Если затем Claude прочитает классы, пять из шести покажут стиль с буферизацией, который новый класс не должен копировать.",
+    "B": "Ссылка через @ на файл (@ file reference) помещает в разговор точную реализацию. Claude строит новый класс по образцу того единственного экспортёра, в котором есть все три паттерна, а не по пересказу и не по его более старым собратьям.",
+    "C": "CLAUDE.md загружается в каждой сессии у всех, но новых экспортёров больше не планируется. К тому же запись всё равно была бы описанием паттернов, а именно описание только что дало неверный результат.",
+    "D": "Более длинное описание — всё равно пересказ кода, который существует в точном виде. Первое описание уже привело к буферизации, а новые предложения добавляют новые возможности упустить деталь."
+   }
+  },
+  {
+   "id": "q0013",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O15",
+   "scenario": "devprod",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "A new engineer reports that Claude Code runs the full 25-minute test suite and does not try to set `DATABASE_URL` before integration tests. For everyone else Claude runs single test files and exports the variable first. You check: nothing in the repository's Claude configuration mentions either instruction, and she has the same Claude Code version and model. A teammate makes a fresh clone on his own laptop, and Claude there still behaves the way it does for the rest of the team. What is the most likely cause of the difference?",
+   "options": {
+    "A": "Teammates keep the two instructions in user-level CLAUDE.md files in their own home directories",
+    "B": "Teammates keep the two instructions in uncommitted local instruction files inside their clones",
+    "C": "A path-scoped rule in the repository holds the instructions, and her sessions have not triggered it",
+    "D": "A subdirectory CLAUDE.md holds the instructions and loads only once files in that folder are opened"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "A user-level CLAUDE.md lives in the home directory and applies to its owner in every project. That explains why a fresh clone on a teammate's laptop still works while a new engineer's machine has nothing.",
+    "B": "Uncommitted local files belong to one working copy. A fresh clone would not contain them, yet Claude behaved correctly in the teammate's fresh clone, so the instructions must come from outside the repository folder.",
+    "C": "A path-scoped rule is a file in the repository's Claude configuration. You checked that nothing there mentions either instruction, and a rule in the repository would reach her clone as well.",
+    "D": "A subdirectory CLAUDE.md is committed with the code, so her clone would have it too. Your check also found neither instruction anywhere in the repository's Claude configuration."
+   },
+   "traps": {
+    "B": "«не та область действия (wrong scope)»",
+    "C": "«не тот компонент (wrong component)»",
+    "D": "«не тот компонент (wrong component)»"
+   },
+   "rule_ru": "Указания, которые работают у «старичков» даже в свежем клоне, но не у новичка, лежат вне репозитория — в ~/.claude/CLAUDE.md (user-level): он действует у владельца во всех проектах и не приходит с клоном. Общее для команды должно лежать в CLAUDE.md проекта (project-level).",
+   "trap": "«не та область действия (wrong scope)»",
+   "sources": [
+    "https://code.claude.com/docs/en/memory"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Новая сотрудница-инженер сообщает, что Claude Code запускает полный 25-минутный набор тестов и не пытается задать `DATABASE_URL` перед интеграционными тестами. У всех остальных Claude запускает отдельные файлы тестов и сначала экспортирует переменную. Вы проверяете: в конфигурации Claude в репозитории ни одно из этих указаний не упоминается, а версия Claude Code и модель у неё те же. Коллега делает свежий клон на собственном ноутбуке, и Claude там по-прежнему ведёт себя так же, как у остальной команды. Какова наиболее вероятная причина различия?",
+   "options_ru": {
+    "A": "Коллеги держат эти два указания в файлах CLAUDE.md уровня пользователя (user-level) в собственных домашних каталогах",
+    "B": "Коллеги держат эти два указания в незакоммиченных локальных файлах инструкций внутри своих клонов",
+    "C": "Указания содержатся в правиле с областью действия по пути (path-scoped rule) в репозитории, а в её сессиях оно не сработало",
+    "D": "Указания содержатся в CLAUDE.md подкаталога, и он загружается только после того, как открыты файлы в этой папке"
+   },
+   "why_ru": {
+    "A": "CLAUDE.md уровня пользователя (user-level) лежит в домашнем каталоге и действует у своего владельца в каждом проекте. Это объясняет, почему в свежем клоне на ноутбуке коллеги всё по-прежнему работает, а на машине новой сотрудницы ничего нет.",
+    "B": "Незакоммиченные локальные файлы принадлежат одной рабочей копии. В свежем клоне их не было бы, однако в свежем клоне коллеги Claude вёл себя правильно, значит, указания приходят из-за пределов папки репозитория.",
+    "C": "Правило с областью действия по пути (path-scoped rule) — это файл в конфигурации Claude в репозитории. Вы проверили, что там ни одно из указаний не упоминается, а правило из репозитория попало бы и в её клон.",
+    "D": "CLAUDE.md подкаталога закоммичен вместе с кодом, поэтому он был бы и в её клоне. К тому же ваша проверка не нашла ни одного из указаний нигде в конфигурации Claude в репозитории."
+   }
+  },
+  {
+   "id": "q0014",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O15",
+   "scenario": "devprod",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "Your project CLAUDE.md is a concise 80 lines. For your three remaining tickets on the payment gateway, which is being replaced next month, you want Claude to work from the gateway's 700-line reference document in the repository. A teammate suggests adding an @ import of the document to CLAUDE.md. Nobody else on the team works on the gateway, and sessions start from the repository root. What should you do?",
+   "options": {
+    "A": "Add the suggested import of the reference document to the project CLAUDE.md and commit it",
+    "B": "Wrap the reference in a project skill with a description that mentions the payment gateway",
+    "C": "Reference the document with @ in the prompts of those tickets that actually need to draw on it",
+    "D": "Paste the sections you expect to need from the reference into each gateway prompt by hand"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "An imported file is expanded and loaded with CLAUDE.md at the start of every session. The whole team would carry 700 lines in all their work for the sake of three tickets.",
+    "B": "A skill is the right home for reference the team keeps needing. For three tickets by one developer on a component that disappears next month, it is extra packaging that someone must then delete.",
+    "C": "An @ reference in a prompt brings the exact document into that conversation only. Three ticket prompts get it, nothing new has to be built or removed, and no other session carries it.",
+    "D": "Pasted excerpts are a partial, hand-made copy of a document that can be referenced whole. You have to guess in advance which sections matter, and anything outside the guess is missing from the conversation."
+   },
+   "traps": {
+    "A": "«@import как волшебное решение (@import as a cure-all)»",
+    "B": "«постоянная память вместо разового контекста (persistent memory for a one-off need)»",
+    "D": "«ручная копия вместо ссылки на файл (hand-made copy instead of a file reference)»"
+   },
+   "rule_ru": "@import в CLAUDE.md загружается вместе с ним в каждую сессию — это не «по требованию». Справочник, нужный изредка, подключают по требованию: через @ в запросе той задачи, которой он нужен (@ reference), а если он регулярно нужен команде — оформляют как skill (on-demand skill).",
+   "trap": "«@import как волшебное решение (@import as a cure-all)»",
+   "sources": [
+    "https://code.claude.com/docs/en/memory",
+    "https://code.claude.com/docs/en/common-workflows",
+    "https://code.claude.com/docs/en/features-overview"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "CLAUDE.md вашего проекта лаконичен — 80 строк. Для трёх оставшихся у вас тикетов по платёжному шлюзу, который в следующем месяце заменяют, вы хотите, чтобы Claude работал по справочному документу шлюза на 700 строк, который лежит в репозитории. Коллега предлагает добавить в CLAUDE.md импорт этого документа через @. Больше никто в команде не работает со шлюзом, а сессии запускаются из корня репозитория. Что вам следует сделать?",
+   "options_ru": {
+    "A": "Добавить предложенный импорт справочного документа в CLAUDE.md проекта и закоммитить его",
+    "B": "Обернуть справочник в проектный skill с описанием, в котором упоминается платёжный шлюз",
+    "C": "Ссылаться на документ через @ в промптах тех тикетов, которым действительно нужно на него опираться",
+    "D": "Вручную вставлять в каждый промпт по шлюзу те разделы справочника, которые, как вы ожидаете, понадобятся"
+   },
+   "why_ru": {
+    "A": "Импортированный файл (@import) разворачивается и загружается вместе с CLAUDE.md в начале каждой сессии. Вся команда несла бы 700 строк во всей своей работе ради трёх тикетов.",
+    "B": "Skill — подходящее место для справочного материала, который нужен команде постоянно. Для трёх тикетов одного разработчика по компоненту, который в следующем месяце исчезнет, это лишняя упаковка, которую потом кому-то придётся удалять.",
+    "C": "Ссылка через @ в промпте (@ reference) приносит точный документ только в этот разговор. Его получают промпты трёх тикетов, ничего нового не нужно ни создавать, ни удалять, и никакая другая сессия его не несёт.",
+    "D": "Вставленные выдержки — частичная, сделанная вручную копия документа, на который можно сослаться целиком. Приходится заранее угадывать, какие разделы важны, а всё, что в догадку не попало, в разговоре отсутствует."
+   }
+  },
+  {
+   "id": "q0015",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O15",
+   "scenario": "devprod",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "You contribute to six repositories owned by different teams. In all of them you want Claude Code to use `rg` and `fd` instead of `grep` and `find`, and to write commit messages in the imperative mood. Last week a teammate objected after you committed a \"my preferences\" section to one project's CLAUDE.md, and the file you keep for yourself in your main repository does nothing in the other five. Where should the two preferences go?",
+   "options": {
+    "A": "Into an uncommitted personal instructions file at the root of each of the six repositories",
+    "B": "Into your user-level settings file, next to your own permission rules and other preferences",
+    "C": "Into the user-level CLAUDE.md in your home directory, which belongs to no repository",
+    "D": "Into a personal skill in your home directory, with a description that mentions shell commands"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "Local files keep the preferences private, but there would be six copies to create and keep in step, and every new repository would start without them. One file that covers all projects avoids this.",
+    "B": "The settings file configures Claude Code itself: permissions, hooks, environment variables. Plain-language preferences written there are not passed to Claude as instructions, so they would have no effect.",
+    "C": "The user-level CLAUDE.md is loaded in every project on your machine and is part of no repository. Both preferences apply in all six codebases, and no teammate's session ever sees them.",
+    "D": "A skill's body loads when it is invoked or when Claude judges the request relevant. Preferences that should shape every session would be missing whenever the skill is not triggered."
+   },
+   "traps": {
+    "A": "«дублирование вместо одного источника (duplication instead of a single source)»",
+    "B": "«настройки вместо инструкций (settings file instead of an instructions file)»",
+    "D": "«по требованию вместо всегда загруженного (on-demand instead of always-loaded)»"
+   },
+   "rule_ru": "Личные указания для всех своих проектов — в ~/.claude/CLAUDE.md (user-level instructions): один файл, действует везде, к коллегам не попадает. settings.json хранит настройки Claude Code (permissions, hooks, env), а не указания модели; CLAUDE.local.md действует только в одном проекте.",
+   "trap": "«настройки вместо инструкций (settings file instead of an instructions file)»",
+   "sources": [
+    "https://code.claude.com/docs/en/memory",
+    "https://code.claude.com/docs/en/settings"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Вы участвуете в разработке шести репозиториев, которыми владеют разные команды. Во всех них вы хотите, чтобы Claude Code использовал `rg` и `fd` вместо `grep` и `find` и писал сообщения коммитов в повелительном наклонении. На прошлой неделе коллега возразил после того, как вы закоммитили раздел «мои предпочтения» в CLAUDE.md одного из проектов, а файл, который вы держите для себя в своём основном репозитории, в остальных пяти ничего не даёт. Куда следует поместить эти два предпочтения?",
+   "options_ru": {
+    "A": "В незакоммиченный личный файл инструкций в корне каждого из шести репозиториев",
+    "B": "В ваш файл настроек уровня пользователя (user-level), рядом с вашими собственными правилами разрешений и другими предпочтениями",
+    "C": "В CLAUDE.md уровня пользователя (user-level) в вашем домашнем каталоге, который не принадлежит ни одному репозиторию",
+    "D": "В личный skill в вашем домашнем каталоге с описанием, в котором упоминаются команды оболочки"
+   },
+   "why_ru": {
+    "A": "Локальные файлы сохраняют предпочтения личными, но пришлось бы создать шесть копий и держать их согласованными, а каждый новый репозиторий начинался бы без них. Один файл, который охватывает все проекты, избавляет от этого.",
+    "B": "Файл настроек (settings) конфигурирует сам Claude Code: разрешения, хуки, переменные окружения. Предпочтения, записанные там обычным языком, не передаются Claude как инструкции, поэтому они ни на что не повлияли бы.",
+    "C": "CLAUDE.md уровня пользователя (user-level) загружается в каждом проекте на вашей машине и не входит ни в один репозиторий. Оба предпочтения действуют во всех шести кодовых базах, и ни одна сессия коллег их никогда не видит.",
+    "D": "Тело skill загружается по требованию (on-demand): когда его вызывают или когда Claude сочтёт запрос подходящим. Предпочтений, которые должны определять каждую сессию, не было бы всякий раз, когда skill не сработал."
+   }
+  },
+  {
+   "id": "q0016",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O15",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "Your team's branching and commit rules live in a 35-line document in the repository that human contributors read as well; it changes a few times a year. Last month Claude named branches by an outdated scheme: someone had pasted the rules into the project CLAUDE.md a year ago, and only the document was updated since. Developers want Claude to stop working from outdated rules. How should the rules reach Claude?",
+   "options": {
+    "A": "Replace the pasted rules with a session-start hook in project settings that prints the document",
+    "B": "Replace the pasted rules with a sentence asking Claude to read the document before committing",
+    "C": "Replace the pasted rules with a project skill built from the document and described for commits",
+    "D": "Replace the pasted rules with an @ import of the rules document in the project CLAUDE.md file"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "The hook's output does reach Claude at every session start, but it needs a command and a settings entry to do what one import line in CLAUDE.md does natively. It is more machinery for the same result.",
+    "B": "A sentence is only a request. The rules enter context only if Claude decides to open the document, so a session can still commit without ever having read the current scheme.",
+    "C": "As a skill the rules would load when Claude judges a request relevant or someone invokes it, not in every session. A skill built from the document is also a second copy that can go stale like the paste.",
+    "D": "An import expands the document into context together with CLAUDE.md at the start of every session, for everyone who clones the repository. The text stays in one file, so the pasted copy cannot go stale again."
+   },
+   "traps": {
+    "A": "«инфраструктура раньше первого шага (over-engineering before the first step)»",
+    "B": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+    "C": "«по требованию вместо всегда загруженного (on-demand instead of always-loaded)»"
+   },
+   "rule_ru": "Документ, который нужен в каждой сессии и уже живёт в репозитории, подключают строкой @путь в CLAUDE.md проекта (@import): текст остаётся в одном файле и загружается всегда. Копия устаревает, фраза «прочитай файл» — лишь просьба, а hook ради того же — лишняя инфраструктура.",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "sources": [
+    "https://code.claude.com/docs/en/memory",
+    "https://code.claude.com/docs/en/hooks-guide"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Правила ветвления и коммитов вашей команды записаны в лежащем в репозитории документе на 35 строк, который читают и участники-люди; он меняется несколько раз в год. В прошлом месяце Claude называл ветки по устаревшей схеме: год назад кто-то вставил правила в CLAUDE.md проекта, а с тех пор обновлялся только документ. Разработчики хотят, чтобы Claude перестал работать по устаревшим правилам. Как правила должны попадать к Claude?",
+   "options_ru": {
+    "A": "Заменить вставленные правила хуком на старт сессии в настройках проекта, который выводит документ",
+    "B": "Заменить вставленные правила предложением, которое просит Claude прочитать документ перед коммитом",
+    "C": "Заменить вставленные правила проектным skill, собранным из документа, с описанием под коммиты",
+    "D": "Заменить вставленные правила импортом документа с правилами через @ в файле CLAUDE.md проекта"
+   },
+   "why_ru": {
+    "A": "Вывод хука действительно доходит до Claude при каждом старте сессии, но для этого нужны команда и запись в настройках — ради того, что одна строка импорта в CLAUDE.md делает штатно. Это больше механизмов ради того же результата (over-engineering).",
+    "B": "Предложение — всего лишь просьба. Правила попадают в контекст, только если Claude решит открыть документ, поэтому сессия по-прежнему может сделать коммит, так и не прочитав актуальную схему.",
+    "C": "В виде skill правила загружались бы по требованию (on-demand) — когда Claude сочтёт запрос подходящим или когда кто-то его вызовет, — а не в каждой сессии. К тому же skill, собранный из документа, — это вторая копия, которая может устареть так же, как вставленный текст.",
+    "D": "Импорт (@import) разворачивает документ в контекст вместе с CLAUDE.md в начале каждой сессии, у каждого, кто клонирует репозиторий. Текст остаётся в одном файле, поэтому вставленная копия больше не может устареть."
+   }
+  },
+  {
+   "id": "q0017",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O15",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "Your logistics monorepo has the packages billing, routing and tracking. The billing maintainers need Claude to follow a tax-rounding standard, a single document under docs that auditors also read, whenever it changes billing code. Last sprint a routing developer fixed a bug in billing, and Claude rounded tax amounts incorrectly. Developers on routing and tracking start their sessions at the repository root and do not want tax rules in their unrelated work. How should the standard be provided to Claude?",
+   "options": {
+    "A": "Import the standard into the root CLAUDE.md, under a heading that names the billing package",
+    "B": "Import the standard into a CLAUDE.md that the billing maintainers keep inside the billing package",
+    "C": "Copy the standard into a rule file scoped by a path pattern to the billing package",
+    "D": "Import the standard into the user-level CLAUDE.md of each developer on the billing team"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "The root CLAUDE.md and everything it imports load at launch for every session started at the root. A heading does not limit an import, so routing and tracking work would carry the tax rules.",
+    "B": "A CLAUDE.md inside the package loads when Claude works with files there, and its imports load with it. Anyone who changes billing code gets the standard, other work does not, and the auditors' document stays the only copy.",
+    "C": "The rule would load at the right time, but it holds a second copy of a document that auditors read. The two texts would have to be kept identical by hand from then on.",
+    "D": "User-level files follow people, not code. The routing developer who fixed the billing bug would still have no standard, and billing developers would carry it into their work on other packages."
+   },
+   "traps": {
+    "A": "«@import как волшебное решение (@import as a cure-all)»",
+    "C": "«дублирование вместо одного источника (duplication instead of a single source)»",
+    "D": "«личное вместо общего (personal instead of shared)»"
+   },
+   "rule_ru": "Импорт загружается вместе с тем CLAUDE.md, который его подключил. Стандарт одного пакета подключают через @ в CLAUDE.md этого пакета (directory-level CLAUDE.md): он попадает в контекст при работе в пакете у любого разработчика. Тот же импорт в корневом файле загружается всем, а в личном — только владельцу.",
+   "trap": "«@import как волшебное решение (@import as a cure-all)»",
+   "sources": [
+    "https://code.claude.com/docs/en/memory",
+    "https://code.claude.com/docs/en/large-codebases"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "В вашем логистическом монорепозитории есть пакеты billing, routing и tracking. Мейнтейнерам billing нужно, чтобы Claude следовал стандарту округления налогов — одному документу в docs, который читают и аудиторы, — всякий раз, когда он меняет код billing. В прошлом спринте разработчик routing исправил баг в billing, и Claude округлил суммы налогов неправильно. Разработчики routing и tracking запускают свои сессии в корне репозитория и не хотят налоговых правил в своей работе, с ними не связанной. Как следует передать стандарт Claude?",
+   "options_ru": {
+    "A": "Импортировать стандарт в корневой CLAUDE.md под заголовком с названием пакета billing",
+    "B": "Импортировать стандарт в CLAUDE.md, который мейнтейнеры billing ведут внутри пакета billing",
+    "C": "Скопировать стандарт в файл правил, область действия (scope) которого шаблон пути ограничивает пакетом billing",
+    "D": "Импортировать стандарт в CLAUDE.md уровня пользователя (user-level) у каждого разработчика команды billing"
+   },
+   "why_ru": {
+    "A": "Корневой CLAUDE.md и всё, что он импортирует (@import), загружаются при запуске в каждой сессии, начатой в корне. Заголовок импорт не ограничивает, поэтому работа над routing и tracking несла бы налоговые правила.",
+    "B": "CLAUDE.md внутри пакета (directory-level CLAUDE.md) загружается, когда Claude работает с файлами в этом пакете, а его импорты загружаются вместе с ним. Стандарт получает любой, кто меняет код billing, остальная работа его не получает, а документ аудиторов остаётся единственной копией.",
+    "C": "Правило загружалось бы в нужный момент, но в нём лежит вторая копия документа, который читают аудиторы. С этого момента два текста пришлось бы вручную поддерживать одинаковыми.",
+    "D": "Файлы уровня пользователя (user-level) следуют за людьми, а не за кодом. У разработчика routing, который исправил баг в billing, стандарта по-прежнему не было бы, а разработчики billing несли бы его в свою работу над другими пакетами."
+   }
+  },
+  {
+   "id": "q0018",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O15",
+   "scenario": "devprod",
+   "select": 2,
+   "difficulty": 3,
+   "stem": "You start a two-day spike to port a log parser to a new file format. The format is specified in a document already in the repository; nobody else is working with this format. During the spike Claude ran the test suite without the `--runInBand` flag and it failed; you corrected it once, and Claude used the flag for the rest of that session. The flag is documented nowhere, and a teammate says the same failure hits her about once a week. Which two actions give Claude each piece of context appropriately? (Choose two.)",
+   "options": {
+    "A": "Import the specification into the project CLAUDE.md until the spike has been completed",
+    "B": "Summarise the relevant parts of the specification in the prompt that starts the port",
+    "C": "Reference the specification with @ in the prompts of the spike that need the format",
+    "D": "Add a hook to the project settings that appends the flag to each test command Claude runs",
+    "E": "Record the flag next to the test command in the project CLAUDE.md and commit the change"
+   },
+   "key": [
+    "C",
+    "E"
+   ],
+   "why": {
+    "A": "An import loads the specification into every session of every developer for as long as it stays in CLAUDE.md, and someone has to remember to remove it. Only your spike needs the document.",
+    "B": "The exact specification already exists as a file. A summary can drop or distort details that the document states precisely, and the parser would then be built on the summary.",
+    "C": "An @ reference brings the exact document into the conversations that need it and nowhere else. That fits context for one person's two-day task, with nothing to clean up afterwards.",
+    "D": "A hook that rewrites commands would work, but it is machinery for a fact that Claude followed after being told once. A written line is enough, and it also tells human readers about the flag.",
+    "E": "Claude followed the flag once it knew, and a teammate hits the same failure weekly, so the fact is lasting and shared. A line in the committed project CLAUDE.md puts it into every session."
+   },
+   "traps": {
+    "A": "«постоянная память вместо разового контекста (persistent memory for a one-off need)»",
+    "B": "«описать словами вместо сослаться на файл (describe in words instead of referencing the file)»",
+    "D": "«инфраструктура раньше первого шага (over-engineering before the first step)»"
+   },
+   "rule_ru": "Способ выбирают по сроку жизни и кругу тех, кому это нужно: документ для одной задачи — @ в запросе (@ reference); факт, нужный всем и надолго, — строка в CLAUDE.md проекта (project-level). Если после одного пояснения Claude делает верно, hook не нужен — нужна запись.",
+   "trap": "«постоянная память вместо разового контекста (persistent memory for a one-off need)»",
+   "sources": [
+    "https://code.claude.com/docs/en/memory",
+    "https://code.claude.com/docs/en/common-workflows",
+    "https://code.claude.com/docs/en/best-practices"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Вы начинаете двухдневный спайк по портированию парсера логов на новый формат файлов. Формат специфицирован в документе, который уже лежит в репозитории; больше никто с этим форматом не работает. Во время спайка Claude запустил набор тестов без флага `--runInBand`, и набор упал; вы один раз поправили Claude, и до конца той сессии он использовал флаг. Флаг нигде не задокументирован, а коллега говорит, что тот же сбой случается у неё примерно раз в неделю. Какие два действия дают Claude каждую часть контекста подходящим образом? (Выберите два.)",
+   "options_ru": {
+    "A": "Импортировать спецификацию в CLAUDE.md проекта до тех пор, пока спайк не будет завершён",
+    "B": "Кратко изложить нужные части спецификации в промпте, с которого начинается портирование",
+    "C": "Ссылаться на спецификацию через @ в тех промптах спайка, которым нужен формат",
+    "D": "Добавить в настройки проекта хук, который дописывает флаг к каждой команде тестов, запускаемой Claude",
+    "E": "Записать флаг рядом с командой тестов в CLAUDE.md проекта и закоммитить изменение"
+   },
+   "why_ru": {
+    "A": "Импорт (@import) загружает спецификацию в каждую сессию каждого разработчика всё то время, пока он остаётся в CLAUDE.md, и кому-то придётся не забыть его убрать. Документ нужен только вашему спайку.",
+    "B": "Точная спецификация уже существует в виде файла. Краткое изложение может упустить или исказить детали, которые документ формулирует точно, и тогда парсер был бы построен по изложению.",
+    "C": "Ссылка через @ (@ reference) приносит точный документ в те разговоры, которым он нужен, и больше никуда. Это подходит для контекста двухдневной задачи одного человека, и убирать потом ничего не нужно.",
+    "D": "Хук, переписывающий команды, сработал бы, но это целый механизм ради факта, которому Claude последовал после одного пояснения. Достаточно записанной строки, и она к тому же сообщает о флаге читателям-людям.",
+    "E": "Claude использовал флаг, как только узнал о нём, а коллега каждую неделю сталкивается с тем же сбоем, значит, факт долговечный и общий. Строка в закоммиченном CLAUDE.md проекта (project-level) помещает его в каждую сессию."
+   }
+  },
+  {
+   "id": "q0019",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O15",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "For a one-week data migration you need a script that converts legacy CSV exports into the JSON shape a new service expects. Two attempts failed: after a prose description of the mapping, and after you typed three sample rows with their expected JSON into the prompt; in both, nested addresses and empty dates came out wrong. The fixtures folder holds 60 files for various formats, among them a 400-line legacy export with dozens of nested addresses and empty dates, and the hand-checked JSON produced from it. How should you give Claude the context for the next attempt?",
+   "options": {
+    "A": "Reference the legacy export and its checked JSON file with @ in the prompt",
+    "B": "Type more sample rows with their expected JSON into the prompt, copying the failed cases by hand",
+    "C": "Import the legacy export and its checked JSON file into the project CLAUDE.md",
+    "D": "Tell Claude that suitable examples exist in the fixtures folder and let it choose a pair"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "The two files are the exact, verified input and output, including the nested and empty cases. An @ reference to both hands Claude the real pair for this task without retyping or describing anything.",
+    "B": "Hand-typed rows are a partial copy of files that already exist. The three typed rows missed the hard cases once; typing more is slower and can still omit or mistype what the full pair contains.",
+    "C": "An import loads both files into every session of every developer, about 400 lines of fixture data for a script that is needed for one week. The context is right, the delivery is far too permanent.",
+    "D": "With 60 fixtures for various formats, Claude may pick a pair that belongs to another format. You already know which two files are right, so pointing at them removes the guess."
+   },
+   "traps": {
+    "B": "«описать словами вместо сослаться на файл (describe in words instead of referencing the file)»",
+    "C": "«постоянная память вместо разового контекста (persistent memory for a one-off need)»",
+    "D": "«расплывчатое указание вместо точного файла (vague pointer instead of the exact file)»"
+   },
+   "rule_ru": "Если точные файлы уже есть, укажите на них через @ в запросе (@ file reference): перепечатка и пересказ теряют случаи, расплывчатое «поищи в папке» оставляет выбор модели, а импорт в CLAUDE.md делает разовый контекст постоянным.",
+   "trap": "«описать словами вместо сослаться на файл (describe in words instead of referencing the file)»",
+   "sources": [
+    "https://code.claude.com/docs/en/best-practices",
+    "https://code.claude.com/docs/en/common-workflows",
+    "https://code.claude.com/docs/en/memory"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Для недельной миграции данных вам нужен скрипт, который преобразует унаследованные CSV-выгрузки в структуру JSON, которую ожидает новый сервис. Две попытки провалились: после описания маппинга прозой и после того, как вы набрали в промпте три примера строк с ожидаемым для них JSON; в обеих вложенные адреса и пустые даты получились неверно. В папке фикстур лежит 60 файлов для разных форматов, среди них — унаследованная выгрузка на 400 строк с десятками вложенных адресов и пустых дат и проверенный вручную JSON, полученный из неё. Как вам следует дать Claude контекст для следующей попытки?",
+   "options_ru": {
+    "A": "Сослаться в промпте через @ на унаследованную выгрузку и её проверенный файл JSON",
+    "B": "Набрать в промпте больше примеров строк с ожидаемым для них JSON, вручную скопировав неудавшиеся случаи",
+    "C": "Импортировать унаследованную выгрузку и её проверенный файл JSON в CLAUDE.md проекта",
+    "D": "Сказать Claude, что подходящие примеры есть в папке фикстур, и дать ему самому выбрать пару"
+   },
+   "why_ru": {
+    "A": "Эти два файла — точные, проверенные вход и выход, включая случаи с вложенными адресами и пустыми датами. Ссылка через @ на оба файла (@ file reference) передаёт Claude настоящую пару для этой задачи, и ничего не нужно ни перепечатывать, ни описывать.",
+    "B": "Набранные вручную строки — частичная копия файлов, которые уже существуют. Три набранные строки однажды уже упустили трудные случаи; набирать больше — медленнее, и всё равно можно пропустить или набрать с ошибкой то, что содержит полная пара.",
+    "C": "Импорт (@import) загружает оба файла в каждую сессию каждого разработчика — около 400 строк данных фикстур ради скрипта, который нужен одну неделю. Контекст верный, но способ доставки слишком уж постоянный (persistent).",
+    "D": "При 60 фикстурах для разных форматов Claude может выбрать пару, которая относится к другому формату. Вы уже знаете, какие два файла верные, поэтому прямое указание на них убирает угадывание."
+   }
+  },
+  {
+   "id": "q0020",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O15",
+   "scenario": "ci",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "Your team runs `claude -p` in a CI job, without the `--bare` flag, to review pull requests in one of the organisation's 40 repositories; developers also ask Claude Code for a review locally before pushing. The review criteria for this repository (its blocking issue categories, the test fixtures to expect) are pasted into sessions from memory by two senior engineers. CI reviews flag style nits and miss the blocking categories, and local reviews vary by developer. Where should the criteria be recorded?",
+   "options": {
+    "A": "In a system prompt addition that the CI workflow passes to Claude Code on the command line",
+    "B": "In an organisation-managed CLAUDE.md that is deployed to the CI runners and to every laptop",
+    "C": "In the project CLAUDE.md that is committed to this repository together with the code",
+    "D": "In a user-level CLAUDE.md installed on the CI runner image and in each developer's home directory"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "A command-line addition reaches only the CI runs. Local reviews would still depend on what each developer pastes, so the criteria would continue to differ between CI and laptops.",
+    "B": "A managed CLAUDE.md applies on a machine in every repository. Criteria that name this repository's fixtures and categories would be loaded in the other 39 repositories too; repository-specific guidance belongs in the project.",
+    "C": "The project CLAUDE.md is versioned with the code. Local sessions load it at start, and a `claude -p` run without `--bare` in the checked-out repository discovers and loads it as an interactive session would.",
+    "D": "Copies in home directories are not versioned with the repository. Each machine would need to be updated by hand when the criteria change, and they would apply to every project on that machine."
+   },
+   "traps": {
+    "A": "«не та область действия (wrong scope)»",
+    "B": "«противоположная крайность: слишком широко (over-broad fix)»",
+    "D": "«личное вместо общего (personal instead of shared)»"
+   },
+   "rule_ru": "Контекст проекта, нужный и людям в локальных сессиях, и Claude Code в CI (claude -p), кладут в CLAUDE.md проекта (project context): он приходит с репозиторием и загружается в обоих случаях, пока CI не запускает Claude Code в bare-режиме (--bare пропускает CLAUDE.md; тогда контекст передают флагом, например --append-system-prompt-file).",
+   "trap": "«не та область действия (wrong scope)»",
+   "sources": [
+    "https://code.claude.com/docs/en/memory",
+    "https://code.claude.com/docs/en/headless"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ваша команда запускает `claude -p` в задании CI, без флага `--bare`, чтобы ревьюить пул-реквесты в одном из 40 репозиториев организации; разработчики также просят Claude Code сделать ревью локально перед пушем. Критерии ревью для этого репозитория (его категории блокирующих проблем, тестовые фикстуры, которых следует ожидать) два старших инженера вставляют в сессии по памяти. Ревью в CI отмечают стилистические придирки и пропускают блокирующие категории, а локальные ревью различаются от разработчика к разработчику. Где следует записать критерии?",
+   "options_ru": {
+    "A": "В дополнении к системному промпту, которое workflow CI передаёт Claude Code в командной строке",
+    "B": "В CLAUDE.md под управлением организации (managed), который развёрнут на CI-раннерах и на каждом ноутбуке",
+    "C": "В CLAUDE.md проекта, который закоммичен в этот репозиторий вместе с кодом",
+    "D": "В CLAUDE.md уровня пользователя (user-level), установленном в образе CI-раннера и в домашнем каталоге каждого разработчика"
+   },
+   "why_ru": {
+    "A": "Дополнение из командной строки доходит только до запусков в CI. Локальные ревью по-прежнему зависели бы от того, что вставит каждый разработчик, поэтому критерии продолжали бы различаться между CI и ноутбуками.",
+    "B": "Управляемый CLAUDE.md (managed) действует на машине в каждом репозитории. Критерии, в которых названы фикстуры и категории этого репозитория, загружались бы и в остальных 39 репозиториях; указаниям, относящимся к одному репозиторию, место в проекте.",
+    "C": "CLAUDE.md проекта версионируется вместе с кодом. Локальные сессии загружают его при старте, а запуск `claude -p` без `--bare` в репозитории после checkout находит и загружает его так же, как это сделала бы интерактивная сессия.",
+    "D": "Копии в домашних каталогах не версионируются вместе с репозиторием. При изменении критериев каждую машину пришлось бы обновлять вручную, и действовали бы они в каждом проекте на этой машине."
+   }
+  }
+ ]
+}
