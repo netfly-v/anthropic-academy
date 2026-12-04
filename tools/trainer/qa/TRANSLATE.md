@@ -9,7 +9,7 @@ Rules (binding):
 - `stem_ru` and `options_ru`: exact, not simplified. Keep every condition, constraint, quantity and qualifier
   ("only", "every", "already", "without", "for the whole team", "just for this task"). These words decide the answer —
   never drop, soften or strengthen them. Keep the question's form ("Which change…" → «Какое изменение…»). Add nothing
-  that is not in the English, do not explain terms the English does not explain. "(Choose two.)" → «(Выберите два.)».
+  that is not in the English, do not explain terms the English does not explain.
 - `why_ru`: translate the meaning of `why` fully and naturally; it must explain the CAUSE (why this option works or
   fails), not restate the option. If the English `why` merely restates the option, say so in your final message and
   translate it with the cause made explicit from the rest of the question's `why` texts — do not invent facts.

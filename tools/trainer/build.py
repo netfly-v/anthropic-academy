@@ -26,7 +26,10 @@ OUT = ROOT / "trainer" / "js" / "bank.js"
 DOMAINS = ["D1", "D2", "D3", "D4", "D5"]
 SOURCE_HOSTS = ("https://code.claude.com/", "https://platform.claude.com/", "https://docs.claude.com/",
                 "https://modelcontextprotocol.io/", "https://www.anthropic.com/")
-STEM_WORDS = (50, 110)
+STEM_WORDS = (35, 90)
+SHORT_STEM = 50          # «короткий прямой вопрос»: не длиннее, цель — не меньше 30% партии
+# Вариант, объясняющий сам себя: придаточное о том, как работает механизм, или «личный/общий» вместо имени файла.
+SELF_EXPLAIN = re.compile(r",? (which|that) (is|are|apply|applies|load|loads|run|runs|live|lives|belong|belongs|get|gets|stay|stays|travel|travels|reach|reaches|the organization|is stored|are stored)\b|\b(stored in|committed to|shared with)\b|\b(personal|shared|private)\b", re.I)
 SPREAD = 0.25
 STOP = set("a an the and or of to in on for with is are be by as at it its this that these those so not no than "
            "from into which what when where who whom how why does do did can could should would will each both two one "
@@ -83,15 +86,13 @@ def lint_question(q, meta, draft):
     if q["difficulty"] not in (1, 2, 3):
         errs.append(f"{qid}: difficulty must be 1–3")
     letters = list(q["options"])
-    want = list("ABCDEF"[:{1: 4, 2: 5}.get(q["select"], 6)])
-    if letters != want:
-        errs.append(f"{qid}: options must be {''.join(want)} for select={q['select']}, got {''.join(letters)}")
+    # Экзамен 04.12.2026: «выберите N» не было ни разу — в банке только один ответ из четырёх.
+    if q["select"] != 1:
+        errs.append(f"{qid}: select must be 1 (single answer only)")
+    if letters != ["A", "B", "C", "D"]:
+        errs.append(f"{qid}: options must be exactly A–D, got {''.join(letters)}")
     if len(q["key"]) != q["select"] or not set(q["key"]) <= set(letters) or len(set(q["key"])) != len(q["key"]):
         errs.append(f"{qid}: key {q['key']} does not match select={q['select']} / options")
-    if q["select"] > 1:
-        n = {2: "two", 3: "three"}.get(q["select"], str(q["select"]))
-        if f"(Choose {n}.)" not in q["stem"]:
-            errs.append(f"{qid}: multi stem must end with '(Choose {n}.)'")
     for field in ["why"] + ([] if draft else ["options_ru", "why_ru"]):
         if set(q[field]) != set(letters):
             errs.append(f"{qid}: {field} must cover {''.join(letters)}")
@@ -120,6 +121,9 @@ def lint_question(q, meta, draft):
             errs.append(f"{qid}: explanation refers to an option by letter (options are shuffled): {t[:60]}…")
             break
     for k, v in q["options"].items():
+        m = SELF_EXPLAIN.search(v)
+        if m:
+            warns.append(f"{qid}{k}: option explains itself ({m.group(0).strip(', ')!r}) — name the artifact, explain in why")
         if re.search(r"\b(always|never)\b|all of the above|none of the above", v, re.I):
             warns.append(f"{qid}{k}: always/never/all-of-the-above in option")
     return errs, warns
@@ -159,9 +163,12 @@ def batch_stats(qs, label):
         for o, v in q["options"].items():
             if re.search(r"\b(so that|in order to|to ensure|which ensures)\b", v, re.I):
                 tails["key" if o in q["key"] else "distractor"] += 1
-    multi = sum(q["select"] > 1 for q in qs)
+    short = sum(stem_words(q["stem"]) <= SHORT_STEM for q in qs)
+    selfexp = sum(any(SELF_EXPLAIN.search(v) for v in q["options"].values()) for q in qs)
     sw = [stem_words(q["stem"]) for q in qs]
-    print(f"== {label}: {n} questions, multi {multi} ({multi / n:.0%})")
+    print(f"== {label}: {n} questions")
+    print(f"   short direct stems (≤ {SHORT_STEM} words): {short}/{n} ({short / n:.0%}; target ≥ 30%)")
+    print(f"   questions with a self-explaining option: {selfexp}/{n} (target 0)")
     print("   key letters: " + ", ".join(f"{k}={letters[k]}" for k in "ABCDEF" if letters[k] or k in "ABCD"))
     print(f"   key is longest: {longest}/{n} ({longest / n:.0%}; target 20–30%)")
     print(f"   key is shortest: {shortest}/{n} ({shortest / n:.0%}; chance ≈ {chance / n:.0%})")

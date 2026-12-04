@@ -735,7 +735,9 @@
         x.key.map(function (c) { return "<p><b>" + letterOf[c] + ".</b> " + rich(whyRu(c)) + "</p>"; }).join("");
     }
     var trap = (!ok && wrongPicked.length && q.traps[wrongPicked[0]]) || q.trap;
-    trap = String(trap).replace(/^«|»$/g, "");
+    // В банке ловушка — «название (english)», иногда с пояснением после двоеточия: в заголовок идёт только название.
+    var named = /«([^»]+)»/.exec(String(trap));
+    trap = named ? named[1] : String(trap);
     var others = x.order.map(function (c) {
       return "<p><b>" + letterOf[c] + ".</b> " + rich(whyRu(c)) + '</p><p class="ru" lang="en"><i>' + rich(q.why[c]) + "</i></p>";
     }).join("");

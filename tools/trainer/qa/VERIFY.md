@@ -12,7 +12,8 @@ For EACH question decide one verdict:
 - "fact-error": the key is right but a `why`, `traps` or `rule_ru` statement is false or overstated per the docs
   (quote the doc), or a source URL does not support it / is dead.
 - "style": correct but breaks WRITE-QUESTIONS.md (small fact without decision, the key gives itself away by form,
-  stem not 50–110 words, two decisive constraints, absurd distractor, refers to options by letter).
+  stem not 35–90 words, more than two decisive constraints, a planted detail per distractor, an option that explains
+  itself instead of naming the artifact, more than one answer, absurd distractor, refers to options by letter).
 Also check `rule_ru`: is the rule true and transferable, not just a restatement of this question?
 Also flag any place where the key depends on recently changed or version-specific behaviour, or where the exam guide
 and current docs differ (then the question must rest on what both agree on).
