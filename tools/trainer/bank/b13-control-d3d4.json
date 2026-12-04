@@ -1,0 +1,647 @@
+{
+ "batch": "b13",
+ "title": "Контроль: команды и skills, plan mode, структурированный вывод",
+ "questions": [
+  {
+   "id": "q0301",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.2",
+   "objective": "O18",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 1,
+   "stem": "You save a release-notes prompt as `.claude/commands/changelog.md` in your team's repository, commit the file and push it to the main branch. By the next morning your teammates have pulled the change. In which Claude Code sessions is `/changelog` now available?",
+   "options": {
+    "A": "Yours only, in this repository",
+    "B": "Yours only, in every repository",
+    "C": "Every team member's, in this repository",
+    "D": "Every team member's, in every repository"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "A file under the repository's `.claude/commands/` is project-scoped and version-controlled. Once it is committed and pulled, it is no longer limited to your clone: each teammate's checkout contains the same command file.",
+    "B": "Availability in all of your own repositories is what `~/.claude/commands/` in your home directory gives. This file lives inside one repository, so the other repositories on your machine do not see it.",
+    "C": "Project commands in `.claude/commands/` travel with the repository through version control. Everyone who pulled the commit has the file, so `/changelog` works in their sessions in this repository, and in yours.",
+    "D": "The command is tied to the repository that contains the file. Teammates get it there, but neither they nor you get `/changelog` in other repositories unless the file is added to those as well."
+   },
+   "traps": {
+    "A": "«личное вместо общего (personal instead of shared)»: закоммиченный файл из `.claude/commands/` получает вся команда, а не только автор",
+    "B": "«не та область действия (wrong scope)»: «во всех моих проектах» — это `~/.claude/commands/`, а не папка в репозитории",
+    "D": "«не та область действия (wrong scope)»: проектная команда работает только в своём репозитории"
+   },
+   "rule_ru": "Файл в `.claude/commands/` репозитория — проектная команда (project-scoped command): после коммита и `git pull` она есть у всех, кто работает в этом репозитории, и только в нём. `~/.claude/commands/` — пользовательская (user-scoped command): только у вас, зато во всех ваших проектах.",
+   "trap": "«не та область действия (wrong scope)»",
+   "sources": [
+    "https://code.claude.com/docs/en/claude-directory",
+    "https://code.claude.com/docs/en/skills#where-skills-live"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Вы сохраняете промпт для заметок к релизу как `.claude/commands/changelog.md` в репозитории своей команды, коммитите файл и пушите его в основную ветку. К следующему утру ваши коллеги подтянули это изменение. В каких сессиях Claude Code теперь доступна команда `/changelog`?",
+   "options_ru": {
+    "A": "Только в ваших сессиях, в этом репозитории",
+    "B": "Только в ваших сессиях, в каждом репозитории",
+    "C": "В сессиях каждого участника команды, в этом репозитории",
+    "D": "В сессиях каждого участника команды, в каждом репозитории"
+   },
+   "why_ru": {
+    "A": "Файл в `.claude/commands/` репозитория — проектный (project-scoped) и находится под контролем версий. Когда он закоммичен и коллеги его подтянули, он уже не ограничен вашим клоном: в рабочей копии каждого коллеги лежит тот же файл команды.",
+    "B": "Доступность во всех ваших собственных репозиториях — это то, что даёт `~/.claude/commands/` в вашем домашнем каталоге. Этот же файл лежит внутри одного репозитория, поэтому остальные репозитории на вашей машине его не видят.",
+    "C": "Проектные команды (project-scoped commands) из `.claude/commands/` распространяются вместе с репозиторием через систему контроля версий. Файл есть у каждого, кто подтянул коммит, поэтому `/changelog` работает в их сессиях в этом репозитории — и в ваших тоже.",
+    "D": "Команда привязана к репозиторию, в котором лежит файл. Коллеги получают её там, но ни у них, ни у вас `/changelog` не появится в других репозиториях, пока файл не добавят и в них."
+   }
+  },
+  {
+   "id": "q0302",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.2",
+   "objective": "O18",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "Your team cuts a release about twice a month. Whoever is on duty pastes a 14-step checklist from the wiki into a Claude Code session and works through it with Claude. The team wants to stop pasting and have the checklist at hand in Claude Code for whoever is on duty next. Where should it go?",
+   "options": {
+    "A": "In `.claude/skills/release/SKILL.md`",
+    "B": "In `~/.claude/skills/release/SKILL.md`",
+    "C": "In `docs/release.md`, `@`-imported in `./CLAUDE.md`",
+    "D": "In `~/release.md`, `@`-imported in `~/.claude/CLAUDE.md`"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "A project skill is committed with the repository, so every developer gets `/release`. Its body enters context only when the skill is invoked or the task calls for it, and it runs in the current conversation.",
+    "B": "A skill under the home directory loads the right way but reaches only the person who created it. Each developer would need a copy of their own, and a new teammate would get nothing from a clone.",
+    "C": "An `@` import is expanded when `CLAUDE.md` loads, at launch. The checklist would reach the whole team, but it would occupy context in every session instead of only while a release is being cut.",
+    "D": "`~/.claude/CLAUDE.md` belongs to one person and loads in that person's sessions in every project, with its imports expanded alongside it. The checklist would reach nobody else on the team and would sit in context all the time."
+   },
+   "traps": {
+    "B": "«личное вместо общего (personal instead of shared)»: skill в домашней папке есть только у автора",
+    "C": "«@import как волшебное решение (@import as a cure-all)»: импорт разворачивается при запуске вместе с CLAUDE.md и занимает контекст в каждой сессии",
+    "D": "«не та область действия (wrong scope)»: `~/.claude/CLAUDE.md` с импортом есть только у автора и грузится в каждой его сессии во всех проектах"
+   },
+   "rule_ru": "Процедура, которая нужна команде время от времени (чеклист релиза), — проектный skill (project-scoped skill) в `.claude/skills/<имя>/SKILL.md`: файл приходит всем через git, а тело грузится только при вызове (on-demand invocation). CLAUDE.md, `@`-импорт и rules без `paths` грузятся в каждой сессии (always-loaded); всё, что лежит в `~/.claude/`, есть только у автора (user scope).",
+   "trap": "«@import как волшебное решение (@import as a cure-all)»",
+   "sources": [
+    "https://code.claude.com/docs/en/skills#where-skills-live",
+    "https://code.claude.com/docs/en/best-practices#put-team-procedures-in-skills",
+    "https://code.claude.com/docs/en/memory#import-additional-files",
+    "https://code.claude.com/docs/en/memory#choose-where-to-put-claude-md-files",
+    "https://code.claude.com/docs/en/features-overview"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ваша команда выпускает релиз примерно дважды в месяц. Тот, кто дежурит, вставляет в сессию Claude Code 14-шаговый чеклист из вики и проходит его вместе с Claude. Команда хочет больше не вставлять чеклист, а иметь его под рукой в Claude Code — для любого, кто будет дежурить следующим. Куда его следует поместить?",
+   "options_ru": {
+    "A": "В `.claude/skills/release/SKILL.md`",
+    "B": "В `~/.claude/skills/release/SKILL.md`",
+    "C": "В `docs/release.md` с `@`-импортом в `./CLAUDE.md`",
+    "D": "В `~/release.md` с `@`-импортом в `~/.claude/CLAUDE.md`"
+   },
+   "why_ru": {
+    "A": "Проектный skill (project-scoped skill) коммитится вместе с репозиторием, поэтому `/release` получает каждый разработчик. Его тело попадает в контекст только тогда, когда skill вызван или когда этого требует задача, и выполняется он в текущем разговоре.",
+    "B": "Skill в домашнем каталоге загружается так, как нужно, но доступен только тому, кто его создал. Каждому разработчику понадобилась бы своя копия, а новый коллега ничего не получил бы из клона.",
+    "C": "`@`-импорт раскрывается, когда загружается `CLAUDE.md`, то есть при запуске. Чеклист дошёл бы до всей команды, но занимал бы контекст в каждой сессии, а не только пока выпускается релиз.",
+    "D": "`~/.claude/CLAUDE.md` принадлежит одному человеку и загружается в сессиях этого человека в каждом проекте, а его импорты раскрываются вместе с ним. Чеклист не дошёл бы больше ни до кого в команде и находился бы в контексте всё время."
+   }
+  },
+  {
+   "id": "q0303",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.2",
+   "objective": "O18",
+   "scenario": "devprod",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "For four developers on your team, typing `/triage` in the team's repository starts a bug-triage workflow. An engineer who joined this week cloned the repository yesterday, and in her sessions Claude Code does not list `/triage`. Where does the command file most likely live?",
+   "options": {
+    "A": "In the `.claude/commands/` folder of the repository",
+    "B": "In the `.claude/skills/` folder of the repository",
+    "C": "In each developer's `~/.claude/CLAUDE.md` file",
+    "D": "In each developer's `~/.claude/commands/` folder"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "A command file in the repository's `.claude/commands/` is version-controlled, so a fresh clone would contain it and `/triage` would appear in her sessions. Her missing command rules this location out.",
+    "B": "A project skill in `.claude/skills/` also arrives with the clone and would give her `/triage` exactly as it gives it to the others. A repository location cannot explain why only she lacks it.",
+    "C": "`CLAUDE.md` holds instructions that load into context; it does not define commands for the `/` menu. A section there would not have made `/triage` a command for the four developers in the first place.",
+    "D": "Files in `~/.claude/commands/` exist only on the machine of the person who put them there. Four developers who each keep the file at home have the command; a new clone brings nothing from their home directories."
+   },
+   "traps": {
+    "A": "«общее вместо личного (shared instead of personal)»: проектная команда пришла бы новичку вместе с клоном",
+    "B": "«общее вместо личного (shared instead of personal)»: проектный skill тоже приходит через git",
+    "C": "«механизм, которого нет в условии (mechanism the scenario does not have)»: CLAUDE.md не создаёт slash-команд"
+   },
+   "rule_ru": "Команда есть у «старых» разработчиков и нет у новичка со свежим клоном — значит, файл лежит не в репозитории, а в `~/.claude/commands/` у каждого (user-scoped command). Чтобы команду получали все, файл переносят в `.claude/commands/` или `.claude/skills/` репозитория (project-scoped, version control).",
+   "trap": "«общее вместо личного (shared instead of personal)»",
+   "sources": [
+    "https://code.claude.com/docs/en/claude-directory",
+    "https://code.claude.com/docs/en/skills#where-skills-live"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "У четырёх разработчиков вашей команды ввод `/triage` в репозитории команды запускает процесс разбора багов. Инженер, которая пришла в команду на этой неделе, вчера клонировала репозиторий, и в её сессиях Claude Code не показывает `/triage` в списке команд. Где, скорее всего, лежит файл команды?",
+   "options_ru": {
+    "A": "В папке `.claude/commands/` репозитория",
+    "B": "В папке `.claude/skills/` репозитория",
+    "C": "В файле `~/.claude/CLAUDE.md` у каждого разработчика",
+    "D": "В папке `~/.claude/commands/` у каждого разработчика"
+   },
+   "why_ru": {
+    "A": "Файл команды в `.claude/commands/` репозитория находится под контролем версий, поэтому свежий клон содержал бы его и `/triage` появилась бы в её сессиях. Раз команды у неё нет, это расположение исключается.",
+    "B": "Проектный skill (project-scoped skill) в `.claude/skills/` тоже приходит вместе с клоном и дал бы ей `/triage` точно так же, как даёт остальным. Расположение в репозитории не может объяснить, почему команды нет только у неё.",
+    "C": "`CLAUDE.md` содержит инструкции, которые загружаются в контекст; команд для меню `/` он не определяет. Раздел в нём изначально не сделал бы `/triage` командой для четырёх разработчиков.",
+    "D": "Файлы в `~/.claude/commands/` существуют только на машине того, кто их туда положил. У четырёх разработчиков, каждый из которых держит файл в своём домашнем каталоге, команда есть; новый клон не приносит ничего из их домашних каталогов."
+   }
+  },
+  {
+   "id": "q0304",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.4",
+   "objective": "O19",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "A nightly test in your payments service fails. The stack trace ends in `applyDiscount` in `checkout/discount.ts`: a coupon without an expiry date is dereferenced with no null check. The failing test reproduces the error in two seconds. Your tech lead reminds you that checkout is the company's most critical code path; the fix will go through the usual pull-request review. How should it be run in Claude Code?",
+   "options": {
+    "A": "Enter plan mode and approve a written plan for the fix before any edit",
+    "B": "Ask Claude directly for the fix with the error output, then rerun the test",
+    "C": "Enter plan mode and have Claude compare several designs for the fix",
+    "D": "Send the Explore subagent through the module, then prompt Claude with its summary"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "Plan mode pays off when scope or approach is open. Here the trace names the function and the cause, so a plan would restate the prompt and add an approval round; criticality does not change the size of the change.",
+    "B": "The location, the cause and the check are already known: one function, a missing null check, a test that reproduces it. A specific prompt with the trace and a test to rerun is the case direct execution fits.",
+    "C": "Comparing designs suits a task with several valid approaches. A missing null check on an absent expiry date has one obvious fix, so there are no alternatives to weigh; the comparison only delays a change the test can verify in seconds.",
+    "D": "The Explore subagent pays off when discovery is verbose and the location is still unknown. Here the stack trace already names the file, the function and the cause, so a survey of the module only delays a one-function fix."
+   },
+   "traps": {
+    "A": "«plan mode из-за важности сервиса (plan mode for importance, not scope)»: режим выбирают по объёму и неясности задачи, а не по критичности кода",
+    "C": "«решает другую проблему (solves a different problem)»: сравнение вариантов нужно там, где подходов несколько, а здесь исправление одно",
+    "D": "«инфраструктура раньше первого шага (over-engineering before the first step)»: разведка субагентом Explore, хотя трассировка уже назвала файл, функцию и причину"
+   },
+   "rule_ru": "Одна функция, причина видна в трассировке, есть воспроизводящий тест — прямое выполнение (direct execution) с конкретным промптом и проверкой. Plan mode выбирают по объёму, обратимости и неясности задачи и по тому, нужно ли согласование до правки (task scope, reversibility, architectural uncertainty, stakeholder review before implementation), а не по важности сервиса. Субагент Explore — для объёмной разведки (verbose discovery), когда место ошибки ещё не найдено.",
+   "trap": "«plan mode из-за важности сервиса (plan mode for importance, not scope)»",
+   "sources": [
+    "https://code.claude.com/docs/en/common-workflows#fix-bugs-efficiently",
+    "https://code.claude.com/docs/en/best-practices#write-a-specific-prompt",
+    "https://code.claude.com/docs/en/costs#work-efficiently-on-complex-tasks",
+    "https://code.claude.com/docs/en/commands#commands-across-a-typical-workflow",
+    "https://code.claude.com/docs/en/sub-agents#built-in-subagents"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "В вашем платёжном сервисе падает ночной тест. Трассировка стека заканчивается в `applyDiscount` в `checkout/discount.ts`: купон без даты окончания действия разыменовывается без проверки на null. Падающий тест воспроизводит ошибку за две секунды. Техлид напоминает вам, что оформление заказа (checkout) — самый критичный путь в коде компании; исправление пройдёт обычное ревью пул-реквеста. Как следует выполнять это исправление в Claude Code?",
+   "options_ru": {
+    "A": "Войти в режим планирования (plan mode) и одобрить письменный план исправления до любой правки",
+    "B": "Напрямую попросить Claude сделать исправление, приложив вывод ошибки, затем перезапустить тест",
+    "C": "Войти в режим планирования (plan mode) и поручить Claude сравнить несколько решений для исправления",
+    "D": "Отправить субагента Explore пройтись по модулю, затем дать Claude промпт с его сводкой"
+   },
+   "why_ru": {
+    "A": "Режим планирования (plan mode) окупается, когда не определён объём работы или подход. Здесь трассировка называет функцию и причину, поэтому план лишь повторил бы промпт и добавил бы круг согласования; критичность не меняет размер изменения.",
+    "B": "Место, причина и проверка уже известны: одна функция, отсутствующая проверка на null, тест, который воспроизводит ошибку. Конкретный промпт с трассировкой и тестом для перезапуска — тот самый случай, которому подходит прямое выполнение (direct execution).",
+    "C": "Сравнение решений подходит задаче, у которой несколько допустимых подходов. У отсутствующей проверки на null для отсутствующей даты окончания действия есть одно очевидное исправление, поэтому альтернатив, которые нужно взвешивать, нет; сравнение только откладывает изменение, которое тест может проверить за секунды.",
+    "D": "Субагент Explore окупается, когда разведка даёт объёмный вывод (verbose discovery), а место ещё неизвестно. Здесь трассировка стека уже называет файл, функцию и причину, поэтому обзор модуля только откладывает исправление в одной функции."
+   }
+  },
+  {
+   "id": "q0305",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.4",
+   "objective": "O19",
+   "scenario": "devprod",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "A report endpoint in your service takes nine seconds. Three caching designs are on the table: an in-process cache, Redis, or a materialized view in the database. They need different infrastructure, and the team has not chosen. Whichever wins, the code change will touch about two files. How should you run this task in Claude Code?",
+   "options": {
+    "A": "Use plan mode to compare the designs, then approve the chosen plan for implementation",
+    "B": "Use direct execution to implement one design, then review the resulting diff",
+    "C": "Use plan mode to plan one design, then approve that plan for implementation",
+    "D": "Use direct execution to prototype each design on a branch, then benchmark them"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "The open question is architectural: three designs with different infrastructure. In plan mode Claude explores the code and lays out the options without editing; approving the chosen plan exits plan mode, and the small edit follows.",
+    "B": "The edit is small, but the decision is not. Direct execution starts from a design that nobody has compared with the other two, and the team learns its infrastructure consequences from the diff.",
+    "C": "Plan mode is the right place, but a plan for one design skips the question the team has not settled. The other two designs are never examined, so the infrastructure choice is made by default.",
+    "D": "Building each design to compare them means provisioning Redis and a database view before any decision. That is implementation effort spent on two options that will be discarded; a plan compares them first."
+   },
+   "traps": {
+    "B": "«размер правки вместо неясности решения (edit size instead of design uncertainty)»: файлов всего два, но подход не выбран — реализация начнётся с варианта, который никто не сравнивал",
+    "C": "«план одного варианта вместо сравнения (planning one option instead of comparing)»: plan mode включён, но вопрос «какой подход» остаётся без ответа",
+    "D": "«инфраструктура раньше первого шага (over-engineering before the first step)»: три реализации вместо сравнения на уровне плана"
+   },
+   "rule_ru": "Малое число файлов не отменяет plan mode: если подход не выбран (architectural uncertainty, multiple valid approaches), сначала сравнить варианты в plan mode, выбрать и одобрить план — дальше обычное выполнение (plan mode for investigation, direct execution for implementation). В самом plan mode правок нет.",
+   "trap": "«размер правки вместо неясности решения (edit size instead of design uncertainty)»",
+   "sources": [
+    "https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode",
+    "https://code.claude.com/docs/en/permission-modes#review-and-approve-a-plan",
+    "https://code.claude.com/docs/en/costs#work-efficiently-on-complex-tasks",
+    "https://code.claude.com/docs/en/best-practices#write-a-specific-prompt"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Эндпоинт отчёта в вашем сервисе выполняется девять секунд. На рассмотрении три решения для кеширования: внутрипроцессный кеш, Redis или материализованное представление в базе данных. Им нужна разная инфраструктура, и команда ещё не сделала выбор. Какое бы ни победило, изменение кода затронет около двух файлов. Как вам следует выполнять эту задачу в Claude Code?",
+   "options_ru": {
+    "A": "Использовать режим планирования (plan mode), чтобы сравнить решения, затем одобрить выбранный план для реализации",
+    "B": "Использовать прямое выполнение (direct execution), чтобы реализовать одно решение, затем просмотреть получившийся дифф",
+    "C": "Использовать режим планирования (plan mode), чтобы спланировать одно решение, затем одобрить этот план для реализации",
+    "D": "Использовать прямое выполнение (direct execution), чтобы сделать прототип каждого решения в ветке, затем замерить их производительность"
+   },
+   "why_ru": {
+    "A": "Открытый вопрос — архитектурный: три решения с разной инфраструктурой. В режиме планирования (plan mode) Claude изучает код и излагает варианты, ничего не правя; одобрение выбранного плана выводит из режима планирования, и за ним следует небольшая правка.",
+    "B": "Правка небольшая, а выбор — нет. Прямое выполнение (direct execution) начинает с решения, которое никто не сравнил с двумя другими, а о его последствиях для инфраструктуры команда узнаёт из диффа.",
+    "C": "Режим планирования (plan mode) — подходящее место, но план для одного решения обходит вопрос, который команда ещё не решила. Два других решения так и не рассматриваются, поэтому выбор инфраструктуры происходит по умолчанию.",
+    "D": "Построить каждое решение, чтобы их сравнить, — значит развернуть Redis и представление в базе данных ещё до какого-либо выбора. Это усилия на реализацию, потраченные на два варианта, которые будут отброшены; план сначала сравнивает их."
+   }
+  },
+  {
+   "id": "q0306",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.4",
+   "objective": "O19",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "An internal admin tool, used by six employees, still calls a deprecated HTTP client in 52 files; several modules wrap it with their own retry and timeout settings. The team wants every call moved to the new client. Nobody treats the tool as critical, and a short outage would be tolerated. How should the migration be run in Claude Code?",
+   "options": {
+    "A": "Use direct execution for one module, then repeat its pattern in the other modules",
+    "B": "Use direct execution for the whole migration, then run the full test suite",
+    "C": "Use plan mode for one module, then reuse its approved plan in the other modules",
+    "D": "Use plan mode for the whole migration, then execute the approved plan"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "Starting without a survey lets the first module set a pattern that later modules, with their own retry and timeout wrappers, do not fit. The files end up migrated in two or three different styles.",
+    "B": "Low stakes make an outage tolerable, but they do not remove the unknowns: 52 files and module-specific wrappers. One direct pass commits to an approach before anyone has seen the non-standard call sites.",
+    "C": "A plan drawn from one module covers that module's wrapper only. The others configure retries and timeouts differently, so the reused plan meets cases it never examined, and the rework starts mid-migration.",
+    "D": "The task is large and has open choices: dozens of call sites and wrappers that differ per module. Plan mode lets Claude find them and propose one approach and an order before any edit; then the plan is executed."
+   },
+   "traps": {
+    "A": "«начать сразу, план потом (start directly, plan later)»: шаблон замены расходится между первыми и последними файлами",
+    "B": "«режим по важности сервиса (mode chosen by importance, not scope)»: неважный сервис не делает задачу на 52 файла маленькой",
+    "C": "«план по части кода (plan built on a partial survey)»: план одного модуля не знает об обёртках остальных"
+   },
+   "rule_ru": "Миграция на десятки файлов с нестандартными местами — plan mode независимо от важности сервиса: сначала найти все места вызова и выбрать один подход (large-scale change, multi-file modification), затем выполнить одобренный план. Сама по себе важность кода режим не определяет.",
+   "trap": "«режим по важности сервиса (mode chosen by importance, not scope)»",
+   "sources": [
+    "https://code.claude.com/docs/en/large-codebases#scope-and-plan-changes-that-span-packages",
+    "https://code.claude.com/docs/en/costs#work-efficiently-on-complex-tasks",
+    "https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Внутренний инструмент администрирования, которым пользуются шесть сотрудников, по-прежнему вызывает устаревший HTTP-клиент в 52 файлах; несколько модулей оборачивают его собственными настройками повторов и таймаутов. Команда хочет перевести каждый вызов на новый клиент. Никто не считает этот инструмент критичным, и короткий простой сочли бы допустимым. Как следует выполнять миграцию в Claude Code?",
+   "options_ru": {
+    "A": "Использовать прямое выполнение (direct execution) для одного модуля, затем повторить его шаблон в остальных модулях",
+    "B": "Использовать прямое выполнение (direct execution) для всей миграции, затем запустить полный набор тестов",
+    "C": "Использовать режим планирования (plan mode) для одного модуля, затем повторно использовать его одобренный план в остальных модулях",
+    "D": "Использовать режим планирования (plan mode) для всей миграции, затем выполнить одобренный план"
+   },
+   "why_ru": {
+    "A": "Если начать без обзора, первый модуль задаёт шаблон, под который не подходят следующие модули с их собственными обёртками для повторов и таймаутов. В итоге файлы оказываются мигрированы в двух-трёх разных стилях.",
+    "B": "Низкие ставки делают простой допустимым, но не убирают неизвестные: 52 файла и обёртки, свои у каждого модуля. Один прямой проход закрепляет подход раньше, чем кто-либо увидел нестандартные места вызова.",
+    "C": "План, составленный по одному модулю, охватывает только обёртку этого модуля. Остальные настраивают повторы и таймауты иначе, поэтому повторно используемый план сталкивается со случаями, которые он не рассматривал, и переделки начинаются посреди миграции.",
+    "D": "Задача большая и с открытыми вопросами выбора: десятки мест вызова и обёртки, которые различаются от модуля к модулю. Режим планирования (plan mode) позволяет Claude найти их и предложить единый подход и порядок до любой правки; затем план выполняется."
+   }
+  },
+  {
+   "id": "q0307",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O25",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "An extraction service asks Claude to reply with a JSON object for each insurance claim; the prompt lists the keys. A loader inserts the reply into a database. About 2% of replies fail: a code fence around the JSON, a trailing comma, or a missing `claim_id`. The loader cannot tolerate malformed records. Which change is the most reliable?",
+   "options": {
+    "A": "Add the full JSON schema and two sample records to the system prompt of each request",
+    "B": "Prefill the assistant turn with `{` and set a stop sequence on the closing brace",
+    "C": "Define a strict tool with the claim's keys as fields, and read the input of its call",
+    "D": "Parse each reply in code, and on failure resend the document with the parser's error"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "A schema and examples in the prompt raise the share of well-formed replies, but the model still writes free text. Nothing constrains the output, so an occasional fence, comma or missing key remains possible.",
+    "B": "A prefill fixes only how the reply begins. The fence goes away, yet a trailing comma or a missing `claim_id` can still follow, and current models reject requests that end with a prefilled assistant turn.",
+    "C": "With a strict tool, the input of the tool call is generated under the schema: valid JSON, required keys present, types as declared. The loader reads a structured `input` object instead of parsing free text.",
+    "D": "Validation with a retry catches malformed replies after they happen and spends a second request on each. The retry is free text again, so it can fail the same way; the error rate falls but stays above zero."
+   },
+   "traps": {
+    "A": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: схема и примеры в промпте повышают долю верных ответов, но ничего не гарантируют",
+    "B": "«prefill задаёт только начало ответа (prefill fixes only the start of the reply)»: форму и обязательные поля он не обеспечивает",
+    "D": "«повтор вместо гарантии (retry instead of a guarantee)»: проверка ловит ошибку после ответа, а повтор может ошибиться так же"
+   },
+   "rule_ru": "Нужен вывод строго по схеме — её описывают как инструмент (tool use with JSON schema, `strict: true`) и читают `input` блока `tool_use`: синтаксических ошибок и пропущенных обязательных полей не будет. Формат в промпте (prompt-based formatting), prefill и повторы только снижают долю ошибок.",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use#why-strict-tool-use-matters-for-agents",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#migrating-away-from-prefilled-responses"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Сервис извлечения данных просит Claude отвечать JSON-объектом по каждому страховому требованию; ключи перечислены в промпте. Загрузчик вставляет ответ в базу данных. Около 2% ответов дают сбой: блок кода (code fence) вокруг JSON, висячая запятая или отсутствующий `claim_id`. Загрузчик не может принимать некорректно сформированные записи. Какое изменение самое надёжное?",
+   "options_ru": {
+    "A": "Добавить полную JSON-схему и два образца записей в системный промпт каждого запроса",
+    "B": "Предзаполнить (prefill) ход ассистента символом `{` и задать стоп-последовательность (stop sequence) на закрывающей фигурной скобке",
+    "C": "Определить инструмент в режиме strict (strict tool), поля которого — ключи требования, и читать входные данные его вызова",
+    "D": "Разбирать каждый ответ в коде и при сбое повторно отправлять документ вместе с ошибкой парсера"
+   },
+   "why_ru": {
+    "A": "Схема и примеры в промпте повышают долю корректно сформированных ответов, но модель по-прежнему пишет свободный текст. Вывод ничем не ограничен, поэтому время от времени блок кода, запятая или пропущенный ключ остаются возможными.",
+    "B": "Prefill фиксирует только то, как ответ начинается. Блок кода исчезает, но дальше всё ещё могут появиться висячая запятая или пропуск `claim_id`, а текущие модели отклоняют запросы, которые заканчиваются предзаполненным ходом ассистента.",
+    "C": "У инструмента в режиме strict (strict tool) входные данные вызова генерируются по схеме: корректный JSON, обязательные ключи на месте, типы — как объявлено. Загрузчик читает структурированный объект `input`, а не разбирает свободный текст.",
+    "D": "Валидация с повтором ловит некорректные ответы уже после того, как они появились, и тратит на каждый из них второй запрос. Повторный ответ — снова свободный текст, поэтому он может дать сбой так же; доля ошибок падает, но остаётся выше нуля."
+   }
+  },
+  {
+   "id": "q0308",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O25",
+   "scenario": "devprod",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "A developer-productivity bot posts a weekly digest of merged pull requests to a team channel. Engineers read it there; no program consumes it. Its prompt asks for \"a short digest with highlights, breaking changes and follow-ups\". The team wants exactly these three sections, in this order, under fixed headings. Last month two digests swapped the order and one renamed a heading. What should the team do first?",
+   "options": {
+    "A": "Define a strict tool with the three sections as fields, and render each digest in code",
+    "B": "State the exact headings and their sequence in the prompt, with a sample post as template",
+    "C": "Prefill the assistant turn with the first heading, `## Highlights`, on each request",
+    "D": "Check the headings of each digest in code, and regenerate it up to three times on a mismatch"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "A strict tool would pin the three sections, but it adds a schema, a tool call and rendering code for text that only people read. The prompt has not yet stated the format precisely, which is the cheaper first step.",
+    "B": "The prompt names the topics loosely and fixes neither headings nor order. Stating the exact template, with a sample, is the documented way to get consistent formatting when no parser depends on strict schema compliance.",
+    "C": "A prefill pins only the first heading; the order and names of the other two sections stay open. Current models also reject a request that ends with a prefilled assistant turn.",
+    "D": "A validator with regeneration treats the symptom: it catches a wrong heading after the fact and pays for extra requests, while the prompt that causes the drift stays as vague as before."
+   },
+   "traps": {
+    "A": "«инфраструктура раньше первого шага (over-engineering before the first step)»: строгая схема и код отрисовки для текста, который читают люди",
+    "C": "«prefill задаёт только начало ответа (prefill fixes only the start of the reply)»: порядок и названия остальных разделов он не задаёт",
+    "D": "«повтор вместо исправления причины (retry instead of fixing the cause)»: проверка и перегенерация при расплывчатом промпте"
+   },
+   "rule_ru": "Способ выбирают по требуемой строгости (required schema compliance strictness): текст для людей с нестрогим форматом — точный шаблон и пример в промпте (prompt-based formatting); вывод, который разбирает программа, — tool use с JSON Schema. Строгая схема для дайджеста в чате — лишняя инфраструктура.",
+   "trap": "«инфраструктура раньше первого шага (over-engineering before the first step)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency#specify-the-desired-output-format",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency#constrain-with-examples",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#migrating-away-from-prefilled-responses"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Бот для продуктивности разработчиков публикует в канале команды еженедельный дайджест слитых пул-реквестов. Инженеры читают его там; ни одна программа его не обрабатывает. Его промпт просит «короткий дайджест с главным (highlights), ломающими изменениями (breaking changes) и последующими задачами (follow-ups)». Команда хочет ровно эти три раздела, в этом порядке, под фиксированными заголовками. В прошлом месяце в двух дайджестах порядок был перепутан, а в одном был переименован заголовок. Что команде следует сделать в первую очередь?",
+   "options_ru": {
+    "A": "Определить инструмент в режиме strict (strict tool) с тремя разделами в качестве полей и рендерить каждый дайджест в коде",
+    "B": "Указать в промпте точные заголовки и их последовательность, с образцом поста в качестве шаблона",
+    "C": "В каждом запросе предзаполнять (prefill) ход ассистента первым заголовком, `## Highlights`",
+    "D": "Проверять заголовки каждого дайджеста в коде и при несовпадении генерировать его заново до трёх раз"
+   },
+   "why_ru": {
+    "A": "Инструмент в режиме strict (strict tool) закрепил бы три раздела, но он добавляет схему, вызов инструмента и код рендеринга ради текста, который читают только люди. Промпт пока не задаёт формат точно, а сделать это — более дешёвый первый шаг.",
+    "B": "Промпт называет темы расплывчато и не фиксирует ни заголовки, ни порядок. Точный шаблон с образцом — описанный в документации способ получить единообразное форматирование, когда ни один парсер не зависит от строгого соответствия схеме (strict schema compliance).",
+    "C": "Prefill закрепляет только первый заголовок; порядок и названия двух других разделов остаются незаданными. К тому же текущие модели отклоняют запрос, который заканчивается предзаполненным ходом ассистента.",
+    "D": "Валидатор с повторной генерацией лечит симптом: он ловит неверный заголовок постфактум и платит за лишние запросы, а промпт, который и вызывает отклонения, остаётся таким же расплывчатым, как раньше."
+   }
+  },
+  {
+   "id": "q0309",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O25",
+   "scenario": "ci",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A merge gate in CI sends each diff to the Messages API and compares Claude's reply with three labels: `safe`, `needs_review` and `blocked`. Replies such as `Safe.` or `This looks safe` fail the comparison and stop the pipeline. Which change most reliably limits the result to the three labels?",
+   "options": {
+    "A": "A system prompt rule to answer with one label, nothing else",
+    "B": "A gate step that lowercases replies and strips full stops",
+    "C": "A strict tool whose `verdict` field is a required string",
+    "D": "A strict tool whose `verdict` field is an enum of the labels"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "A one-label instruction makes stray wording rarer, but the reply is still free text that the model composes. Capitalisation, a full stop or a short sentence can still appear, and the comparison fails again.",
+    "B": "Normalising turns `Safe.` into `safe`, but it repairs the reply after Claude has written it. A sentence such as `This looks safe` still matches no label, and nothing limits what the model may write.",
+    "C": "Strict mode makes the tool input follow its schema, and this schema only says that `verdict` is a string. Any text satisfies it, so `Safe.` or a whole sentence can still arrive as the value.",
+    "D": "An enum in a strict tool's input schema restricts `verdict` to the listed labels; only letter case is not guaranteed, so the gate compares it case-insensitively. It reads `verdict` from the tool call instead of matching free text."
+   },
+   "traps": {
+    "A": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: «ответь одной меткой» — пожелание, текст остаётся свободным",
+    "B": "«исправить после ответа вместо ограничения (repairing the reply instead of constraining it)»: нормализация спасает `Safe.`, но не целую фразу, и модель ничем не ограничена",
+    "C": "«форма без ограничения значений (schema conformance without a value constraint)»: `strict` гарантирует тип поля, а строка принимает любой текст — список значений задаёт enum"
+   },
+   "rule_ru": "Классификация с фиксированным набором меток — поле-enum в схеме инструмента (tool use with JSON schema, enum) со `strict: true`; значение читают из `input` блока `tool_use` и сравнивают без учёта регистра. Строковое поле без enum принимает любой текст даже при `strict`; инструкция в промпте и нормализация ответа в коде оставляют ответ свободным текстом.",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#migrating-away-from-prefilled-responses",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#invalid-outputs",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use#how-it-works"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Проверка перед слиянием (merge gate) в CI отправляет каждый дифф в Messages API и сравнивает ответ Claude с тремя метками: `safe`, `needs_review` и `blocked`. Ответы вроде `Safe.` или `This looks safe` не проходят сравнение и останавливают конвейер. Какое изменение надёжнее всего ограничивает результат этими тремя метками?",
+   "options_ru": {
+    "A": "Правило в системном промпте: отвечать одной меткой и ничем больше",
+    "B": "Шаг проверки перед слиянием, который приводит ответы к нижнему регистру и убирает точки",
+    "C": "Инструмент в режиме strict (strict tool), у которого поле `verdict` — обязательная строка",
+    "D": "Инструмент в режиме strict (strict tool), у которого поле `verdict` — enum из этих меток"
+   },
+   "why_ru": {
+    "A": "Инструкция отвечать одной меткой делает посторонние формулировки более редкими, но ответ остаётся свободным текстом, который составляет модель. Заглавная буква, точка или короткое предложение по-прежнему могут появиться, и сравнение снова не пройдёт.",
+    "B": "Нормализация превращает `Safe.` в `safe`, но она чинит ответ уже после того, как Claude его написал. Предложение вроде `This looks safe` по-прежнему не совпадает ни с одной меткой, и ничто не ограничивает то, что модель может написать.",
+    "C": "Режим strict заставляет входные данные инструмента следовать его схеме, а эта схема говорит лишь, что `verdict` — строка. Ей удовлетворяет любой текст, поэтому значением по-прежнему может прийти `Safe.` или целое предложение.",
+    "D": "Enum во входной схеме инструмента в режиме strict (strict tool) ограничивает `verdict` перечисленными метками; не гарантируется только регистр букв, поэтому проверка сравнивает значение без учёта регистра. Она читает `verdict` из вызова инструмента, а не сопоставляет свободный текст."
+   }
+  },
+  {
+   "id": "q0310",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O26",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 1,
+   "stem": "An extraction request defines one tool, `record_invoice`, whose `input_schema` describes the invoice record, and forces that tool through `tool_choice`. The response arrives with `stop_reason: \"tool_use\"`. From which field should the pipeline's code read the extracted record?",
+   "options": {
+    "A": "The `input` field of the `tool_use` content block",
+    "B": "The `text` field of the first `text` content block",
+    "C": "The `content` field of the `tool_result` content block",
+    "D": "The `input_schema` field of the `record_invoice` definition"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "A `tool_use` block carries `id`, `name` and `input`. For an extraction tool the `input` object is the record itself, shaped by the tool's `input_schema`; nothing has to be executed to obtain it.",
+    "B": "With a forced tool the response starts with the `tool_use` block, so there may be no `text` block at all. Any text Claude does write is commentary, not the record defined by the schema.",
+    "C": "`tool_result` is the block your application sends back in the next user message after running a tool. The API response to an extraction request does not contain one.",
+    "D": "`input_schema` is part of the request your code wrote: it describes the shape of the record and holds no values. What Claude extracted from the invoice comes back in the response, in the `input` of the tool call."
+   },
+   "traps": {
+    "B": "«разбор текста вместо вызова (parsing text instead of the tool call)»: запись лежит в блоке `tool_use`, а не в тексте ответа",
+    "C": "«перепутаны tool_use и tool_result (tool_use confused with tool_result)»: `tool_result` отправляет ваше приложение, в ответе модели его нет",
+    "D": "«схема вместо данных (the schema instead of the extracted values)»: `input_schema` — описание структуры в запросе, а значения приходят в `input` блока `tool_use`"
+   },
+   "rule_ru": "Инструмент извлечения ничего не выполняет: его `input_schema` — это целевая структура, а извлечённые данные — поле `input` блока `tool_use` в ответе (extracting structured data from the tool_use response). `tool_result` — то, что приложение отправляет обратно после выполнения инструмента.",
+   "trap": "«перепутаны tool_use и tool_result (tool_use confused with tool_result)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-results-from-client-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#specifying-client-tools"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Запрос на извлечение определяет один инструмент, `record_invoice`, `input_schema` которого описывает запись счёта, и принудительно выбирает этот инструмент через `tool_choice`. Ответ приходит со `stop_reason: \"tool_use\"`. Из какого поля код конвейера должен читать извлечённую запись?",
+   "options_ru": {
+    "A": "Поле `input` блока содержимого `tool_use`",
+    "B": "Поле `text` первого блока содержимого `text`",
+    "C": "Поле `content` блока содержимого `tool_result`",
+    "D": "Поле `input_schema` определения `record_invoice`"
+   },
+   "why_ru": {
+    "A": "Блок `tool_use` содержит `id`, `name` и `input`. У инструмента извлечения объект `input` — это и есть сама запись, оформленная по `input_schema` инструмента; чтобы её получить, ничего выполнять не нужно.",
+    "B": "При принудительном выборе инструмента (forced tool use) ответ начинается с блока `tool_use`, поэтому блока `text` может не быть вовсе. Любой текст, который Claude всё же напишет, — это комментарий, а не запись, определённая схемой.",
+    "C": "`tool_result` — это блок, который ваше приложение отправляет обратно в следующем сообщении пользователя после выполнения инструмента. В ответе API на запрос извлечения такого блока нет.",
+    "D": "`input_schema` — часть запроса, который написал ваш код: она описывает форму записи и не содержит значений. То, что Claude извлёк из счёта, возвращается в ответе, в `input` вызова инструмента."
+   }
+  },
+  {
+   "id": "q0311",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O26",
+   "scenario": "ci",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A CI step forces the `post_review_comment` tool through `tool_choice`; every response contains the call and ends with `stop_reason: \"tool_use\"`. In 3% of runs the comment bot crashes: `line` arrives as the string `\"42\"` instead of an integer, or the required `path` is missing. Which change removes these failures?",
+   "options": {
+    "A": "Change `tool_choice` from the named tool to `{\"type\": \"any\"}`",
+    "B": "Add a sample `post_review_comment` call to the system prompt",
+    "C": "Set `strict: true` on the `post_review_comment` tool definition",
+    "D": "Raise `max_tokens` on the request from 1,024 to 4,096"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "`any` and a named tool give the same assurance about the call: a tool is invoked. Neither constrains the arguments; switching to `any` only lets Claude choose among the defined tools.",
+    "B": "A sample call shows the intended shape and makes wrong arguments rarer, but the input is still generated without a constraint. The schema already declares both facts, and 3% of calls ignore it; an example can be ignored the same way.",
+    "C": "Strict mode constrains generation of the tool input to the schema: declared types are respected and required fields are present. `tool_choice` already secures the call; `strict` secures its arguments.",
+    "D": "A higher `max_tokens` helps when a response is cut off, which shows as `stop_reason: \"max_tokens\"`. Here every response ends with `tool_use`, so the calls are complete; a string where an integer is declared is a schema violation."
+   },
+   "traps": {
+    "A": "«вызов вместо формы (invocation instead of schema conformance)»: `tool_choice` решает, будет ли вызов, а не что в его аргументах",
+    "B": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: пример вызова в промпте — подсказка, а не ограничение; схему и так нарушают",
+    "D": "«решает другую проблему (solves a different problem)»: лимит токенов лечит обрыв ответа, а не нарушение схемы"
+   },
+   "rule_ru": "Две разные гарантии: `tool_choice` (forced tool use) — вызов будет; `strict: true` (strict tool use) — аргументы вызова совпадут с JSON Schema, типы и обязательные поля на месте. Вызов уже есть, а ломаются аргументы — включают `strict`, а не меняют `tool_choice`.",
+   "trap": "«вызов вместо формы (invocation instead of schema conformance)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use#why-strict-tool-use-matters-for-agents",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
+    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#max-tokens"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Шаг CI принудительно выбирает инструмент `post_review_comment` через `tool_choice`; каждый ответ содержит вызов и заканчивается `stop_reason: \"tool_use\"`. В 3% запусков бот комментариев падает: `line` приходит строкой `\"42\"` вместо целого числа или обязательный `path` отсутствует. Какое изменение устраняет эти сбои?",
+   "options_ru": {
+    "A": "Изменить `tool_choice` с инструмента, указанного по имени, на `{\"type\": \"any\"}`",
+    "B": "Добавить в системный промпт образец вызова `post_review_comment`",
+    "C": "Задать `strict: true` в определении инструмента `post_review_comment`",
+    "D": "Поднять `max_tokens` в запросе с 1024 до 4096"
+   },
+   "why_ru": {
+    "A": "`any` и инструмент, указанный по имени, дают одну и ту же гарантию относительно вызова: инструмент будет вызван. Ни тот, ни другой не ограничивает аргументы; переход на `any` лишь позволяет Claude выбирать среди определённых инструментов.",
+    "B": "Образец вызова показывает задуманную форму и делает неверные аргументы более редкими, но входные данные по-прежнему генерируются без ограничения. Схема уже объявляет оба этих факта, а 3% вызовов её игнорируют; пример можно проигнорировать точно так же.",
+    "C": "Режим strict (strict tool use) ограничивает генерацию входных данных инструмента схемой: объявленные типы соблюдаются, обязательные поля присутствуют. `tool_choice` уже обеспечивает вызов; `strict` обеспечивает его аргументы.",
+    "D": "Более высокий `max_tokens` помогает, когда ответ обрезан, а это видно по `stop_reason: \"max_tokens\"`. Здесь каждый ответ заканчивается `tool_use`, значит, вызовы полные; строка там, где объявлено целое число, — это нарушение схемы."
+   }
+  },
+  {
+   "id": "q0312",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O26",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "An extraction service sends the first request for each contract with `tool_choice` naming `record_contract`, and that response is a tool call every time. When validation rejects a record, another function builds the retry: the same `tools`, the document and the error, but no `tool_choice` field. About 6% of retries come back as a prose apology with no tool call. What explains this?",
+   "options": {
+    "A": "The retry request runs under `none`, the default `tool_choice`",
+    "B": "The retry request runs under `auto`, the default `tool_choice`",
+    "C": "The change of `tool_choice` between requests invalidated the prompt cache",
+    "D": "The `record_contract` definition does not set `strict: true`"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "`none` is the default only for a request that sends no `tools`, and it rules tool calls out entirely. This retry carries `tools`, and most retries still return a tool call, so it is not running under `none`.",
+    "B": "When `tools` are provided and `tool_choice` is omitted, the request uses `auto`: Claude decides whether to call a tool or answer in text. Faced with an error message, it sometimes chooses to apologise in prose.",
+    "C": "Changing `tool_choice` does invalidate cached message blocks, but that affects cost and latency only. A cache miss does not change what the model is allowed to answer, so it cannot produce prose replies.",
+    "D": "`strict: true` makes the arguments of a tool call follow the schema. It acts only when a call is made and has no influence on whether Claude calls the tool or writes text."
+   },
+   "traps": {
+    "A": "«не то значение по умолчанию (the wrong default value)»: `none` — умолчание только для запроса без `tools`; с `tools` по умолчанию `auto`",
+    "C": "«решает другую проблему (solves a different problem)»: сброс кэша влияет на цену и задержку, а не на выбор между текстом и вызовом",
+    "D": "«форма вместо вызова (schema conformance instead of invocation)»: `strict` отвечает за аргументы вызова, а не за сам вызов"
+   },
+   "rule_ru": "`tool_choice` задают в каждом запросе заново: без него запрос с `tools` идёт под `auto` (default), и модель может ответить текстом; `none` — умолчание только для запроса без `tools`. Гарантия вызова нужна и в повторном запросе — тот же выбор по имени (forced tool selection) или `any`.",
+   "trap": "«форма вместо вызова (schema conformance instead of invocation)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#when-claude-uses-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use#how-it-works"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Сервис извлечения данных отправляет первый запрос по каждому договору с `tool_choice`, в котором по имени указан `record_contract`, и этот ответ каждый раз оказывается вызовом инструмента. Когда валидация отклоняет запись, повторный запрос формирует другая функция: те же `tools`, документ и ошибка, но без поля `tool_choice`. Около 6% повторных запросов возвращают извинение обычным текстом без вызова инструмента. Чем это объясняется?",
+   "options_ru": {
+    "A": "Повторный запрос выполняется с `none` — значением `tool_choice` по умолчанию",
+    "B": "Повторный запрос выполняется с `auto` — значением `tool_choice` по умолчанию",
+    "C": "Смена `tool_choice` между запросами сделала кеш промпта недействительным",
+    "D": "В определении `record_contract` не задано `strict: true`"
+   },
+   "why_ru": {
+    "A": "`none` — значение по умолчанию только для запроса, в котором `tools` не переданы, и оно полностью исключает вызовы инструментов. Этот повторный запрос содержит `tools`, и большинство повторов всё же возвращают вызов инструмента, значит, он выполняется не с `none`.",
+    "B": "Когда `tools` переданы, а `tool_choice` опущен, запрос использует `auto`: Claude сам решает, вызвать инструмент или ответить текстом. Столкнувшись с сообщением об ошибке, он иногда предпочитает извиниться обычным текстом.",
+    "C": "Смена `tool_choice` действительно делает недействительными кешированные блоки сообщений, но это влияет только на стоимость и задержку. Промах кеша (cache miss) не меняет того, что модели разрешено ответить, поэтому он не может привести к ответам обычным текстом.",
+    "D": "`strict: true` заставляет аргументы вызова инструмента следовать схеме. Он действует только тогда, когда вызов сделан, и не влияет на то, вызовет ли Claude инструмент или напишет текст."
+   }
+  }
+ ]
+}
