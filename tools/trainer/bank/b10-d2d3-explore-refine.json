@@ -1,0 +1,649 @@
+{
+ "batch": "b10",
+ "title": "D2/D3: исследование кода и итеративная доработка",
+ "questions": [
+  {
+   "id": "q0241",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.5",
+   "objective": "O13",
+   "scenario": "devprod",
+   "select": 1,
+   "difficulty": 1,
+   "stem": "An agent built with the Claude Agent SDK is preparing a Storybook upgrade in a large monorepo. It first needs the paths of all story files, each named like `Button.stories.tsx` and kept beside its component at varying depths in dozens of packages. Which tool call should the agent make?",
+   "options": {
+    "A": "`Grep` for `\\.stories\\.tsx`",
+    "B": "`Glob` for `**/*.stories.tsx`",
+    "C": "`Glob` for `packages/*/src/*.stories.tsx`",
+    "D": "`Grep` for `storybook` in `**/package.json`"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "Grep searches inside files, so this call returns the files whose text mentions `.stories.tsx`, such as a Storybook config. The story files are identified by their names, and a content search does not list them.",
+    "B": "Glob matches file paths against a name pattern, and `**` makes the match recursive, so story files at any depth are found without opening a file. One result lists at most 100 paths; if it is truncated, the agent narrows the pattern per package.",
+    "C": "A single `*` matches within one folder level, so this pattern finds only the story files that sit directly in a package's `src` folder. Stories kept beside components in nested folders are left out.",
+    "D": "This search lists the package manifests that mention Storybook, which shows the packages depending on it. It says nothing about where the story files are, and their paths are what the agent needs."
+   },
+   "traps": {
+    "A": "«Grep вместо Glob (content search instead of path matching)»: Grep ищет текст внутри файлов, а нужны имена файлов",
+    "C": "«глоб не той глубины (glob of the wrong depth)»: одиночная `*` — один уровень папок, вложенные истории не попадут",
+    "D": "«решает другую проблему (solves a different problem)»: список пакетов со Storybook вместо путей к файлам историй"
+   },
+   "rule_ru": "Найти файлы по имени или расширению — Glob (file path pattern matching); `**` означает любую глубину: `**/*.stories.tsx`, а одиночная `*` — один уровень папок. Grep ищет по содержимому (content search) и файлы по именам не перечисляет.",
+   "trap": "«Grep вместо Glob (content search instead of path matching)»",
+   "sources": [
+    "https://code.claude.com/docs/en/tools-reference#glob-tool-behavior",
+    "https://code.claude.com/docs/en/tools-reference#glob-patterns-and-results",
+    "https://code.claude.com/docs/en/tools-reference#grep-tool-behavior",
+    "https://code.claude.com/docs/en/agent-sdk/agent-loop#built-in-tools"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Агент, созданный на Claude Agent SDK, готовит обновление Storybook в большом монорепозитории. Сначала ему нужны пути ко всем файлам историй: каждый называется по образцу `Button.stories.tsx` и лежит рядом со своим компонентом на разной глубине в десятках пакетов. Какой вызов инструмента следует сделать агенту?",
+   "options_ru": {
+    "A": "`Grep` по `\\.stories\\.tsx`",
+    "B": "`Glob` по `**/*.stories.tsx`",
+    "C": "`Glob` по `packages/*/src/*.stories.tsx`",
+    "D": "`Grep` по `storybook` в `**/package.json`"
+   },
+   "why_ru": {
+    "A": "Grep ищет внутри файлов, поэтому этот вызов вернёт файлы, в тексте которых упоминается `.stories.tsx`, например конфигурацию Storybook. Файлы историй определяются по именам, а поиск по содержимому (content search) их не перечисляет.",
+    "B": "Glob сопоставляет пути файлов с шаблоном имени (file path pattern matching), а `**` делает сопоставление рекурсивным, поэтому файлы историй находятся на любой глубине, и ни один файл открывать не приходится. В одном результате не больше 100 путей; если он обрезан, агент сужает шаблон до отдельных пакетов.",
+    "C": "Одиночная `*` совпадает в пределах одного уровня папок, поэтому этот шаблон находит только те файлы историй, которые лежат прямо в папке `src` пакета. Истории, которые хранятся рядом с компонентами во вложенных папках, в результат не попадают.",
+    "D": "Этот поиск перечисляет манифесты пакетов, в которых упоминается Storybook, то есть показывает пакеты, зависящие от него. О том, где лежат файлы историй, он ничего не говорит, а агенту нужны именно их пути."
+   }
+  },
+  {
+   "id": "q0242",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.5",
+   "objective": "O13",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 1,
+   "stem": "Your team is retiring the internal `legacy_auth` module of a Django monolith with about 900 Python files. Before planning the removal in Claude Code, you want to see which source files import the module. Which tool call shows that?",
+   "options": {
+    "A": "`Glob` for `**/*legacy_auth*`",
+    "B": "`Grep` for `import` in `legacy_auth/`",
+    "C": "`Glob` for `legacy_auth/**/*.py`",
+    "D": "`Grep` for `legacy_auth` in `**/*.py`"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "Glob matches file paths, so this pattern returns only files whose own names contain `legacy_auth`, such as `test_legacy_auth.py`. A file such as `views.py` that imports the module has nothing in its path to match.",
+    "B": "This search runs inside the module's own folder and returns the import lines of its files. Those lines show what `legacy_auth` depends on, which is the opposite of which files depend on it.",
+    "C": "The pattern lists the Python files that make up the module itself. Knowing what the package consists of does not show which of the other 900 files import it.",
+    "D": "An import statement is text inside a file, and Grep searches file contents for a pattern. Searching the Python sources for the module name returns every file whose import lines name it."
+   },
+   "traps": {
+    "A": "«Glob вместо Grep (path matching instead of content search)»: по пути к файлу не видно, какие модули он подключает",
+    "B": "«зависимость в обратную сторону (dependency in the wrong direction)»: видно, что импортирует сам модуль, а не кто импортирует его",
+    "C": "«решает другую проблему (solves a different problem)»: список файлов самого модуля, а не тех, кто его использует"
+   },
+   "rule_ru": "Импорт и вызов — это строки кода, поэтому вопрос «кто использует модуль или функцию» решает поиск по содержимому: Grep (content search). Glob сравнивает только пути (file path pattern matching) и найдёт лишь файлы с подходящим именем.",
+   "trap": "«Glob вместо Grep (path matching instead of content search)»",
+   "sources": [
+    "https://code.claude.com/docs/en/tools-reference#grep-tool-behavior",
+    "https://code.claude.com/docs/en/tools-reference#glob-tool-behavior",
+    "https://code.claude.com/docs/en/how-claude-code-works#tools"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ваша команда выводит из эксплуатации внутренний модуль `legacy_auth` монолита на Django, в котором около 900 файлов Python. Прежде чем планировать удаление в Claude Code, вы хотите увидеть, какие файлы исходного кода импортируют этот модуль. Какой вызов инструмента это показывает?",
+   "options_ru": {
+    "A": "`Glob` по `**/*legacy_auth*`",
+    "B": "`Grep` по `import` в `legacy_auth/`",
+    "C": "`Glob` по `legacy_auth/**/*.py`",
+    "D": "`Grep` по `legacy_auth` в `**/*.py`"
+   },
+   "why_ru": {
+    "A": "Glob сопоставляет пути файлов (file path pattern matching), поэтому этот шаблон вернёт только файлы, в собственных именах которых есть `legacy_auth`, например `test_legacy_auth.py`. У файла вроде `views.py`, который импортирует модуль, в пути нет ничего, что совпало бы с шаблоном.",
+    "B": "Этот поиск идёт внутри собственной папки модуля и возвращает строки импорта из его файлов. Эти строки показывают, от чего зависит `legacy_auth`, а это противоположно вопросу о том, какие файлы зависят от него.",
+    "C": "Шаблон перечисляет файлы Python, из которых состоит сам модуль. Знание того, из чего состоит пакет, не показывает, какие из остальных 900 файлов его импортируют.",
+    "D": "Инструкция импорта — это текст внутри файла, а Grep ищет шаблон в содержимом файлов (content search). Поиск имени модуля по исходным файлам Python возвращает каждый файл, в строках импорта которого оно названо."
+   }
+  },
+  {
+   "id": "q0243",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.5",
+   "objective": "O13",
+   "scenario": "ci",
+   "select": 1,
+   "difficulty": 1,
+   "stem": "A CI job runs Claude Code with `-p` to diagnose a failed nightly build of a billing service with about 2,000 TypeScript files. The log passed to it ends with `TypeError: rate is undefined at applyProration (src/proration.ts:212)`. Which tool call should Claude make first?",
+   "options": {
+    "A": "`Read` on `src/proration.ts`",
+    "B": "`Grep` for `TypeError` in `src/proration.ts`",
+    "C": "`Glob` for `src/**/proration.ts`",
+    "D": "`Grep` for `applyProration` in `src/**/*.ts`"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "The stack trace already names the file and the line. Reading that one file shows the failing statement with line numbers and adds to the context only what the diagnosis needs.",
+    "B": "`TypeError` is the class of a runtime error, and the engine raises it without that word appearing in the code. The search returns nothing useful from the file, while the trace already names the line to look at.",
+    "C": "The pattern finds a file by its name, and the trace has already printed that file's full path. The call returns information Claude has and still shows none of the code around line 212.",
+    "D": "The search lists the function's definition and its callers. The definition's location is already in the trace, and whether any caller matters is unknown until Claude has seen what line 212 does with `rate`."
+   },
+   "traps": {
+    "B": "«поиск по классу ошибки вместо чтения (searching for the error class instead of reading)»: место ошибки уже названо, а слова `TypeError` в коде может не быть",
+    "C": "«Glob вместо чтения (path search instead of reading)»: путь уже известен, нужен текст файла",
+    "D": "«второй шаг раньше первого (second step before the first)»: вызывающие понадобятся после того, как прочитана строка с ошибкой"
+   },
+   "rule_ru": "Трассировка стека или сообщение сборки уже называют файл и строку — сразу Read этого файла (targeted reading). Grep и Glob нужны, чтобы найти, где смотреть; если файл огромный, а нужен фрагмент — сначала Grep в нём.",
+   "trap": "«поиск по классу ошибки вместо чтения (searching for the error class instead of reading)»",
+   "sources": [
+    "https://code.claude.com/docs/en/tools-reference#read-tool-behavior",
+    "https://code.claude.com/docs/en/tools-reference#grep-tool-behavior",
+    "https://code.claude.com/docs/en/how-claude-code-works#tools",
+    "https://code.claude.com/docs/en/agent-sdk/agent-loop#what-consumes-context"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Задача CI запускает Claude Code с `-p`, чтобы диагностировать упавшую ночную сборку биллингового сервиса, в котором около 2000 файлов TypeScript. Переданный ему лог заканчивается строкой `TypeError: rate is undefined at applyProration (src/proration.ts:212)`. Какой вызов инструмента Claude следует сделать первым?",
+   "options_ru": {
+    "A": "`Read` для `src/proration.ts`",
+    "B": "`Grep` по `TypeError` в `src/proration.ts`",
+    "C": "`Glob` по `src/**/proration.ts`",
+    "D": "`Grep` по `applyProration` в `src/**/*.ts`"
+   },
+   "why_ru": {
+    "A": "Трассировка стека уже называет файл и строку. Чтение одного этого файла показывает сбойную инструкцию с номерами строк и добавляет в контекст только то, что нужно для диагностики.",
+    "B": "`TypeError` — это класс ошибки времени выполнения, и движок выбрасывает её, хотя самого этого слова в коде нет. Поиск не вернёт из файла ничего полезного, тогда как трассировка уже называет строку, на которую нужно смотреть.",
+    "C": "Шаблон находит файл по имени, а трассировка уже вывела полный путь к этому файлу. Вызов вернёт сведения, которые у Claude уже есть, и по-прежнему не покажет ничего из кода вокруг строки 212.",
+    "D": "Поиск перечислит определение функции и места, откуда её вызывают. Место определения уже есть в трассировке, а важен ли хоть один из вызывающих, неизвестно, пока Claude не увидел, что строка 212 делает с `rate`."
+   }
+  },
+  {
+   "id": "q0244",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.5",
+   "objective": "O13",
+   "scenario": "devprod",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "An engineer new to a 4,000-file logistics codebase asks your Agent SDK agent how a `POST /refunds` request ends up as an entry in the ledger. The repository has no architecture documentation, and the agent works with the built-in file and search tools. How should the agent approach the question?",
+   "options": {
+    "A": "Glob for `**/*ledger*` to find the ledger module, then Read it and follow its imports back to the route",
+    "B": "Grep for `refund` to list the files that mention it, then Read the one with the most matches and follow its imports",
+    "C": "Grep for the `/refunds` route to find its handler, then Read the handler and follow its imports toward the ledger",
+    "D": "Glob for `src/**/index.ts` to locate the modules, then Read those index files and summarise them before tracing"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "A module's imports lead to its own dependencies, such as the database client, and not to the code that calls it. Starting at the ledger and following imports moves away from the route, and a file-name match is only a guess.",
+    "B": "A generic word matches hundreds of places, from tests to email templates. The file with the most matches is as likely a test suite as the handler, so the trace starts from an arbitrary point.",
+    "C": "The route string is a concrete entry point. From the handler the agent reads only the modules the code imports on the way to the ledger, so its understanding grows step by step along the real flow.",
+    "D": "Locating the modules and reading their index files loads large parts of the repository before any of it is known to matter. Most of those files are not on the path a refund request takes."
+   },
+   "traps": {
+    "A": "«не с того конца (tracing from the wrong end)»: импорты ведут к зависимостям модуля, а не к тем, кто его вызывает",
+    "B": "«один широкий поиск (one broad search)»: общее слово даёт сотни совпадений, а файл, где их больше всего, — не обязательно точка входа",
+    "D": "«прочитать всё заранее (reading all files upfront)»: обзор модулей до того, как понятно, что относится к вопросу"
+   },
+   "rule_ru": "Незнакомый код исследуют по шагам (incremental exploration): Grep по конкретной зацепке — маршруту, тексту ошибки, имени обработчика — находит точку входа (entry point), дальше Read по импортам вдоль потока выполнения. Не читать всё заранее и не искать общим словом.",
+   "trap": "«прочитать всё заранее (reading all files upfront)»",
+   "sources": [
+    "https://code.claude.com/docs/en/common-workflows#find-relevant-code",
+    "https://code.claude.com/docs/en/how-claude-code-works#tools",
+    "https://code.claude.com/docs/en/tools-reference#grep-tool-behavior",
+    "https://code.claude.com/docs/en/agent-sdk/agent-loop#what-consumes-context",
+    "https://code.claude.com/docs/en/costs#write-specific-prompts"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Инженер, который впервые работает с логистической кодовой базой из 4000 файлов, спрашивает вашего агента на Agent SDK, как запрос `POST /refunds` в итоге становится записью в книге учёта (ledger). В репозитории нет документации по архитектуре, а агент работает со встроенными инструментами для файлов и поиска. Как агенту следует подойти к этому вопросу?",
+   "options_ru": {
+    "A": "Выполнить Glob по `**/*ledger*`, чтобы найти модуль книги учёта, затем прочитать его через Read и пройти по его импортам обратно к маршруту",
+    "B": "Выполнить Grep по `refund`, чтобы перечислить файлы с его упоминанием, затем прочитать через Read файл с наибольшим числом совпадений и пройти по его импортам",
+    "C": "Выполнить Grep по маршруту `/refunds`, чтобы найти его обработчик, затем прочитать обработчик через Read и пройти по его импортам в сторону книги учёта",
+    "D": "Выполнить Glob по `src/**/index.ts`, чтобы найти модули, затем прочитать эти индексные файлы через Read и кратко изложить их перед трассировкой"
+   },
+   "why_ru": {
+    "A": "Импорты модуля ведут к его собственным зависимостям, например к клиенту базы данных, а не к коду, который его вызывает. Если начать с книги учёта и идти по импортам, путь уводит от маршрута, а совпадение по имени файла — всего лишь догадка.",
+    "B": "Общее слово совпадает в сотнях мест — от тестов до шаблонов писем. Файл с наибольшим числом совпадений с той же вероятностью окажется набором тестов, что и обработчиком, поэтому трассировка начинается с произвольной точки.",
+    "C": "Строка маршрута — это конкретная точка входа (entry point). От обработчика агент читает только те модули, которые код импортирует по пути к книге учёта, поэтому его понимание растёт шаг за шагом (incrementally) вдоль реального потока выполнения.",
+    "D": "Поиск модулей и чтение их индексных файлов загружает большие части репозитория до того, как станет известно, имеет ли хоть что-то из этого значение. Большинство этих файлов не лежит на пути, который проходит запрос на возврат."
+   }
+  },
+  {
+   "id": "q0245",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.5",
+   "objective": "O13",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "Your extraction service routes all parsing through `parsing/fields.ts`, a wrapper module around `parsing/money.ts`. Before changing the return type of `parseAmount` in `money.ts`, Claude Code runs Grep for `parseAmount` and reports 3 call sites. Production traces show the function running for nearly every document type. What should Claude do next to find the remaining callers?",
+   "options": {
+    "A": "Read `parsing/fields.ts` to list the names it exports, then Grep the repository for each of those names",
+    "B": "Read `parsing/money.ts` to list the names it exports, then Grep the repository for each of those names",
+    "C": "Grep for imports of `parsing/money` to list the files that use it, then Grep those files for `parseAmount`",
+    "D": "Grep for imports of `parsing/fields` to list the files that use it, then Grep those files for `parseAmount`"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "The wrapper can re-export the function under another name or call it inside its own functions, so the remaining call sites do not contain `parseAmount`. The names the wrapper exports are what those callers use, and a search per name finds them.",
+    "B": "The core file exports `parseAmount` under the name already searched, plus other functions. The names that hide the remaining callers are defined in the wrapper, so searching for the core's exports finds callers of different functions.",
+    "C": "Only the wrapper and the few direct callers import the core file. Handlers that go through the wrapper never mention `parsing/money`, so this search leads back to the call sites already known.",
+    "D": "The first step does find the handlers, since they import the wrapper. They call the function through the wrapper's own names, though, so a second search for `parseAmount` in those files matches nothing new."
+   },
+   "traps": {
+    "B": "«экспорты не того модуля (exports of the wrong module)»: новые имена появляются в обёртке, а не в исходном модуле",
+    "C": "«поиск не по тому имени (searching for the wrong name)»: остальные вызывающие импортируют обёртку, а не `parsing/money`",
+    "D": "«повтор без изменений (retry without change)»: тот же шаблон `parseAmount` в файлах, где функция вызывается под другим именем"
+   },
+   "rule_ru": "Функция спрятана за модулем-обёрткой (wrapper module): поиск по исходному имени находит не все вызовы. Сначала выписать все имена, которые экспортирует обёртка (exported names), затем Grep по каждому имени по всему репозиторию.",
+   "trap": "«поиск не по тому имени (searching for the wrong name)»",
+   "sources": [
+    "https://code.claude.com/docs/en/tools-reference#grep-tool-behavior",
+    "https://code.claude.com/docs/en/tools-reference#read-tool-behavior",
+    "https://code.claude.com/docs/en/common-workflows#find-relevant-code"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ваш сервис извлечения данных направляет весь разбор через `parsing/fields.ts` — модуль-обёртку (wrapper module) над `parsing/money.ts`. Перед изменением типа возвращаемого значения `parseAmount` в `money.ts` Claude Code выполняет Grep по `parseAmount` и сообщает о 3 местах вызова. Трассировки из продакшена показывают, что функция выполняется почти для каждого типа документов. Что Claude следует сделать дальше, чтобы найти остальных вызывающих?",
+   "options_ru": {
+    "A": "Прочитать `parsing/fields.ts` через Read, чтобы выписать имена, которые он экспортирует, затем выполнить Grep по репозиторию для каждого из этих имён",
+    "B": "Прочитать `parsing/money.ts` через Read, чтобы выписать имена, которые он экспортирует, затем выполнить Grep по репозиторию для каждого из этих имён",
+    "C": "Выполнить Grep по импортам `parsing/money`, чтобы перечислить файлы, которые его используют, затем выполнить Grep по `parseAmount` в этих файлах",
+    "D": "Выполнить Grep по импортам `parsing/fields`, чтобы перечислить файлы, которые его используют, затем выполнить Grep по `parseAmount` в этих файлах"
+   },
+   "why_ru": {
+    "A": "Обёртка (wrapper module) может реэкспортировать функцию под другим именем или вызывать её внутри собственных функций, поэтому в остальных местах вызова `parseAmount` не встречается. Эти вызывающие пользуются именами, которые экспортирует обёртка (exported names), и поиск по каждому имени их находит.",
+    "B": "Базовый файл экспортирует `parseAmount` под тем именем, по которому поиск уже выполнен, и ещё другие функции. Имена, за которыми скрываются остальные вызывающие, определены в обёртке, поэтому поиск по экспортам базового файла находит вызывающих других функций.",
+    "C": "Базовый файл импортируют только обёртка и немногие прямые вызывающие. Обработчики, которые работают через обёртку, нигде не упоминают `parsing/money`, поэтому этот поиск приводит обратно к уже известным местам вызова.",
+    "D": "Первый шаг действительно находит обработчики, поскольку они импортируют обёртку. Однако функцию они вызывают через собственные имена обёртки, поэтому второй поиск по `parseAmount` в этих файлах не даёт ни одного нового совпадения."
+   }
+  },
+  {
+   "id": "q0246",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.5",
+   "objective": "O13",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "Your extraction pipeline validates every field in one generated file, `schema/rules.ts`, which is about 30,000 lines long. In a Claude Code session you ask how the `tax_id` field is validated. Which tool call should Claude make first?",
+   "options": {
+    "A": "`Read` on `schema/rules.ts`",
+    "B": "`Grep` for `tax_id` in `**/*.ts`",
+    "C": "`Grep` for `tax_id` in `schema/rules.ts`",
+    "D": "`Glob` for `schema/**/*tax_id*.ts`"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "The path is known, but the file is far larger than the answer. A whole-file read would bring in thousands of unrelated validator lines, and by default Read does not return a file of this size in one call.",
+    "B": "Every validator lives in one known file, so a search over all TypeScript files adds only other mentions of the field, such as models and tests. Claude would then have to pick the validator file out of the hits.",
+    "C": "The question concerns one field inside a known file, and Grep can return just the lines that mention it, with their line numbers. Claude then reads only that region of the file.",
+    "D": "Glob matches file paths against a pattern and does not look inside a file. The validation rule is text within a file whose path is already known, and no file has to be named after the field."
+   },
+   "traps": {
+    "A": "«Read целиком вместо поиска (whole-file Read instead of content search)»: путь известен, но нужен один фрагмент огромного файла",
+    "B": "«поиск шире, чем нужно (search wider than needed)»: файл уже известен, остальные совпадения — шум",
+    "D": "«Glob вместо Grep (path matching instead of content search)»: правило проверки — это текст внутри файла, а не имя файла"
+   },
+   "rule_ru": "Нужен фрагмент большого файла — сначала Grep по содержимому (content search) в этом файле, затем Read только найденного участка (targeted reading). Read целиком оправдан, когда нужен весь файл и он небольшой.",
+   "trap": "«Read целиком вместо поиска (whole-file Read instead of content search)»",
+   "sources": [
+    "https://code.claude.com/docs/en/tools-reference#grep-tool-behavior",
+    "https://code.claude.com/docs/en/tools-reference#large-files",
+    "https://code.claude.com/docs/en/tools-reference#glob-tool-behavior",
+    "https://code.claude.com/docs/en/agent-sdk/agent-loop#what-consumes-context"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ваш пайплайн извлечения данных проверяет каждое поле в одном сгенерированном файле `schema/rules.ts` длиной около 30 000 строк. В сессии Claude Code вы спрашиваете, как проверяется поле `tax_id`. Какой вызов инструмента Claude следует сделать первым?",
+   "options_ru": {
+    "A": "`Read` для `schema/rules.ts`",
+    "B": "`Grep` по `tax_id` в `**/*.ts`",
+    "C": "`Grep` по `tax_id` в `schema/rules.ts`",
+    "D": "`Glob` по `schema/**/*tax_id*.ts`"
+   },
+   "why_ru": {
+    "A": "Путь известен, но файл намного больше ответа. Чтение файла целиком принесло бы тысячи строк валидаторов, не относящихся к вопросу, а по умолчанию Read не возвращает файл такого размера за один вызов.",
+    "B": "Все валидаторы находятся в одном известном файле, поэтому поиск по всем файлам TypeScript добавляет лишь другие упоминания поля, например в моделях и тестах. Затем Claude пришлось бы выбирать файл с валидаторами среди совпадений.",
+    "C": "Вопрос касается одного поля внутри известного файла, а Grep может вернуть только те строки, где оно упоминается, вместе с их номерами. После этого Claude читает только этот участок файла (targeted reading).",
+    "D": "Glob сопоставляет пути файлов с шаблоном (file path pattern matching) и внутрь файла не заглядывает. Правило проверки — это текст внутри файла, путь к которому уже известен, и ни один файл не обязан называться по имени поля."
+   }
+  },
+  {
+   "id": "q0247",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.5",
+   "objective": "O20",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "You ask Claude Code to write a normaliser for dates in scanned contracts, with the instruction \"convert every date to one consistent ISO format\". In three attempts the script turned `03/04/26` into `2026-03-04`, `2026-04-03` and `1926-04-03`. Rewording the instruction has not settled it. What should you do next?",
+   "options": {
+    "A": "Send the three differing outputs in one message and ask Claude to make the script consistent",
+    "B": "Move the instruction into CLAUDE.md and start the next attempt in a fresh session",
+    "C": "Have Claude turn the instruction into tests for a two-digit date and an empty value, then implement",
+    "D": "Add three input/output pairs to the prompt, among them a two-digit date and an empty value"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "The three outputs show that the results differ, but none of them is marked as the right one. Without the expected value for each input, Claude still has to guess which reading you meant.",
+    "B": "CLAUDE.md delivers the same prose to every session. The sentence has already been read three ways, and loading it from another file keeps the ambiguity about day order and two-digit years.",
+    "C": "Tests that Claude derives from the instruction encode Claude's own reading of it. If it takes `03/04/26` as March, the tests assert March, and the script passes with the wrong date.",
+    "D": "A concrete input with its expected output fixes what the prose left open: day before month, two-digit years, empty values. A few varied pairs, including edge cases, show the transformation instead of describing it."
+   },
+   "traps": {
+    "A": "«повтор без новых сведений (retry without new information)»: виден разнобой, но не сказано, какой результат верный",
+    "B": "«изменение только в подаче (presentation-only change)»: та же проза, только из другого файла",
+    "C": "«самопроверка автором (self-review bias)»: тесты Claude закрепляют его же прочтение инструкции"
+   },
+   "rule_ru": "Если формулировку словами Claude каждый раз читает иначе (interpreted inconsistently), покажите преобразование на 2–3 конкретных парах «вход → ожидаемый выход» (concrete input/output examples), включая пограничный случай; в документации по промптам советуют 3–5 примеров. Перенос тех же слов в CLAUDE.md и показ расходящихся результатов без верного ответа ничего не добавляют.",
+   "trap": "«изменение только в подаче (presentation-only change)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively",
+    "https://code.claude.com/docs/en/best-practices#write-a-specific-prompt",
+    "https://code.claude.com/docs/en/costs#work-efficiently-on-complex-tasks"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Вы просите Claude Code написать нормализатор дат для отсканированных договоров с инструкцией «привести каждую дату к одному единообразному формату ISO». За три попытки скрипт превратил `03/04/26` в `2026-03-04`, `2026-04-03` и `1926-04-03`. Переформулировка инструкции этого не исправила. Что вам следует сделать дальше?",
+   "options_ru": {
+    "A": "Отправить три расходящихся результата одним сообщением и попросить Claude добиться от скрипта единообразия",
+    "B": "Перенести инструкцию в CLAUDE.md и начать следующую попытку в новой сессии",
+    "C": "Поручить Claude превратить инструкцию в тесты для даты с двузначным годом и для пустого значения, затем реализовать",
+    "D": "Добавить в промпт три пары «вход — выход», среди которых дата с двузначным годом и пустое значение"
+   },
+   "why_ru": {
+    "A": "Три результата показывают, что ответы расходятся, но ни один из них не отмечен как правильный. Без ожидаемого значения для каждого входа Claude по-прежнему приходится гадать, какое прочтение вы имели в виду.",
+    "B": "CLAUDE.md передаёт в каждую сессию ту же словесную формулировку. Это предложение уже было прочитано тремя способами, и его загрузка из другого файла сохраняет неоднозначность с порядком дня и месяца и с двузначными годами.",
+    "C": "Тесты, которые Claude выводит из инструкции, закрепляют его собственное прочтение этой инструкции. Если он примет `03/04/26` за март, в тестах будет ожидаться март, и скрипт пройдёт их с неверной датой.",
+    "D": "Конкретный вход с ожидаемым выходом (concrete input/output example) фиксирует то, что словесная формулировка оставила открытым: день перед месяцем, двузначные годы, пустые значения. Несколько разнообразных пар, включая пограничные случаи (edge cases), показывают преобразование, а не описывают его."
+   }
+  },
+  {
+   "id": "q0248",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.5",
+   "objective": "O20",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "Your team will have Claude Code implement a parcel shipping-fee calculator. The pricing rules are fixed but full of special cases: surcharges apply in a set order, and weight is rounded up to the next half kilogram. A similar feature last quarter took nine rounds of corrections. How should the team organise the work this time?",
+   "options": {
+    "A": "Have Claude implement the calculator first, then write tests against the finished code",
+    "B": "Write tests with the expected fees first, then have Claude implement until every test passes",
+    "C": "Give Claude three worked fee calculations in the prompt, then have it write the calculator",
+    "D": "Have Claude interview the team about the fees and record the answers in a spec file"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "Tests written against finished code tend to assert whatever the code returns. A wrongly applied surcharge order or rounding step is then confirmed by the tests, and nothing fails.",
+    "B": "Tests with expected fees turn the pricing rules into a pass-or-fail check before any code exists. Claude runs them, reads each failure and corrects the code itself, which replaces rounds of manual correction.",
+    "C": "Three calculations clarify the intent, but they are not something Claude can run. Surcharge order and weight rounding have many special cases, and without a check the team still finds the misses by hand.",
+    "D": "An interview surfaces decisions nobody has made yet. Here the surcharge order and the rounding rule are already fixed; the team lacks a way to check each fee, and a spec is still prose."
+   },
+   "traps": {
+    "A": "«сначала код, потом тесты (code first, tests after)»: тесты, написанные по готовому коду, закрепляют его ошибку",
+    "C": "«примеры вместо проверки (examples instead of a runnable check)»: расчёты поясняют замысел, но запустить их нельзя",
+    "D": "«решает другую проблему (solves a different problem)»: интервью выясняет нерешённое, а правила уже заданы — не хватает проверки"
+   },
+   "rule_ru": "Правила уже решены, но частных случаев много, а кругов исправлений должно стать меньше — сначала тесты с ожидаемыми значениями (test-driven iteration), затем Claude пишет код и чинит его по упавшим тестам (sharing test failures).",
+   "trap": "«сначала код, потом тесты (code first, tests after)»",
+   "sources": [
+    "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+    "https://code.claude.com/docs/en/costs#work-efficiently-on-complex-tasks",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#workflows-across-multiple-context-windows",
+    "https://code.claude.com/docs/en/best-practices#brainstorm-with-claude-first"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ваша команда поручит Claude Code реализовать калькулятор стоимости доставки посылок. Правила расчёта цены зафиксированы, но полны особых случаев: надбавки применяются в установленном порядке, а вес округляется вверх до следующей половины килограмма. Похожая функция в прошлом квартале потребовала девяти кругов исправлений. Как команде следует организовать работу на этот раз?",
+   "options_ru": {
+    "A": "Сначала поручить Claude реализовать калькулятор, затем написать тесты по готовому коду",
+    "B": "Сначала написать тесты с ожидаемой стоимостью доставки, затем поручить Claude писать реализацию, пока не пройдёт каждый тест",
+    "C": "Дать Claude в промпте три разобранных расчёта стоимости доставки, затем поручить ему написать калькулятор",
+    "D": "Поручить Claude провести с командой интервью о стоимости доставки и записать ответы в файл спецификации"
+   },
+   "why_ru": {
+    "A": "Тесты, написанные по готовому коду, обычно проверяют то, что этот код и так возвращает. Тогда неверно применённый порядок надбавок или шаг округления подтверждается тестами, и ничего не падает.",
+    "B": "Тесты с ожидаемой стоимостью доставки превращают правила расчёта цены в проверку «прошёл — не прошёл» ещё до появления кода (test-driven iteration). Claude запускает их, читает каждое падение и сам исправляет код, и это заменяет круги ручных исправлений.",
+    "C": "Три расчёта проясняют замысел, но запустить их Claude не может. У порядка надбавок и округления веса много особых случаев, и без проверки команда по-прежнему находит промахи вручную.",
+    "D": "Интервью (interview pattern) выявляет решения, которые ещё никто не принял. Здесь порядок надбавок и правило округления уже зафиксированы; команде не хватает способа проверить каждую рассчитанную стоимость, а спецификация — это по-прежнему словесное описание."
+   }
+  },
+  {
+   "id": "q0249",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.5",
+   "objective": "O20",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A ticket asks you to add retries to an outbound webhook sender with Claude Code and says only \"retry failed deliveries\". Nobody on the team has built delivery retries before, and the receiving systems belong to customers. What should you do first?",
+   "options": {
+    "A": "Write a requirements document yourself and hand it to Claude as the specification",
+    "B": "Write tests with the expected retry behaviour first, then have Claude implement until every test passes",
+    "C": "Have Claude interview you about the retries and record the answers in a spec file",
+    "D": "Have Claude implement the retries first, then write tests against the finished code"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "A document you write alone contains the decisions you already know about. In a domain new to the team, the missing ones are exactly those you would not think to write down.",
+    "B": "Tests can only assert behaviour that has been decided. Until you know how often to retry, when to give up and how duplicates are avoided, there is nothing definite to test.",
+    "C": "In an interview Claude asks about the parts you have not pinned down, such as the retry schedule, the point of giving up and duplicate deliveries. Your answers add up to a written spec before any code exists.",
+    "D": "Code written from a one-line ticket settles the open questions silently: Claude picks a retry count, a delay and a way to treat duplicates. Tests added afterwards confirm those choices, and nobody has weighed them against the customers' systems."
+   },
+   "traps": {
+    "A": "«документ вместо интервью (self-written document instead of an interview)»: в документ попадут лишь решения, о которых вы уже знаете",
+    "B": "«верный приём не на том шаге (right technique at the wrong stage)»: тестировать можно только уже принятые решения",
+    "D": "«сначала код, потом тесты (code first, tests after)»: нерешённые вопросы Claude закроет сам, а тесты это закрепят"
+   },
+   "rule_ru": "Незнакомая область и задача в одну строку — interview pattern: попросите Claude расспросить вас, чтобы всплыли решения, о которых вы не подумали (расписание повторов, дубли, когда прекратить попытки), и свести ответы в спецификацию. Тесты и код — после этого.",
+   "trap": "«документ вместо интервью (self-written document instead of an interview)»",
+   "sources": [
+    "https://code.claude.com/docs/en/best-practices#brainstorm-with-claude-first",
+    "https://code.claude.com/docs/en/tools-reference#askuserquestion-tool-behavior",
+    "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "В тикете вас просят с помощью Claude Code добавить повторные попытки в отправщик исходящих вебхуков, и сказано там только «повторять неудавшиеся доставки». Никто в команде раньше не реализовывал повторные попытки доставки, а принимающие системы принадлежат клиентам. Что вам следует сделать в первую очередь?",
+   "options_ru": {
+    "A": "Самостоятельно написать документ с требованиями и передать его Claude как спецификацию",
+    "B": "Сначала написать тесты с ожидаемым поведением повторных попыток, затем поручить Claude писать реализацию, пока не пройдёт каждый тест",
+    "C": "Поручить Claude провести с вами интервью о повторных попытках и записать ответы в файл спецификации",
+    "D": "Сначала поручить Claude реализовать повторные попытки, затем написать тесты по готовому коду"
+   },
+   "why_ru": {
+    "A": "Документ, который вы пишете в одиночку, содержит решения, о которых вы уже знаете. В области, новой для команды, недостающие решения — как раз те, которые вам не пришло бы в голову записать.",
+    "B": "Тесты могут проверять только то поведение, о котором уже принято решение. Пока вы не знаете, как часто повторять, когда прекращать попытки и как избегать дублей, ничего определённого для тестирования нет.",
+    "C": "В интервью (interview pattern) Claude спрашивает о том, что вы ещё не определили: например, о расписании повторов, о моменте, когда пора прекратить попытки, и о дублирующихся доставках. Ваши ответы складываются в письменную спецификацию ещё до появления кода.",
+    "D": "Код, написанный по тикету в одну строку, молча закрывает открытые вопросы: Claude сам выбирает число повторов, задержку и способ обращения с дублями. Тесты, добавленные после, подтверждают этот выбор, и никто не соотнёс его с системами клиентов."
+   }
+  },
+  {
+   "id": "q0250",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.5",
+   "objective": "O20",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "Claude Code wrote a migration script that moves supplier records into a new schema. Rows whose `discount` is null come out with `discount: 0`, which downstream systems read as an agreed zero discount. You asked Claude to \"handle null values correctly\", and the output did not change. What should your next message contain?",
+   "options": {
+    "A": "A test case: an input row with a null `discount` and the output row you expect",
+    "B": "Three example rows from the supplier table, among them one with a null `discount`",
+    "C": "The output row the script produced, with a request to check it against your instruction",
+    "D": "A request for Claude to interview you about how nullable fields should be migrated"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "The word \"correctly\" leaves open whether null stays null, becomes zero or is dropped. An input row with its expected output states the intended behaviour exactly and gives Claude something to run and compare.",
+    "B": "Sample rows show Claude what the input looks like, and it has already seen rows with a null discount. Without the output you expect for such a row, the meaning of \"correctly\" stays as open as before.",
+    "C": "Checking the row against the instruction asks the author to judge its own work by a rule it has already misread. Claude would confirm that the null is handled, namely by turning it into zero.",
+    "D": "An interview helps while the requirements are still open. Here you already know the result you want for this field, and a round of questions about nullable columns delays the one fact Claude lacks."
+   },
+   "traps": {
+    "B": "«вход без ожидаемого результата (input without expected output)»: примеры строк не говорят, что должно получиться из null",
+    "C": "«самопроверка автором (self-review bias)»: Claude проверяет себя по правилу, которое понял иначе",
+    "D": "«инфраструктура раньше первого шага (over-engineering before the first step)»: интервью по всем полям вместо одного конкретного примера"
+   },
+   "rule_ru": "Пограничный случай не исправить словами «обработай правильно»: дайте конкретный тест (specific test case) — точный вход и ожидаемый выход, например строку с null и строку, которая должна получиться. Примеры входа без ожидаемого результата ничего не уточняют.",
+   "trap": "«вход без ожидаемого результата (input without expected output)»",
+   "sources": [
+    "https://code.claude.com/docs/en/best-practices#write-a-specific-prompt",
+    "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+    "https://code.claude.com/docs/en/costs#work-efficiently-on-complex-tasks",
+    "https://code.claude.com/docs/en/best-practices#brainstorm-with-claude-first"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Claude Code написал скрипт миграции, который переносит записи о поставщиках в новую схему. Строки, у которых `discount` равен null, на выходе получают `discount: 0`, а системы ниже по цепочке читают это как согласованную нулевую скидку. Вы попросили Claude «правильно обрабатывать значения null», и результат не изменился. Что должно содержать ваше следующее сообщение?",
+   "options_ru": {
+    "A": "Тестовый случай: входную строку с `discount`, равным null, и выходную строку, которую вы ожидаете",
+    "B": "Три примера строк из таблицы поставщиков, среди которых одна с `discount`, равным null",
+    "C": "Выходную строку, которую выдал скрипт, с просьбой сверить её с вашей инструкцией",
+    "D": "Просьбу к Claude провести с вами интервью о том, как следует переносить поля, допускающие null"
+   },
+   "why_ru": {
+    "A": "Слово «правильно» оставляет открытым, остаётся ли null значением null, превращается в ноль или отбрасывается. Входная строка с ожидаемым для неё выходом точно задаёт нужное поведение и даёт Claude то, что можно запустить и сравнить.",
+    "B": "Примеры строк показывают Claude, как выглядит вход, а строки со скидкой null он уже видел. Без результата, который вы ожидаете для такой строки, смысл слова «правильно» остаётся таким же неопределённым, как и раньше.",
+    "C": "Сверка строки с инструкцией означает, что автора просят оценить собственную работу (self-review bias) по правилу, которое он уже понял неверно. Claude подтвердил бы, что null обработан — а именно превращён в ноль.",
+    "D": "Интервью (interview pattern) помогает, пока требования ещё не определены. Здесь вы уже знаете, какой результат нужен для этого поля, и круг вопросов о столбцах, допускающих null, только откладывает тот единственный факт, которого не хватает Claude."
+   }
+  },
+  {
+   "id": "q0251",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.5",
+   "objective": "O20",
+   "scenario": "ci",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "After Claude Code committed a refactoring of an order-pricing module, CI reports three failing tests: tax is applied before the coupon instead of after it, the coupon is rounded per line instead of on the total, and the grand total is off by a cent. Each of them runs through the same `computeTotal` function, and a fix for one changes the totals that the other two tests check. How should you report the failures to Claude?",
+   "options": {
+    "A": "Report the failures one at a time and re-run the suite after each fix",
+    "B": "Report only the first failure and expect the other two to clear with it",
+    "C": "Revert the commit and ask Claude to redo the work with more careful reasoning",
+    "D": "Describe all three failures in one detailed message and have Claude fix them together"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "Each fix would be checked by tests whose results still depend on the other two defects. Claude corrects the order, the rounding result shifts, and the corrections start going round in circles.",
+    "B": "The ordering defect is one of three in the same calculation. Told about it alone, Claude designs a fix without knowing about the rounding rule, and the two defects it never heard of stay in the code.",
+    "C": "Reverting discards the refactoring and gives Claude no new information about what went wrong. The second attempt starts from the same understanding and can repeat the same ordering and rounding mistakes.",
+    "D": "The three defects sit in one calculation, so each fix changes the results of the others. With every failure described in one message, Claude can design a single change that satisfies the three tests together."
+   },
+   "traps": {
+    "A": "«по одной для связанных проблем (sequential fixes for interacting issues)»: правки зависят друг от друга и начинают ходить по кругу",
+    "B": "«одна ошибка из трёх связанных (one of several linked failures)»: Claude чинит порядок, не зная про округление",
+    "C": "«повтор без изменений (retry without change)»: вторая попытка без новых сведений"
+   },
+   "rule_ru": "Проблемы связаны — одна функция, исправление одной меняет результат другой (interacting issues) — опишите их вместе в одном подробном сообщении, чтобы Claude исправил их одной правкой. Независимые проблемы исправляют по одной.",
+   "trap": "«по одной для связанных проблем (sequential fixes for interacting issues)»",
+   "sources": [
+    "https://code.claude.com/docs/en/large-codebases#scope-and-plan-changes-that-span-packages",
+    "https://code.claude.com/docs/en/best-practices#write-a-specific-prompt",
+    "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "После того как Claude Code закоммитил рефакторинг модуля расчёта стоимости заказов, CI сообщает о трёх падающих тестах: налог применяется до купона, а не после него; купон округляется по каждой строке, а не по общей сумме; итоговая сумма расходится на цент. Каждый из них проходит через одну и ту же функцию `computeTotal`, и исправление для одного меняет суммы, которые проверяют два других теста. Как вам следует сообщить Claude об этих падениях?",
+   "options_ru": {
+    "A": "Сообщать о падениях по одному и перезапускать набор тестов после каждого исправления",
+    "B": "Сообщить только о первом падении и ожидать, что два других исчезнут вместе с ним",
+    "C": "Откатить коммит и попросить Claude переделать работу, рассуждая более тщательно",
+    "D": "Описать все три падения в одном подробном сообщении и поручить Claude исправить их вместе"
+   },
+   "why_ru": {
+    "A": "Каждое исправление проверялось бы тестами, результаты которых по-прежнему зависят от двух других дефектов. Claude исправляет порядок, результат округления сдвигается, и исправления начинают ходить по кругу.",
+    "B": "Дефект порядка — один из трёх в одном и том же расчёте. Узнав только о нём, Claude продумывает исправление, не зная о правиле округления, а два дефекта, о которых он так и не услышал, остаются в коде.",
+    "C": "Откат отбрасывает рефакторинг и не даёт Claude новых сведений о том, что пошло не так. Вторая попытка начинается с того же понимания и может повторить те же ошибки с порядком и округлением.",
+    "D": "Три дефекта находятся в одном расчёте, поэтому каждое исправление меняет результаты остальных (interacting issues). Когда все падения описаны в одном сообщении, Claude может продумать единое изменение, которое удовлетворяет всем трём тестам сразу."
+   }
+  },
+  {
+   "id": "q0252",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.5",
+   "objective": "O20",
+   "scenario": "ci",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A nightly CI run reports three failing tests after a large cleanup commit by Claude Code: a date parser rejects 29 February, a pagination helper returns one item too many, and an email template uses a wrong header name. The failures sit in separate modules with no code in common. How should you report the failures to Claude?",
+   "options": {
+    "A": "Describe all three failures in one detailed message and have Claude fix them together",
+    "B": "Report the failures one at a time and re-run the suite after each fix",
+    "C": "Report only the first failure and expect the other two to clear with it",
+    "D": "Revert the commit and ask Claude to redo the work with more careful reasoning"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "Nothing links the three defects, so a combined message gains nothing over three short ones. The edits then arrive together, and the suite run that follows checks them as a bundle instead of one by one.",
+    "B": "Independent problems are fixed in small steps: one failure, one fix, one run of the suite. Each change is verified by itself and is easy to trace or undo if it breaks something else.",
+    "C": "A leap-day check, an off-by-one in pagination and a header name share no code. Fixing the date parser changes nothing in the other two modules, so those tests keep failing until each is reported.",
+    "D": "Reverting throws away the whole cleanup because of three small, unrelated defects. The request for more careful reasoning adds no information, and the redone commit can contain the same slips."
+   },
+   "traps": {
+    "A": "«одно сообщение на независимые проблемы (one message for independent issues)»: объединять нечего — правки не зависят друг от друга, а отдельной проверки каждой уже не будет",
+    "C": "«общая причина, которой нет (a common cause that does not exist)»: независимые падения не исчезнут от одной правки",
+    "D": "«повтор без изменений (retry without change)»: откат всей работы из-за трёх мелких несвязанных ошибок, новых сведений нет"
+   },
+   "rule_ru": "Проблемы независимы — разные модули, общего кода нет (independent issues) — отдавайте их Claude по очереди и после каждой правки запускайте тесты (sequential iteration). Одно подробное сообщение на всё — для связанных проблем.",
+   "trap": "«одно сообщение на независимые проблемы (one message for independent issues)»",
+   "sources": [
+    "https://code.claude.com/docs/en/common-workflows#refactor-code",
+    "https://code.claude.com/docs/en/costs#work-efficiently-on-complex-tasks",
+    "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Ночной прогон CI сообщает о трёх падающих тестах после большого коммита Claude Code с чисткой кода: парсер дат отвергает 29 февраля, вспомогательная функция пагинации возвращает на один элемент больше, чем нужно, а шаблон письма использует неверное имя заголовка. Падения находятся в отдельных модулях, у которых нет общего кода. Как вам следует сообщить Claude об этих падениях?",
+   "options_ru": {
+    "A": "Описать все три падения в одном подробном сообщении и поручить Claude исправить их вместе",
+    "B": "Сообщать о падениях по одному и перезапускать набор тестов после каждого исправления",
+    "C": "Сообщить только о первом падении и ожидать, что два других исчезнут вместе с ним",
+    "D": "Откатить коммит и попросить Claude переделать работу, рассуждая более тщательно"
+   },
+   "why_ru": {
+    "A": "Три дефекта ничем не связаны, поэтому объединённое сообщение ничего не выигрывает по сравнению с тремя короткими. Правки при этом приходят вместе, и следующий за ними запуск набора тестов проверяет их пакетом, а не по одной.",
+    "B": "Независимые проблемы (independent issues) исправляют малыми шагами: одно падение, одно исправление, один запуск набора тестов. Каждое изменение проверяется отдельно, и его легко отследить или отменить, если оно сломает что-то ещё.",
+    "C": "У проверки високосного дня, ошибки на единицу в пагинации и имени заголовка нет общего кода. Исправление парсера дат ничего не меняет в двух других модулях, поэтому те тесты продолжают падать, пока о каждом не будет сообщено.",
+    "D": "Откат выбрасывает всю чистку из-за трёх мелких, не связанных между собой дефектов. Просьба рассуждать тщательнее не добавляет сведений, и переделанный коммит может содержать те же промахи."
+   }
+  }
+ ]
+}
