@@ -1,0 +1,652 @@
+{
+ "batch": "b11",
+ "title": "D4/D1: точность извлечения и возобновление сессии",
+ "questions": [
+  {
+   "id": "q0261",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.2",
+   "objective": "O24",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A pipeline extracts `total_due` from supplier invoices into a nullable field. Invoices with a totals table are handled correctly. When the amount appears only inside a paragraph of payment terms, the field comes back `null` in about 30% of cases. The prompt consists of detailed written rules, and one of them says the amount can be stated in running text. What should you change first?",
+   "options": {
+    "A": "Add examples of invoices that state the amount in a sentence, each with its extracted value",
+    "B": "Add examples of invoices that carry a totals table, each with its extracted value",
+    "C": "Add a more detailed rule on where an invoice can mention the total",
+    "D": "Make `total_due` a required, non-null field in the extraction schema"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "The rules already cover running text, and such amounts are still missed. Examples of invoices that state the amount in a sentence show what the value looks like there; examples steer output more reliably than further abstract instructions and generalize across document formats.",
+    "B": "Invoices with a totals table are already extracted correctly, so these examples demonstrate the layout that works. They show nothing about an amount written inside a paragraph, and the empty fields for that layout remain.",
+    "C": "The prompt already says the amount can be stated in running text, and the paragraph is already in the model's context. What is missing is a picture of an amount embedded in a sentence; another rule restates the instruction without supplying one.",
+    "D": "A required field forces a value into every record but does not show where the amount sits in running text. Invoices that state no total would then receive an invented one, trading empty fields for fabricated amounts."
+   },
+   "traps": {
+    "B": "«примеры того, что и так работает (examples of the format that already works)»: показан счёт с таблицей, а теряется сумма в абзаце",
+    "C": "«ещё одно правило вместо примера (more instructions instead of examples)»: правило про сумму в тексте уже есть, не хватает образца",
+    "D": "«обязательное поле вместо примера (required field instead of examples)»: значение появится всегда, в том числе выдуманное, а где искать его в тексте — не показано"
+   },
+   "rule_ru": "Подробные правила уже есть, а значение в непривычном месте документа теряется (поле пустое, хотя данные есть) — добавляют few-shot-примеры (few-shot examples) именно того вида документа, на котором модель ошибается (varied document formats). Обязательность поля, ещё одно правило и примеры уже работающего вида не показывают, как выглядит значение в тексте.",
+   "trap": "«ещё одно правило вместо примера (more instructions instead of examples)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency#constrain-with-examples",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Пайплайн извлекает `total_due` из счетов поставщиков в поле, допускающее null (nullable). Счета с таблицей итогов обрабатываются правильно. Когда сумма встречается только внутри абзаца с условиями оплаты, поле приходит со значением `null` примерно в 30% случаев. Промпт состоит из подробных письменных правил, и одно из них говорит, что сумма может быть указана в сплошном тексте. Что следует изменить в первую очередь?",
+   "options_ru": {
+    "A": "Добавить примеры счетов, где сумма указана в предложении, каждый со своим извлечённым значением",
+    "B": "Добавить примеры счетов, где есть таблица итогов, каждый со своим извлечённым значением",
+    "C": "Добавить более подробное правило о том, где в счёте может упоминаться итоговая сумма",
+    "D": "Сделать `total_due` обязательным полем, не допускающим null, в схеме извлечения"
+   },
+   "why_ru": {
+    "A": "Правила уже охватывают сплошной текст, а такие суммы всё равно пропускаются. Примеры счетов (few-shot examples), где сумма указана в предложении, показывают, как значение выглядит именно там; примеры направляют вывод надёжнее, чем дополнительные абстрактные инструкции, и обобщаются на разные форматы документов.",
+    "B": "Счета с таблицей итогов уже извлекаются правильно, так что эти примеры демонстрируют формат документа (layout), который и так работает. О сумме, записанной внутри абзаца, они ничего не показывают, и пустые поля для такого формата остаются.",
+    "C": "В промпте уже сказано, что сумма может быть указана в сплошном тексте, и сам абзац уже есть в контексте модели. Не хватает образца суммы, встроенной в предложение; ещё одно правило повторяет инструкцию, но такого образца не даёт.",
+    "D": "Обязательное поле (required field) вынуждает ставить значение в каждую запись, но не показывает, где сумма находится в сплошном тексте. Счета, где итог не указан, получили бы тогда выдуманный итог: пустые поля сменились бы сфабрикованными суммами."
+   }
+  },
+  {
+   "id": "q0262",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O24",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "An extraction tool with a strict schema processes invoices from European suppliers. Every `invoice_date` is a valid `YYYY-MM-DD` string, but `03/04/2025` comes out as 3 April in some records and as 4 March in others. Which change addresses this?",
+   "options": {
+    "A": "A `\"format\": \"date\"` keyword on the `invoice_date` field",
+    "B": "A `tool_choice` setting that forces the extraction tool",
+    "C": "A prompt instruction to double-check every extracted date",
+    "D": "A prompt rule that slash dates are read day-first"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "The `date` format constrains the shape of the string, and every record already has that shape. The keyword carries no rule for which of the two numbers in a slash date is the day.",
+    "B": "`tool_choice` decides whether Claude must call a tool and which one, and the tool is already called for every invoice. It has no influence on how a value inside the tool input is read from the document.",
+    "C": "A second look uses the same missing information: `03/04/2025` is a correct date under either reading. Without a stated convention the model has nothing to check its choice against, so the split between readings remains.",
+    "D": "The schema fixes the output format; how to read an ambiguous source notation is a normalization rule, and it belongs in the prompt next to the schema. One stated convention makes every record read the date the same way."
+   },
+   "traps": {
+    "A": "«схема = форма, не смысл (syntax, not semantics)»: формат строки уже верный, а какое число — день, схема не знает",
+    "B": "«tool_choice вместо правила (tool_choice instead of a normalization rule)»: он решает, будет ли вызван инструмент, а не как читать значение",
+    "C": "«просьба без критерия (vague instruction instead of an explicit rule)»: сверять не с чем — оба прочтения допустимы"
+   },
+   "rule_ru": "Строгая схема (strict schema) задаёт формат результата, но не способ чтения источника. Разнобой и неоднозначную запись в документах (inconsistent source formatting) закрывают правилом нормализации в промпте (format normalization rule): например, «даты через косую черту читать как день/месяц».",
+   "trap": "«схема = форма, не смысл (syntax, not semantics)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#be-clear-and-direct"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Инструмент извлечения со строгой схемой (strict schema) обрабатывает счета европейских поставщиков. Каждое значение `invoice_date` — корректная строка `YYYY-MM-DD`, но `03/04/2025` в одних записях превращается в 3 апреля, а в других — в 4 марта. Какое изменение решает эту проблему?",
+   "options_ru": {
+    "A": "Ключевое слово `\"format\": \"date\"` у поля `invoice_date`",
+    "B": "Настройка `tool_choice`, которая принудительно вызывает инструмент извлечения",
+    "C": "Инструкция в промпте перепроверять каждую извлечённую дату",
+    "D": "Правило в промпте, что в датах через косую черту первым читается день"
+   },
+   "why_ru": {
+    "A": "Формат `date` ограничивает вид строки, а у каждой записи этот вид уже есть. Ключевое слово не содержит правила о том, какое из двух чисел в дате через косую черту обозначает день.",
+    "B": "`tool_choice` определяет, обязан ли Claude вызвать инструмент и какой именно, а инструмент и так вызывается для каждого счёта. На то, как значение во входных данных инструмента (tool input) читается из документа, он не влияет.",
+    "C": "При повторной проверке не хватает той же информации: `03/04/2025` — корректная дата при любом из двух прочтений. Без заявленного соглашения модели не с чем сверить свой выбор, поэтому расхождение между прочтениями остаётся.",
+    "D": "Схема фиксирует формат вывода; как читать неоднозначную запись в источнике — это правило нормализации (normalization rule), и его место в промпте, рядом со схемой. Одно заявленное соглашение приводит к тому, что дата в каждой записи читается одинаково."
+   }
+  },
+  {
+   "id": "q0263",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.2",
+   "objective": "O24",
+   "scenario": "research",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A research pipeline extracts `sample_size` from study reports into a nullable integer. Reports often state it informally: \"roughly two dozen volunteers\", \"just under 300 households\", \"several hundred respondents\". The same phrase yields 24 in one run and `null` in another, and \"several hundred\" once became 500. The instructions say to extract the stated number. Which change is the most effective?",
+   "options": {
+    "A": "Add a `sample_size_confidence` field and discard values scored below 0.7",
+    "B": "Add few-shot examples that pair such phrasings with the intended output",
+    "C": "Run each extraction three times and keep the value on which two runs agree",
+    "D": "Add a retry that returns the schema validation error to the model"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "The score is the model's own estimate, compared with nothing. An invented 500 can arrive with a high score, and dropping low-scored values still leaves the handling of approximate wording undefined.",
+    "B": "The instruction does not say what to do with approximate wording, so each run decides anew. Examples pairing such phrasings with the intended output, including one whose answer is `null`, show the handling and let the model generalize to new phrasings.",
+    "C": "Agreement between runs shows that a guess is repeatable, not that it is right. No number is stated in \"several hundred\", so whatever value two runs share is still invented, at three times the cost.",
+    "D": "A retry with the error helps when the output breaks the schema. Here 24, `null` and 500 are all valid values of a nullable integer, so validation never fails, there is no error to return, and the handling of approximate wording stays undefined."
+   },
+   "traps": {
+    "A": "«уверенность модели без калибровки (uncalibrated self-confidence)»: выдуманное 500 может прийти с высокой оценкой",
+    "C": "«согласие прогонов вместо правила (run agreement instead of a criterion)»: повторяемая догадка остаётся догадкой",
+    "D": "«повтор без ошибки формата (validation retry without a validation error)»: 24, `null` и 500 проходят схему — возвращать модели нечего"
+   },
+   "rule_ru": "Неформальные величины (informal measurements) и непривычную запись закрывают few-shot-примерами: формулировка → нужный результат, включая честный `null`. Оценка уверенности, голосование нескольких прогонов и повтор с ошибкой валидации (validation retry) правила обработки не задают: выдуманное число (hallucination) схему проходит.",
+   "trap": "«согласие прогонов вместо правила (run agreement instead of a criterion)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency#constrain-with-examples",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#advanced-techniques"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Исследовательский пайплайн извлекает `sample_size` из отчётов об исследованиях в целочисленное поле, допускающее null (nullable integer). В отчётах это значение часто указано неформально: «примерно две дюжины добровольцев», «чуть меньше 300 домохозяйств», «несколько сотен респондентов». Одна и та же фраза в одном прогоне даёт 24, а в другом — `null`, а «несколько сотен» однажды превратилось в 500. В инструкциях сказано извлекать указанное число. Какое изменение наиболее эффективно?",
+   "options_ru": {
+    "A": "Добавить поле `sample_size_confidence` и отбрасывать значения с оценкой ниже 0.7",
+    "B": "Добавить few-shot примеры, где такие формулировки идут в паре с нужным выводом",
+    "C": "Запускать каждое извлечение три раза и оставлять значение, на котором сходятся два прогона",
+    "D": "Добавить повтор, который возвращает модели ошибку валидации по схеме"
+   },
+   "why_ru": {
+    "A": "Эта оценка — собственное суждение модели, которое ни с чем не сверяется. Выдуманное 500 может прийти с высокой оценкой, а отбрасывание значений с низкой оценкой по-прежнему не определяет, как обращаться с приблизительными формулировками.",
+    "B": "Инструкция не говорит, что делать с приблизительными формулировками, поэтому каждый прогон решает заново. Примеры (few-shot examples), где такие формулировки идут в паре с нужным выводом, включая пример с ответом `null`, показывают, как с ними обращаться, и позволяют модели обобщить это на новые формулировки.",
+    "C": "Согласие между прогонами показывает, что догадка воспроизводима, а не что она верна. В словах «несколько сотен» никакое число не указано, поэтому любое значение, на котором сошлись два прогона, всё равно выдумано — и обходится втрое дороже.",
+    "D": "Повтор с ошибкой (validation retry) помогает, когда вывод нарушает схему. Здесь 24, `null` и 500 — допустимые значения целочисленного nullable-поля, поэтому валидация ни разу не проваливается, возвращать нечего, а обращение с приблизительными формулировками остаётся неопределённым."
+   }
+  },
+  {
+   "id": "q0264",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O24",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "One strict extraction schema serves invoices and credit notes, and `po_number` is a required string. Credit notes almost never carry a purchase order number, and for them the output contains order numbers that are printed nowhere in the document. Invoices are extracted correctly. What should change?",
+   "options": {
+    "A": "Add an example of a credit note with `po_number` set to `null`",
+    "B": "Instruct the model to write `N/A` when no order number is printed",
+    "C": "Make `po_number` optional in the schema and allow `null` as its value",
+    "D": "Add few-shot examples of credit notes that do carry an order number"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "A strict schema with a required string cannot produce `null`, whatever an example shows. The example contradicts the schema, so for a credit note without an order number the model still has to put some string into `po_number`.",
+    "B": "The schema still demands a string, so the rule rests on the model's compliance, and `N/A` then travels downstream as if it were an order number. Every consumer must special-case a placeholder instead of receiving an empty value.",
+    "C": "A required string gives the model no value that means \"absent\", so for a credit note without an order number it supplies a plausible one. An optional, nullable field makes the honest answer expressible in the schema.",
+    "D": "Examples help when a value is present and the model misses it. Most credit notes contain no order number to extract, and examples that show the field filled teach the model to fill it."
+   },
+   "traps": {
+    "A": "«пример против схемы (example the schema cannot express)»: обязательная строка в strict-схеме не станет `null`, что бы ни показывал пример",
+    "B": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: схема по-прежнему требует строку, а заглушка уходит дальше как значение",
+    "D": "«few-shot для данных, которых нет (examples for absent data)»: извлекать нечего, а заполненные примеры учат заполнять"
+   },
+   "rule_ru": "Одна схема на разные виды документов: поле, которого в части документов нет, делают необязательным и допускающим `null` (optional, nullable field). Обязательное поле заставляет модель выдумать значение (fabricate); пока схема требует строку, ни пример с `null`, ни заглушка `N/A`, ни few-shot с заполненным полем причину не устраняют.",
+   "trap": "«few-shot для данных, которых нет (examples for absent data)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Одна строгая схема извлечения (strict schema) обслуживает и счета, и кредит-ноты, причём `po_number` — обязательная строка. В кредит-нотах почти никогда нет номера заказа на закупку, и для них вывод содержит номера заказов, которые нигде в документе не напечатаны. Счета извлекаются правильно. Что следует изменить?",
+   "options_ru": {
+    "A": "Добавить пример кредит-ноты, где `po_number` равен `null`",
+    "B": "Поручить модели писать `N/A`, когда номер заказа не напечатан",
+    "C": "Сделать `po_number` необязательным в схеме и разрешить `null` как его значение",
+    "D": "Добавить few-shot примеры кредит-нот, в которых номер заказа всё же есть"
+   },
+   "why_ru": {
+    "A": "Строгая схема (strict schema) с обязательной строкой не может выдать `null`, что бы ни показывал пример. Пример противоречит схеме, поэтому для кредит-ноты без номера заказа модели всё равно приходится помещать в `po_number` какую-то строку.",
+    "B": "Схема по-прежнему требует строку, так что правило держится на послушании модели, а `N/A` затем уходит ниже по цепочке так, будто это номер заказа. Каждому потребителю данных приходится отдельно обрабатывать заглушку, вместо того чтобы получать пустое значение.",
+    "C": "Обязательная строка не оставляет модели значения, которое означало бы «отсутствует», поэтому для кредит-ноты без номера заказа она подставляет правдоподобный номер. Необязательное поле, допускающее null (optional, nullable), позволяет выразить честный ответ средствами схемы.",
+    "D": "Примеры помогают, когда значение есть, а модель его пропускает. В большинстве кредит-нот нет номера заказа, который можно было бы извлечь, а примеры с заполненным полем учат модель его заполнять."
+   }
+  },
+  {
+   "id": "q0265",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O24",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "A strict tool schema extracts `interest_rate` as a number from loan agreements, and a risk model downstream needs one comparable value per loan. The documents write the rate as \"4.5%\", \"0.045\" or \"450 basis points\", and the records contain 4.5, 0.045 and 450 for the same rate. Every record passes schema validation. What should you add?",
+   "options": {
+    "A": "`minimum` and `maximum` bounds on the `interest_rate` field",
+    "B": "A prompt rule to report the rate as a percentage and convert other notations",
+    "C": "A prompt rule to fill `interest_rate` with the figure exactly as printed",
+    "D": "A `\"unit\": \"percent\"` keyword on the `interest_rate` field"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "Bounds test one number at a time: 4.5 and 0.045 both lie inside any sensible range, so the mix survives. A strict schema also does not support numerical constraints such as `minimum` and `maximum`: the raw API answers with a 400 error.",
+    "B": "Strict validation settles the type, and all three values are valid numbers. Which unit the number is expressed in is a normalization rule; stated in the prompt alongside the schema, it makes every record carry the rate in percent.",
+    "C": "Copying the printed figure is what the pipeline already does: 4.5, 0.045 and 450 are faithful copies of three notations. The rule keeps every record true to its document and leaves the risk model with values it cannot compare.",
+    "D": "Structured outputs support types, enums, required fields and a few string formats; `unit` is not among them, and no supported keyword converts a value. A unit can only be stated as guidance for the model, in a field `description` or in the prompt."
+   },
+   "traps": {
+    "A": "«проверка диапазона вместо правила (range check instead of a normalization rule)»: 4.5 и 0.045 оба в диапазоне, а в strict-схеме `minimum` и `maximum` не поддерживаются",
+    "C": "«дословное извлечение вместо нормализации (verbatim extraction instead of normalization)»: записи и сейчас повторяют документ — сравнимыми они от этого не становятся",
+    "D": "«несуществующий механизм (non-existent mechanism)»: ключевого слова для единиц в поддерживаемой JSON Schema нет"
+   },
+   "rule_ru": "Строгая схема (strict schema) гарантирует тип и наличие поля, но не единицы измерения. Разную запись одной величины в документах (inconsistent source formatting) приводят к одному виду правилами нормализации в промпте (format normalization rules) рядом со схемой; диапазон в схеме и дословное копирование этого не делают.",
+   "trap": "«проверка диапазона вместо правила (range check instead of a normalization rule)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#how-sdk-transformation-works",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#be-clear-and-direct"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Строгая схема инструмента (strict tool schema) извлекает `interest_rate` как число из кредитных договоров, а модели риска ниже по цепочке нужно одно сопоставимое значение на каждый кредит. В документах ставка записана как «4.5%», «0.045» или «450 базисных пунктов», и в записях для одной и той же ставки стоят 4.5, 0.045 и 450. Каждая запись проходит валидацию по схеме. Что следует добавить?",
+   "options_ru": {
+    "A": "Границы `minimum` и `maximum` у поля `interest_rate`",
+    "B": "Правило в промпте: указывать ставку в процентах и пересчитывать другие формы записи",
+    "C": "Правило в промпте: заполнять `interest_rate` числом в точности так, как оно напечатано",
+    "D": "Ключевое слово `\"unit\": \"percent\"` у поля `interest_rate`"
+   },
+   "why_ru": {
+    "A": "Границы проверяют по одному числу за раз: и 4.5, и 0.045 лежат внутри любого разумного диапазона, так что разнобой сохраняется. Кроме того, строгая схема (strict schema) не поддерживает числовые ограничения вроде `minimum` и `maximum`: API при прямом обращении отвечает ошибкой 400.",
+    "B": "Строгая валидация определяет тип, а все три значения — допустимые числа. В каких единицах выражено число — это правило нормализации (normalization rule); сформулированное в промпте рядом со схемой, оно приводит к тому, что в каждой записи ставка указана в процентах.",
+    "C": "Копирование напечатанного числа — это то, что пайплайн уже делает: 4.5, 0.045 и 450 — точные копии трёх форм записи. Правило сохраняет верность каждой записи своему документу и оставляет модели риска значения, которые она не может сравнить.",
+    "D": "Структурированный вывод (structured outputs) поддерживает типы, перечисления (enum), обязательные поля и несколько строковых форматов; `unit` в их число не входит, и ни одно поддерживаемое ключевое слово не пересчитывает значение. Единицу измерения можно указать только как подсказку для модели — в `description` поля или в промпте."
+   }
+  },
+  {
+   "id": "q0266",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.2",
+   "objective": "O24",
+   "scenario": "extraction",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "An extraction prompt has three few-shot examples, and in each of them the email contains an order number. In production the model invents `order_id` values for emails that mention no order, although the field is nullable. Which change addresses the cause?",
+   "options": {
+    "A": "Three more examples of emails with an order number, in other layouts",
+    "B": "Removal of `order_id` from the `required` list of the schema",
+    "C": "One example of an email without an order number and a `null` result",
+    "D": "A check of `order_id` against the source text, with a retry on a mismatch"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "Examples teach whatever they have in common. Three more emails that all contain an order number reinforce the pattern already learned: every email yields an `order_id`. Layout variety does not touch the missing case.",
+    "B": "The field already accepts `null`, so the schema lets the model report that no order is mentioned. Dropping it from `required` adds a second way to say the same thing and leaves the examples, which all show a filled field, unchanged.",
+    "C": "All three examples show a filled field, so the model has learned to fill it. One example where the email mentions no order and the output is `null` demonstrates that an empty value is the expected answer there.",
+    "D": "The check catches an invented value after it has been produced, and the retry runs the same prompt with the same three examples. The pattern they teach, that every email yields an `order_id`, stays in place."
+   },
+   "traps": {
+    "A": "«однотипные примеры (examples sharing an unintended pattern)»: во всех номер есть — модель и дальше будет его «находить»",
+    "B": "«схема вместо примеров (schema change instead of fixing the examples)»: поле и так допускает `null`, а примеры по-прежнему учат его заполнять",
+    "D": "«проверка на выходе вместо причины (after-the-fact check instead of the cause)»: выдумку ловят после ответа, а повтор идёт с теми же примерами"
+   },
+   "rule_ru": "Примеры учат всему, что у них общего (unintended patterns): если во всех few-shot-примерах поле заполнено, модель заполнит его и там, где данных нет. В набор добавляют пример с отсутствующим значением и результатом `null`; необязательность поля в схеме и проверка с повтором набор примеров не меняют.",
+   "trap": "«однотипные примеры (examples sharing an unintended pattern)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "В промпте извлечения три few-shot примера, и в каждом из них письмо содержит номер заказа. В продакшене модель выдумывает значения `order_id` для писем, в которых заказ не упоминается, хотя поле допускает null (nullable). Какое изменение устраняет причину?",
+   "options_ru": {
+    "A": "Ещё три примера писем с номером заказа, с другим оформлением",
+    "B": "Удаление `order_id` из списка `required` в схеме",
+    "C": "Один пример письма без номера заказа с результатом `null`",
+    "D": "Сверка `order_id` с исходным текстом и повтор при несовпадении"
+   },
+   "why_ru": {
+    "A": "Примеры учат всему, что у них есть общего. Ещё три письма, в каждом из которых есть номер заказа, закрепляют уже усвоенный паттерн: каждое письмо даёт `order_id`. Разнообразие оформления не затрагивает недостающий случай.",
+    "B": "Поле уже принимает `null`, так что схема позволяет модели сообщить, что заказ не упомянут. Исключение поля из `required` добавляет второй способ сказать то же самое и оставляет без изменений примеры, в каждом из которых поле заполнено.",
+    "C": "Во всех трёх примерах поле заполнено, поэтому модель научилась его заполнять. Один пример, где в письме заказ не упоминается, а вывод равен `null`, показывает, что в таком случае ожидаемый ответ — пустое значение.",
+    "D": "Проверка ловит выдуманное значение уже после того, как оно появилось, а повтор запускает тот же промпт с теми же тремя примерами. Паттерн, которому они учат, — каждое письмо даёт `order_id` — остаётся на месте."
+   }
+  },
+  {
+   "id": "q0267",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.7",
+   "objective": "O3",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 1,
+   "stem": "Last week you named a Claude Code session `billing-audit` with `/rename` while tracing a rounding bug. Since then you have run several other sessions in the same repository. Which command reopens that session itself, so that your next prompts continue it?",
+   "options": {
+    "A": "`claude --continue`",
+    "B": "`claude -n billing-audit`",
+    "C": "`claude --resume billing-audit --fork-session`",
+    "D": "`claude --resume billing-audit`"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "`--continue` reopens the most recent session in the current directory and takes no session name. Several other sessions have run in this repository since, so it opens the latest of them, not `billing-audit`.",
+    "B": "`-n` sets the display name of the session being started. The command opens a new, empty conversation called `billing-audit`; the earlier investigation and its history are not loaded.",
+    "C": "With `--fork-session` the resume creates a new session ID that starts from a copy of the history. The next prompts would go into that copy, while the `billing-audit` session itself stays as it was last week.",
+    "D": "A name set with `/rename` or `-n` works as a resume handle: `claude --resume <name>` loads that specific session with its messages, tool calls and results, however many other sessions were run after it."
+   },
+   "traps": {
+    "A": "«последняя сессия вместо нужной (most recent session instead of the named one)»: `--continue` открывает самую свежую сессию в папке и имени не принимает",
+    "B": "«новая сессия с тем же именем (naming a new session instead of resuming)»: `-n` называет сессию, которая только начинается",
+    "C": "«ветка вместо самой сессии (fork instead of resume)»: `--fork-session` создаёт новую сессию с копией истории, исходная не продолжается"
+   },
+   "rule_ru": "К конкретной прошлой сессии возвращаются по имени: `claude --resume <имя>` (named session resumption). Имя задают `claude -n <имя>` при запуске или `/rename` в сессии. `--continue` открывает самую свежую сессию в папке, а `--fork-session` вместе с `--resume` создаёт копию с новым ID — исходная сессия при этом не продолжается.",
+   "trap": "«последняя сессия вместо нужной (most recent session instead of the named one)»",
+   "sources": [
+    "https://code.claude.com/docs/en/sessions#resume-a-session",
+    "https://code.claude.com/docs/en/sessions#name-your-sessions",
+    "https://code.claude.com/docs/en/sessions#branch-a-session",
+    "https://code.claude.com/docs/en/cli-reference#cli-flags"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "На прошлой неделе, отслеживая ошибку округления, вы назвали сессию Claude Code `billing-audit` с помощью `/rename`. С тех пор вы запускали в том же репозитории несколько других сессий. Какая команда снова открывает саму эту сессию, чтобы ваши следующие промпты продолжали её?",
+   "options_ru": {
+    "A": "`claude --continue`",
+    "B": "`claude -n billing-audit`",
+    "C": "`claude --resume billing-audit --fork-session`",
+    "D": "`claude --resume billing-audit`"
+   },
+   "why_ru": {
+    "A": "`--continue` снова открывает самую недавнюю сессию в текущем каталоге и не принимает имени сессии. С тех пор в этом репозитории запускалось несколько других сессий, поэтому он открывает последнюю из них, а не `billing-audit`.",
+    "B": "`-n` задаёт отображаемое имя запускаемой сессии. Команда открывает новый пустой разговор с именем `billing-audit`; прежнее расследование и его история не загружаются.",
+    "C": "С `--fork-session` возобновление (resume) создаёт новый ID сессии, которая начинается с копии истории. Следующие промпты попали бы в эту копию, а сама сессия `billing-audit` осталась бы такой, какой была на прошлой неделе.",
+    "D": "Имя, заданное через `/rename` или `-n`, служит идентификатором для возобновления (resume): `claude --resume <name>` загружает именно эту сессию с её сообщениями, вызовами инструментов и результатами, сколько бы других сессий ни запускалось после неё."
+   }
+  },
+  {
+   "id": "q0268",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.7",
+   "objective": "O3",
+   "scenario": "devprod",
+   "select": 1,
+   "difficulty": 1,
+   "stem": "A Python agent on the Claude Agent SDK analysed a legacy module in a session whose ID your application stored; other sessions have since run in the same directory. A second line of work must start from that analysis without adding to that session's history. Which options do you set?",
+   "options": {
+    "A": "`continue_conversation` with `fork_session`",
+    "B": "`resume` with `fork_session`",
+    "C": "`resume` without `fork_session`",
+    "D": "`continue_conversation` without `fork_session`"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "`continue_conversation` selects the most recent session in the current directory. Other sessions have run there since, so the copy would start from a different conversation, not from the stored analysis.",
+    "B": "`resume` loads the specific session by its stored ID, and `fork_session` makes the run write to a new session ID that begins with a copy of that history. The original stays unchanged and can still be resumed.",
+    "C": "`resume` on its own picks up the stored session and adds to it. The second line of work would be appended to the original history, which is exactly what has to stay as it is.",
+    "D": "This continues the most recent session in the directory and writes into it. It is the wrong conversation, since others ran later, and nothing is copied: the new work lands in an existing history."
+   },
+   "traps": {
+    "A": "«последняя сессия вместо нужной (most recent session instead of the specific one)»: форк возьмёт не ту историю",
+    "C": "«продолжение вместо ветки (resume appends to the original)»: исходная сессия изменится",
+    "D": "«continue вместо resume по ID (continue instead of resume by ID)»: и не та сессия, и запись в неё же"
+   },
+   "rule_ru": "Независимая ветка от общего анализа (shared analysis baseline) в Agent SDK — `resume=<ID>` вместе с `fork_session=True`: новая сессия с копией истории и своим ID, исходная не меняется. `resume` без форка дописывает в исходную, `continue_conversation` берёт самую свежую сессию в папке.",
+   "trap": "«продолжение вместо ветки (resume appends to the original)»",
+   "sources": [
+    "https://code.claude.com/docs/en/agent-sdk/sessions#continue-resume-and-fork",
+    "https://code.claude.com/docs/en/agent-sdk/sessions#fork-to-explore-alternatives",
+    "https://code.claude.com/docs/en/agent-sdk/python#claudeagentoptions"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Python-агент на Claude Agent SDK проанализировал legacy-модуль в сессии, ID которой сохранило ваше приложение; с тех пор в том же каталоге запускались другие сессии. Второе направление работы должно начаться с этого анализа, ничего не добавляя в историю той сессии. Какие параметры вы задаёте?",
+   "options_ru": {
+    "A": "`continue_conversation` вместе с `fork_session`",
+    "B": "`resume` вместе с `fork_session`",
+    "C": "`resume` без `fork_session`",
+    "D": "`continue_conversation` без `fork_session`"
+   },
+   "why_ru": {
+    "A": "`continue_conversation` выбирает самую недавнюю сессию в текущем каталоге. С тех пор там запускались другие сессии, поэтому копия началась бы с другого разговора, а не с сохранённого анализа.",
+    "B": "`resume` загружает конкретную сессию по её сохранённому ID, а `fork_session` заставляет прогон писать в сессию с новым ID, которая начинается с копии этой истории. Исходная сессия остаётся без изменений, и её по-прежнему можно возобновить.",
+    "C": "`resume` сам по себе подхватывает сохранённую сессию и дописывает в неё. Второе направление работы добавилось бы к исходной истории, а именно она и должна остаться как есть.",
+    "D": "Так продолжается самая недавняя сессия в каталоге, и запись идёт в неё же. Это не тот разговор, потому что позже запускались другие, и ничего не копируется: новая работа попадает в уже существующую историю."
+   }
+  },
+  {
+   "id": "q0269",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.7",
+   "objective": "O3",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "On Monday, in a Claude Code session named `checkout-trace`, Claude read about forty files and mapped how the checkout flow computes discounts. Overnight a teammate's pull request changed `discount_rules.py` and `cart_totals.py`; nothing else was touched. On Tuesday you want Claude to plan a fix on top of Monday's analysis. What is the most effective way to continue?",
+   "options": {
+    "A": "Resume `checkout-trace` and have Claude plan the fix from Monday's analysis",
+    "B": "Start a new session and have Claude map the checkout flow from the current code",
+    "C": "Start a new session with a summary of Monday's conclusions that names the two changed files",
+    "D": "Resume `checkout-trace`, name the two changed files and ask Claude to re-read them first"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "A resumed session brings back Monday's tool results, including the old contents of the two files. Nothing in that history says they changed, so the plan may rest on discount logic that the pull request has replaced.",
+    "B": "A fresh session has none of Monday's findings and must read all forty files again. Thirty-eight of them are unchanged, so nearly all of that work repeats what the named session already holds.",
+    "C": "A summary fits when most earlier tool results are outdated. Here two files of forty changed: a new session drops the detailed reads of the other thirty-eight, and Claude has to read many of them again to plan the fix.",
+    "D": "Resuming restores the still-valid analysis of thirty-eight files. Nothing in the restored history marks the two files as changed, so naming them directs a targeted re-read and lets Claude correct just the conclusions that depended on them."
+   },
+   "traps": {
+    "A": "«устаревшие результаты в контексте (stale tool results)»: в истории старое содержимое двух файлов, и ничто не помечает их как изменённые",
+    "B": "«повтор уже сделанной работы (full re-exploration)»: тридцать восемь файлов из сорока не менялись",
+    "C": "«сводка при почти целом контексте (fresh start when prior context is mostly valid)»: подробности по тридцати восьми неизменившимся файлам теряются, хотя устарели только два"
+   },
+   "rule_ru": "Прежний контекст в основном верен (prior context mostly valid) — сессию возобновляют (`--resume <имя>`) и первым сообщением называют изменённые файлы: агент перечитывает только их (targeted re-analysis). В истории остаются старые результаты чтения, и о чужих правках в прочитанных файлах агент не узнает, пока ему не скажут или он сам не перечитает файл; новая сессия повторила бы почти всю работу.",
+   "trap": "«устаревшие результаты в контексте (stale tool results)»",
+   "sources": [
+    "https://code.claude.com/docs/en/sessions#what-a-resumed-session-restores",
+    "https://code.claude.com/docs/en/agent-sdk/sessions#resume-by-id",
+    "https://code.claude.com/docs/en/common-workflows#work-in-notes-and-non-code-folders",
+    "https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts#reminders-claude-code-adds-to-the-conversation"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "В понедельник в сессии Claude Code с именем `checkout-trace` Claude прочитал около сорока файлов и составил карту того, как процесс оформления заказа вычисляет скидки. За ночь пул-реквест коллеги изменил `discount_rules.py` и `cart_totals.py`; больше ничего не затронуто. Во вторник вы хотите, чтобы Claude спланировал исправление, опираясь на анализ, сделанный в понедельник. Как эффективнее всего продолжить?",
+   "options_ru": {
+    "A": "Возобновить `checkout-trace` и поручить Claude спланировать исправление по анализу, сделанному в понедельник",
+    "B": "Начать новую сессию и поручить Claude составить карту процесса оформления заказа по текущему коду",
+    "C": "Начать новую сессию со сводкой выводов, сделанных в понедельник, в которой названы два изменённых файла",
+    "D": "Возобновить `checkout-trace`, назвать два изменённых файла и попросить Claude сначала перечитать их"
+   },
+   "why_ru": {
+    "A": "Возобновлённая сессия возвращает результаты инструментов, полученные в понедельник, включая старое (stale) содержимое двух файлов. Ничто в этой истории не говорит, что они изменились, поэтому план может опираться на логику скидок, которую пул-реквест уже заменил.",
+    "B": "В новой сессии нет ничего из найденного в понедельник, и ей придётся заново читать все сорок файлов. Тридцать восемь из них не изменились, так что почти вся эта работа повторяет то, что уже хранится в именованной сессии.",
+    "C": "Сводка уместна, когда большинство прежних результатов инструментов устарело. Здесь изменились два файла из сорока: новая сессия теряет подробные результаты чтения остальных тридцати восьми, и Claude приходится перечитывать многие из них, чтобы спланировать исправление.",
+    "D": "Возобновление (resume) восстанавливает всё ещё верный анализ тридцати восьми файлов. Ничто в восстановленной истории не помечает два файла как изменённые, поэтому, назвав их, вы направляете точечное перечитывание и даёте Claude исправить только те выводы, которые от них зависели."
+   }
+  },
+  {
+   "id": "q0270",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.7",
+   "objective": "O3",
+   "scenario": "devprod",
+   "select": 1,
+   "difficulty": 3,
+   "stem": "An engineer used a developer-productivity agent (Claude Agent SDK) for two days to explore a legacy billing service; the session read most of its modules and recorded conclusions about its data flow. Since then a migration has rewritten or moved most of those modules. The engineer now needs the agent to continue the investigation. Which approach is the most reliable?",
+   "options": {
+    "A": "Start a new session whose first prompt carries a structured summary of the earlier conclusions",
+    "B": "Resume the session by its ID and list the changed modules for the agent to re-read",
+    "C": "Fork the session and continue the investigation in the fork, keeping the original as a record",
+    "D": "Start a new session with only the original task description and let the agent explore the service again"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "Most of what the old session read no longer matches the code. A fresh session carries no outdated file contents, and a structured summary hands over the earlier conclusions as claims to check against the current modules.",
+    "B": "Resuming restores the old tool results for nearly every module, and most of them now describe code that no longer exists. Re-reading adds current contents next to the outdated ones, and conclusions drawn earlier stay in context unrevised.",
+    "C": "A fork starts with a copy of the same conversation history, outdated tool results included. It gives a second session to work in but removes nothing stale, so the investigation continues on the same unreliable basis.",
+    "D": "A session given only the task has a clean context but none of the earlier conclusions. Two days of findings are lost, including those that still hold, and the agent repeats the exploration without hypotheses to verify."
+   },
+   "traps": {
+    "B": "«возобновить при устаревшем контексте (resuming with stale tool results)»: старые результаты чтения остаются в контексте рядом с новыми",
+    "C": "«fork как универсальная кнопка (fork as a cure-all)»: форк копирует ту же устаревшую историю",
+    "D": "«с нуля без выводов (fresh start without findings)»: работа повторяется, выводы потеряны"
+   },
+   "rule_ru": "Результаты инструментов в истории устарели (stale tool results) — код переписан, файлы перемещены: надёжнее новая сессия со структурированной сводкой прежних выводов (fresh session with an injected summary). Resume и fork возвращают устаревшую историю, а новая сессия без сводки повторяет работу.",
+   "trap": "«возобновить при устаревшем контексте (resuming with stale tool results)»",
+   "sources": [
+    "https://code.claude.com/docs/en/sessions#what-a-resumed-session-restores",
+    "https://code.claude.com/docs/en/agent-sdk/sessions#fork-to-explore-alternatives",
+    "https://code.claude.com/docs/en/agent-sdk/sessions#resume-across-hosts",
+    "https://code.claude.com/docs/en/best-practices#steer-the-session"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Инженер два дня использовал агента для продуктивности разработчиков (Claude Agent SDK), чтобы исследовать legacy-сервис биллинга; сессия прочитала большинство его модулей и записала выводы о потоке данных в нём. С тех пор миграция переписала или переместила большинство этих модулей. Теперь инженеру нужно, чтобы агент продолжил исследование. Какой подход наиболее надёжен?",
+   "options_ru": {
+    "A": "Начать новую сессию, первый промпт которой содержит структурированную сводку прежних выводов",
+    "B": "Возобновить сессию по её ID и перечислить изменённые модули, чтобы агент их перечитал",
+    "C": "Сделать форк сессии и продолжить исследование в форке, сохранив исходную сессию как архивную запись",
+    "D": "Начать новую сессию только с исходным описанием задачи и дать агенту исследовать сервис заново"
+   },
+   "why_ru": {
+    "A": "Большая часть того, что прочитала старая сессия, больше не соответствует коду. В новой сессии нет устаревшего содержимого файлов, а структурированная сводка (structured summary) передаёт прежние выводы как утверждения, которые нужно проверить по текущим модулям.",
+    "B": "Возобновление восстанавливает старые результаты инструментов (stale tool results) почти по каждому модулю, и большинство из них теперь описывает код, которого больше нет. Перечитывание добавляет актуальное содержимое рядом с устаревшим, а сделанные ранее выводы остаются в контексте непересмотренными.",
+    "C": "Форк (fork) начинается с копии той же истории разговора, включая устаревшие результаты инструментов. Он даёт вторую сессию для работы, но ничего устаревшего не убирает, поэтому исследование продолжается на той же ненадёжной основе.",
+    "D": "У сессии, которой дали только задачу, чистый контекст, но нет ни одного из прежних выводов. Находки за два дня теряются, включая те, что по-прежнему верны, и агент повторяет исследование, не имея гипотез для проверки."
+   }
+  },
+  {
+   "id": "q0271",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.7",
+   "objective": "O3",
+   "scenario": "codegen",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "In one Claude Code session, Claude has analysed a large reporting module and you have agreed on what must change. Two refactoring strategies look viable: extracting a service layer or introducing a query builder. You want each strategy planned in depth from that same analysis, without one plan's reasoning leaking into the other. How should you proceed?",
+   "options": {
+    "A": "Fork the session once per strategy and plan each in its own fork",
+    "B": "Switch to plan mode and plan each strategy in the current session",
+    "C": "Start a new session for each strategy and plan it there",
+    "D": "Resume the session in two terminals and plan one strategy in each"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "A fork is a new session that starts with a copy of the conversation so far and gets its own ID. Each strategy is planned from the same analysis, the forks diverge separately, and the original remains intact.",
+    "B": "Plan mode keeps Claude from editing files while it plans; it does not separate contexts. The second plan is still written with the first plan's reasoning in the conversation, so the two are not developed independently.",
+    "C": "New sessions keep the plans apart but start without the analysis. Each must read the module again, which repeats work already done, and the two plans may then rest on analyses that differ.",
+    "D": "Two terminals resuming one session write to the same transcript. The plans are not separated, and when the session is resumed later, messages from one of the terminals can be missing."
+   },
+   "traps": {
+    "B": "«два подхода в одной сессии (both approaches in one context)»: plan mode запрещает правки, но контексты не разделяет — второй план пишется под влиянием первого",
+    "C": "«повтор уже сделанной работы (re-analysis instead of a common baseline)»: анализ читается заново, дважды",
+    "D": "«одна сессия в двух терминалах (same session resumed twice)»: оба пишут в один транскрипт, часть сообщений может пропасть"
+   },
+   "rule_ru": "Сравнить два подхода от одного анализа (shared analysis baseline) — форк сессии: `--fork-session` вместе с `--resume` или `--continue`, `/branch` в сессии, `fork_session` в Agent SDK. У каждого форка копия истории и свой ID, исходная сессия не меняется; копируется разговор, не файлы.",
+   "trap": "«два подхода в одной сессии (both approaches in one context)»",
+   "sources": [
+    "https://code.claude.com/docs/en/sessions#branch-a-session",
+    "https://code.claude.com/docs/en/agent-sdk/sessions#fork-to-explore-alternatives",
+    "https://code.claude.com/docs/en/cli-reference#cli-flags",
+    "https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "В одной сессии Claude Code Claude проанализировал большой модуль отчётности, и вы согласовали, что нужно изменить. Жизнеспособными выглядят две стратегии рефакторинга: выделение сервисного слоя или введение построителя запросов (query builder). Вы хотите, чтобы каждая стратегия была детально спланирована на основе этого же анализа, причём рассуждения одного плана не просачивались в другой. Как следует поступить?",
+   "options_ru": {
+    "A": "Сделать по одному форку сессии на каждую стратегию и планировать каждую в своём форке",
+    "B": "Переключиться в режим планирования (plan mode) и спланировать каждую стратегию в текущей сессии",
+    "C": "Начать новую сессию для каждой стратегии и спланировать её там",
+    "D": "Возобновить сессию в двух терминалах и в каждом спланировать одну стратегию"
+   },
+   "why_ru": {
+    "A": "Форк (fork) — это новая сессия, которая начинается с копии разговора на текущий момент и получает собственный ID. Каждая стратегия планируется на основе одного и того же анализа, форки расходятся независимо друг от друга, а исходная сессия остаётся нетронутой.",
+    "B": "Режим планирования (plan mode) не даёт Claude править файлы, пока он планирует; контексты он не разделяет. Второй план всё равно пишется, когда рассуждения первого плана уже есть в разговоре, так что независимо друг от друга они не разрабатываются.",
+    "C": "Новые сессии разделяют планы, но начинаются без анализа. Каждой придётся читать модуль заново, а это повтор уже сделанной работы, и тогда два плана могут опираться на разные анализы.",
+    "D": "Два терминала, возобновившие одну сессию, пишут в один и тот же транскрипт. Планы не разделены, а при последующем возобновлении сессии сообщения из одного из терминалов могут отсутствовать."
+   }
+  },
+  {
+   "id": "q0272",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.7",
+   "objective": "O3",
+   "scenario": "research",
+   "select": 1,
+   "difficulty": 2,
+   "stem": "A coordinator session in a multi-agent research system spent a week on a market report. Most of the sources it read have since been re-published with revised figures, so the team is starting a new coordinator session instead of resuming the old one. What should the new session's first prompt contain?",
+   "options": {
+    "A": "The earlier findings grouped by topic, with all sources and dates in one list at the end",
+    "B": "The earlier findings, each with the confidence rating the old coordinator gave it",
+    "C": "The earlier findings, each with its source and the date it was retrieved",
+    "D": "The search queries and URLs the old session used, in the order it ran them"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "One list of sources at the end breaks the link between a finding and what it rests on. The new session cannot tell which finding depends on which re-published source, so it has to verify every finding against every source again.",
+    "B": "A confidence rating says how sure the old coordinator felt, not where a figure came from. Without source and date the new session cannot tell which conclusions rest on a re-published source and need checking again.",
+    "C": "A structured summary passes on what was established and what it rests on. With source and date on each finding, the new session re-checks every finding against the revised version of its own source and continues from there.",
+    "D": "A log of queries records what was done, not what was learned. To recover the conclusions the new session would have to run the searches again, which repeats the week's work."
+   },
+   "traps": {
+    "A": "«источники отдельно от утверждений (sources detached from claims)»: общий список в конце не показывает, какой вывод на каком источнике стоит",
+    "B": "«рейтинг уверенности вместо источника (confidence rating instead of provenance)»: не видно, какие выводы стоят на изменившихся источниках",
+    "D": "«журнал вместо находок (search log instead of findings)»: что делали, а не что выяснили"
+   },
+   "rule_ru": "В новую сессию передают структурированную сводку (structured summary, context injection): выводы, у каждого свой источник и дата (claim-source mapping), и открытые вопросы. Не общий список источников в конце, не оценки уверенности без источника и не журнал действий; полная история вернула бы устаревшие результаты инструментов (stale tool results).",
+   "trap": "«журнал вместо находок (search log instead of findings)»",
+   "sources": [
+    "https://code.claude.com/docs/en/agent-sdk/sessions#resume-across-hosts",
+    "https://code.claude.com/docs/en/best-practices#steer-the-session",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#state-management-best-practices",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#research-and-information-gathering"
+   ],
+   "created": "2026-12-04",
+   "updated": "2026-12-04",
+   "stem_ru": "Сессия координатора в мультиагентной исследовательской системе неделю работала над отчётом о рынке. Большинство прочитанных ею источников с тех пор переизданы с пересмотренными цифрами, поэтому команда начинает новую сессию координатора вместо возобновления старой. Что должен содержать первый промпт новой сессии?",
+   "options_ru": {
+    "A": "Прежние находки, сгруппированные по темам, со всеми источниками и датами в одном списке в конце",
+    "B": "Прежние находки, каждая с оценкой уверенности, которую ей дал старый координатор",
+    "C": "Прежние находки, каждая со своим источником и датой получения",
+    "D": "Поисковые запросы и URL, которые использовала старая сессия, в том порядке, в каком она их выполняла"
+   },
+   "why_ru": {
+    "A": "Один список источников в конце разрывает связь между находкой и тем, на чём она основана. Новая сессия не может определить, какая находка от какого переизданного источника зависит, поэтому ей приходится заново сверять каждую находку с каждым источником.",
+    "B": "Оценка уверенности говорит о том, насколько уверен был старый координатор, а не о том, откуда взята цифра. Без источника и даты новая сессия не может определить, какие выводы опираются на переизданный источник и требуют повторной проверки.",
+    "C": "Структурированная сводка (structured summary) передаёт то, что было установлено, и то, на чём это основано. Когда у каждой находки есть источник и дата, новая сессия перепроверяет каждую находку по пересмотренной версии её собственного источника и продолжает с этого места.",
+    "D": "Журнал запросов фиксирует, что делалось, а не что удалось узнать. Чтобы восстановить выводы, новой сессии пришлось бы заново выполнить поиски, а это повтор недельной работы."
+   }
+  }
+ ]
+}
