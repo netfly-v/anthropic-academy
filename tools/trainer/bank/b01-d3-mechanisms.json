@@ -951,7 +951,7 @@
   },
   {
    "id": "q0019",
-   "v": 2,
+   "v": 3,
    "domain": "D3",
    "ts": "3.1",
    "objective": "O15",
@@ -969,7 +969,7 @@
     "A"
    ],
    "why": {
-    "A": "`CLAUDE.local.md` at the project root holds your instructions for that one project and is kept out of version control through `.gitignore`. It loads in your sessions there and nowhere else.",
+    "A": "`CLAUDE.local.md` at the project root holds your instructions for that one project and loads in your sessions there and nowhere else. You add it to `.gitignore` yourself so that it stays out of version control.",
     "B": "`~/.claude/CLAUDE.md` is yours alone, but it is loaded in every project on your machine. The sandbox URL and test account of one repository would be in context during all your other work.",
     "C": "`.claude/settings.local.json` has the right reach, you in this one project, but it holds settings: permissions, hooks, environment variables. Facts that Claude should know as context belong in an instruction file.",
     "D": "`~/.claude/settings.json` applies in every project on your machine and holds settings: permissions, hooks, environment variables. It has the wrong reach, and it is not a place for facts that Claude should read as context."
@@ -995,7 +995,7 @@
     "D": "`~/.claude/settings.json`"
    },
    "why_ru": {
-    "A": "`CLAUDE.local.md` в корне проекта хранит ваши инструкции для одного этого проекта и не попадает в систему контроля версий благодаря `.gitignore`. Он загружается в ваших сессиях там и больше нигде.",
+    "A": "`CLAUDE.local.md` в корне проекта хранит ваши инструкции для одного этого проекта и загружается в ваших сессиях там и больше нигде. В `.gitignore` его добавляете вы сами, чтобы он не попал в систему контроля версий.",
     "B": "`~/.claude/CLAUDE.md` принадлежит только вам, но загружается в каждом проекте на вашей машине. URL песочницы и тестовая учётная запись одного репозитория находились бы в контексте во время всей остальной вашей работы.",
     "C": "У `.claude/settings.local.json` нужный охват — вы в одном этом проекте, — но он хранит настройки: разрешения, хуки, переменные окружения. Фактам, которые Claude должен знать как контекст, место в файле инструкций.",
     "D": "`~/.claude/settings.json` действует в каждом проекте на вашей машине и хранит настройки: разрешения, хуки, переменные окружения. Охват у него не тот, и это не место для фактов, которые Claude должен читать как контекст."

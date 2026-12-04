@@ -65,6 +65,20 @@ Never copy or closely paraphrase a question from any third-party trainer or from
   - No relative clauses about how the thing works ("which applies…", "that loads when…", "stored in…", "committed
     to…"), and no "personal / shared / private" instead of the file name when the file is what is being tested. How
     the mechanism works goes into `why` only. The linter flags self-explaining options.
+- **Two option styles.** "Name the artifact" applies to questions about location and configuration (mostly D3 and
+  MCP scope in D2). In architectural-decision questions (most of D1, D2, D4, D5) an option is a full action, as in
+  guide samples 1–3: "Add a programmatic prerequisite that blocks `lookup_order` until `get_customer` has returned a
+  verified customer ID". Do not shrink such options to two words. What is still forbidden: clauses that argue why the
+  option is good ("…, which guarantees…", "…, so that the model always…", "…, ensuring…"). Wrong options are equally
+  plausible techniques: a prompt instruction instead of code, few-shot examples instead of a better tool
+  description, a classifier or router as over-engineering, a fix that solves a different problem.
+- Direct questions (≥30%) apply where the objective has clean facts: `tool_choice` values (`auto`, `any`, `tool`,
+  `none`), `stop_reason` values, Message Batches fields and limits, `is_error` on `tool_result`, `custom_id`, etc.
+  Objectives that are pure judgement (escalation, decomposition) may have fewer direct items.
+- Do not let an artifact or option family never be the key. Up to now `managed-mcp.json`, `permissions.ask` and
+  `SessionEnd` never were — give them the key where honest; a project-scoped skill must be a key in the O18 items.
+- Spread scenarios over all six families; structured data extraction is at least 20% of items for the low and
+  half-scored objectives.
 - A non-existent mechanism as a distractor is allowed (as `.claude/config.json` with a commands array in sample 4):
   about 1 such distractor per 4–5 questions, plausible-looking, never absurd.
 - Options of the same grammatical form and close length (±25% of the mean is the linter's warning line; short

@@ -29,7 +29,7 @@ SOURCE_HOSTS = ("https://code.claude.com/", "https://platform.claude.com/", "htt
 STEM_WORDS = (35, 90)
 SHORT_STEM = 50          # «короткий прямой вопрос»: не длиннее, цель — не меньше 30% партии
 # Вариант, объясняющий сам себя: придаточное о том, как работает механизм, или «личный/общий» вместо имени файла.
-SELF_EXPLAIN = re.compile(r",? (which|that) (is|are|apply|applies|load|loads|run|runs|live|lives|belong|belongs|get|gets|stay|stays|travel|travels|reach|reaches|the organization|is stored|are stored)\b|\b(stored in|committed to|shared with)\b|\b(personal|shared|private)\b", re.I)
+SELF_EXPLAIN = re.compile(r",? (which|that) (is|are|apply|applies|load|loads|run|runs|live|lives|belong|belongs|get|gets|stay|stays|travel|travels|reach|reaches|the organization|is stored|are stored)\b|\b(stored in|committed to|shared with|so that|ensuring|guaranteeing|which guarantees|which ensures)\b|\b(personal|shared|private)\b", re.I)
 SPREAD = 0.25
 STOP = set("a an the and or of to in on for with is are be by as at it its this that these those so not no than "
            "from into which what when where who whom how why does do did can could should would will each both two one "
