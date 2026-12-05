@@ -3,60 +3,6 @@
  "title": "D1: каждая сессия заканчивается решением или эскалацией",
  "questions": [
   {
-   "id": "q0101",
-   "v": 1,
-   "domain": "D1",
-   "ts": "1.1",
-   "objective": "O1",
-   "scenario": "research",
-   "select": 1,
-   "kind": "fact",
-   "difficulty": 1,
-   "stem": "A research agent's loop calls the Messages API with the web search server tool enabled. One response comes back with `stop_reason: \"pause_turn\"` and no `tool_use` blocks for client tools. What should the loop's code do next with this response?",
-   "options": {
-    "A": "Return the response text to the coordinator as the final answer",
-    "B": "Add a user message with a `tool_result` for each tool call, then send the request",
-    "C": "Append the response as an assistant message and send the request again",
-    "D": "Mark the session as failed and route it to a human reviewer"
-   },
-   "key": [
-    "C"
-   ],
-   "why": {
-    "A": "`pause_turn` means the server-side loop running web search reached its iteration limit, so the turn is unfinished. Any text in this response is an intermediate state, and returning it presents incomplete research as a finished answer.",
-    "B": "`tool_result` blocks answer `tool_use` calls for client tools, and this response has none: web search runs on Anthropic's side, and you never construct results for it. The documented continuation sends no user message after the assistant message.",
-    "C": "This is the documented continuation: keep the earlier messages, add the paused response's content unchanged as an assistant message, and send the request again with the same tools. Claude resumes the turn where the server-side loop stopped.",
-    "D": "Nothing has failed: `pause_turn` arrives in a successful response and only signals that the server-tool loop hit its iteration limit. Escalation is for sessions that cannot continue, and this one continues with one follow-up request."
-   },
-   "traps": {
-    "A": "«частичный результат выдан за готовый (partial result passed off as final)»: ход ещё не закончен",
-    "B": "«решает другую проблему (solves a different problem)»: `tool_result` отвечает на `tool_use` клиентского инструмента, а паузу серверного цикла так не продолжают",
-    "D": "«остановиться вместо направить (stop instead of redirect)»: эскалация там, где достаточно продолжить ход"
-   },
-   "rule_ru": "`pause_turn` — ход не закончен: серверный цикл инструментов (server-tool loop) упёрся в лимит итераций. Ответ целиком добавляют в историю как сообщение assistant и отправляют запрос снова, без нового сообщения user: ни «продолжай», ни `tool_result` (их составляют только для клиентских инструментов). Это не финал (`end_turn`) и не сбой — эскалировать нечего.",
-   "trap": "«частичный результат выдан за готовый (partial result passed off as final)»",
-   "sources": [
-    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#pause-turn",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-server-side-loop",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#server-executed-tools"
-   ],
-   "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Цикл исследовательского агента вызывает Messages API с включённым серверным инструментом (server tool) веб-поиска. Один из ответов приходит с `stop_reason: \"pause_turn\"` и без блоков `tool_use` для клиентских инструментов. Что код цикла должен сделать с этим ответом дальше?",
-   "options_ru": {
-    "A": "Вернуть текст ответа координатору как окончательный ответ",
-    "B": "Добавить сообщение user с `tool_result` на каждый вызов инструмента, затем отправить запрос",
-    "C": "Добавить ответ как сообщение assistant и отправить запрос снова",
-    "D": "Пометить сессию как неудавшуюся и направить её на проверку человеку"
-   },
-   "why_ru": {
-    "A": "`pause_turn` означает, что серверный цикл (server-side loop), выполняющий веб-поиск, достиг лимита итераций, поэтому ход не закончен. Любой текст в этом ответе — промежуточное состояние, и вернуть его значит выдать незавершённое исследование за готовый ответ.",
-    "B": "Блоки `tool_result` отвечают на вызовы `tool_use` клиентских инструментов, а в этом ответе таких вызовов нет: веб-поиск выполняется на стороне Anthropic, и результаты для него вы никогда не составляете. В продолжении, описанном в документации, после сообщения assistant никакое сообщение user не отправляется.",
-    "C": "Это продолжение, описанное в документации: сохранить предыдущие сообщения, добавить содержимое приостановленного ответа без изменений как сообщение assistant и снова отправить запрос с теми же инструментами. Claude возобновляет ход с того места, где остановился серверный цикл (server-side loop).",
-    "D": "Сбоя не было: `pause_turn` приходит в успешном ответе и сообщает лишь о том, что цикл серверных инструментов (server-tool loop) упёрся в лимит итераций. Эскалация нужна для сессий, которые не могут продолжаться, а эта продолжается одним следующим запросом."
-   }
-  },
-  {
    "id": "q0102",
    "v": 2,
    "domain": "D1",

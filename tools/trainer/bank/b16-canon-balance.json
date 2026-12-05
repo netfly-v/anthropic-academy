@@ -1,0 +1,459 @@
+{
+ "batch": "b16",
+ "title": "Канон в обе стороны: добор",
+ "questions": [
+  {
+   "id": "q0335",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O14",
+   "scenario": "codegen",
+   "select": 1,
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "Your project `CLAUDE.md` says: \"Do not edit files under `gen/`; change the `.proto` source and regenerate.\" Claude Code usually complies, but three times this quarter it patched a generated stub directly, the next build overwrote the patch, and one fixed bug shipped again. Which change should the team make?",
+   "options": {
+    "A": "The `gen/` line in `CLAUDE.md` reworded with its reason and marked IMPORTANT",
+    "B": "A `.claude/rules/generated.md` file with `paths: [\"gen/**\"]` restating the rule",
+    "C": "A `PreToolUse` hook with matcher `Edit|Write` that rejects any path in `gen/`",
+    "D": "A `SessionStart` hook that prints the `gen/` rule into every session's context"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "A reason and emphasis can raise adherence, but the line stays context that Claude weighs on every turn. Claude Code's guidance is that a rule still missed after added emphasis belongs in a hook, not in stronger wording.",
+    "B": "A path-scoped rule changes when the instruction loads: only while Claude works with matching files, which saves context. It remains an instruction Claude may decide not to follow, so the occasional direct patch can recur.",
+    "C": "Claude Code runs a `PreToolUse` hook before each `Edit` or `Write` call, and the hook can reject it: such a call on a `gen/` path is stopped whatever the model decided. Claude receives the reason and can change the `.proto` source instead.",
+    "D": "This hook is executed by the harness, but its output only adds text to the context when a session begins. That is the same advice delivered another way: no edit is intercepted at the moment Claude attempts it."
+   },
+   "traps": {
+    "A": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+    "B": "«решает другую проблему (solves a different problem)»: правило с `paths` меняет момент загрузки текста, а не его обязательность",
+    "D": "«не то событие hook (wrong hook event)»: `SessionStart` только добавляет текст в контекст"
+   },
+   "rule_ru": "Правило без исключений, нарушение которого дорого стоит, переносят из CLAUDE.md в механизм, который исполняет сам Claude Code (deterministic enforcement): hook `PreToolUse` отклоняет правку до её выполнения. Строка в CLAUDE.md, rules с `paths` и текст из `SessionStart` — контекст (guidance): модель его взвешивает и иногда пропускает.",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "sources": [
+    "https://code.claude.com/docs/en/best-practices#enforce-the-rules-that-cant-have-exceptions",
+    "https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions",
+    "https://code.claude.com/docs/en/hooks-guide#block-edits-to-protected-files",
+    "https://code.claude.com/docs/en/memory#path-specific-rules",
+    "https://code.claude.com/docs/en/features-overview",
+    "https://code.claude.com/docs/en/hooks#sessionstart"
+   ],
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "stem_ru": "В `CLAUDE.md` вашего проекта сказано: «Не редактируй файлы в `gen/`; меняй исходный файл `.proto` и генерируй заново». Claude Code обычно это соблюдает, но в этом квартале трижды правил сгенерированную заглушку (stub) напрямую, следующая сборка перезаписывала правку, и одна уже исправленная ошибка снова попала в релиз. Какое изменение команде следует внести?",
+   "options_ru": {
+    "A": "Строка о `gen/` в `CLAUDE.md`, переписанная с указанием причины и помеченная как IMPORTANT",
+    "B": "Файл `.claude/rules/generated.md` с `paths: [\"gen/**\"]`, повторяющий это правило",
+    "C": "Хук `PreToolUse` с matcher `Edit|Write`, который отклоняет любой путь в `gen/`",
+    "D": "Хук `SessionStart`, который выводит правило о `gen/` в контекст каждой сессии"
+   },
+   "why_ru": {
+    "A": "Причина и акцент могут повысить соблюдение правила (adherence), но строка остаётся контекстом, который Claude взвешивает на каждом ходе. В рекомендациях Claude Code сказано: правилу, которое по-прежнему пропускается и после добавленного акцента, место в хуке, а не в более сильной формулировке.",
+    "B": "Правило с привязкой к путям (path-scoped rule) меняет момент загрузки инструкции: она загружается, только пока Claude работает с подходящими файлами, и это экономит контекст. Но правило остаётся инструкцией, которой Claude может решить не следовать, поэтому эпизодические прямые правки могут повториться.",
+    "C": "Claude Code запускает хук `PreToolUse` перед каждым вызовом `Edit` или `Write`, и хук может этот вызов отклонить: такой вызов для пути в `gen/` останавливается, что бы ни решила модель. Claude получает причину отказа и может вместо этого изменить исходный файл `.proto`.",
+    "D": "Этот хук исполняет сам Claude Code (harness), но его вывод лишь добавляет текст в контекст в начале сессии. Это тот же совет, только доставленный другим путём: ни одна правка не перехватывается в тот момент, когда Claude пытается её сделать."
+   }
+  },
+  {
+   "id": "q0336",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O14",
+   "scenario": "devprod",
+   "select": 1,
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "Engineers use Claude Code to explore a legacy billing system through the query tools of a `ledger` MCP server configured in the project's `.mcp.json`. The server also exposes `purge_account`, reserved for the finance team's back-office application; the project `CLAUDE.md` tells Claude not to call it. Last month Claude called it on a live account while clearing test data, and the account's history could not be restored. Which change should the team make?",
+   "options": {
+    "A": "A `mcp__ledger__purge_account` deny rule in `.claude/settings.json`",
+    "B": "A `PostToolUse` hook on `mcp__ledger__purge_account` that alerts the finance team",
+    "C": "A line in the project `CLAUDE.md`, marked IMPORTANT, that forbids `purge_account`",
+    "D": "A project `.mcp.json` file with the `ledger` server entry removed"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "A deny rule naming the tool is applied by Claude Code itself: the call is refused whatever the model decides, in every permission mode. Committed project settings reach each engineer, and the server's query tools stay available.",
+    "B": "The hook is run by the harness, but `PostToolUse` fires after the tool call has succeeded. The account is already purged when the alert goes out, so finance learns of the loss sooner and nothing is prevented.",
+    "C": "The instruction is already in `CLAUDE.md` and was followed until the session in which it was not. Emphasis keeps it advisory: Claude still weighs the line each time, and one more miss costs another unrecoverable account.",
+    "D": "Removing the server does stop the call, but it also takes away the query tools the engineers rely on to explore the billing system. Only one tool has to be blocked, and a permission rule can name exactly that tool."
+   },
+   "traps": {
+    "B": "«не то событие hook (wrong hook event)»: `PostToolUse` срабатывает уже после необратимого вызова",
+    "C": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+    "D": "«запрет шире условия (block broader than the requirement)»: вместе с одним инструментом убирает нужные"
+   },
+   "rule_ru": "Действие, которого не должно быть ни при каких условиях, запрещают правилом `permissions.deny` в настройках (settings permission rule): его исполняет Claude Code, а не модель. Запрет ставят точечно, на сам инструмент (`mcp__сервер__инструмент`), в `.claude/settings.json` проекта — для всей команды. Строка в CLAUDE.md остаётся просьбой (guidance), а `PostToolUse` срабатывает, когда необратимое уже случилось.",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "sources": [
+    "https://code.claude.com/docs/en/permissions#manage-permissions",
+    "https://code.claude.com/docs/en/permissions#mcp",
+    "https://code.claude.com/docs/en/best-practices#limit-access-with-permission-rules-and-the-sandbox",
+    "https://code.claude.com/docs/en/best-practices#choose-who-a-rule-applies-to",
+    "https://code.claude.com/docs/en/memory#deploy-organization-wide-claude-md",
+    "https://code.claude.com/docs/en/hooks-guide#how-hooks-work"
+   ],
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "stem_ru": "Инженеры используют Claude Code, чтобы изучать унаследованную биллинговую систему через инструменты запросов MCP-сервера `ledger`, настроенного в `.mcp.json` проекта. Сервер также предоставляет `purge_account`, зарезервированный для бэк-офисного приложения финансового отдела; `CLAUDE.md` проекта велит Claude его не вызывать. В прошлом месяце Claude вызвал его для реального аккаунта, когда очищал тестовые данные, и историю аккаунта восстановить не удалось. Какое изменение команде следует внести?",
+   "options_ru": {
+    "A": "Правило deny `mcp__ledger__purge_account` в `.claude/settings.json`",
+    "B": "Хук `PostToolUse` для `mcp__ledger__purge_account`, который оповещает финансовый отдел",
+    "C": "Строка с пометкой IMPORTANT в `CLAUDE.md` проекта, которая запрещает `purge_account`",
+    "D": "Файл `.mcp.json` проекта, из которого удалена запись сервера `ledger`"
+   },
+   "why_ru": {
+    "A": "Правило deny, в котором назван этот инструмент, применяет сам Claude Code: вызов отклоняется, что бы ни решила модель, в любом режиме разрешений (permission mode). Закоммиченные настройки проекта доходят до каждого инженера, а инструменты запросов сервера остаются доступными.",
+    "B": "Хук исполняет сам Claude Code (harness), но `PostToolUse` срабатывает после того, как вызов инструмента успешно завершился. Когда уходит оповещение, аккаунт уже стёрт, так что финансовый отдел лишь раньше узнаёт о потере, а предотвратить ничего не удаётся.",
+    "C": "Эта инструкция уже есть в `CLAUDE.md`, и её соблюдали — до той сессии, в которой её не соблюли. С акцентом она всё равно остаётся рекомендацией (advisory): Claude по-прежнему каждый раз взвешивает эту строку, а ещё один промах обойдётся ещё одним аккаунтом, который нельзя восстановить.",
+    "D": "Удаление сервера действительно прекращает этот вызов, но заодно отнимает инструменты запросов, на которые инженеры опираются при изучении биллинговой системы. Заблокировать нужно только один инструмент, а правило разрешений (permission rule) может назвать именно его."
+   }
+  },
+  {
+   "id": "q0337",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "A validator in your claims-extraction pipeline runs twelve rule checks in code and returns only `valid: false` when any of them fails. A rejected claim is retried once with the note \"Validation failed, try again\" and then goes to manual entry. Six retries in ten fail again, and the prompt owner cannot tell which rules cause the rejections. What should you change first?",
+   "options": {
+    "A": "Allow three attempts per rejected claim instead of one before it goes to manual entry",
+    "B": "Have the model list, in a `possible_errors` field, the rules its output may have broken",
+    "C": "Have reviewers tag each manually entered claim with an error category from a fixed list",
+    "D": "Have the validator return the failed rule and field for use in the retry and a log"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "More attempts with the same generic note give the model no new information about what to correct, so most of them repeat the first failure. The records would still show only that a claim failed, not which rule it broke.",
+    "B": "The model's guess about which rules it may have broken is a self-assessment produced by the same reasoning that made the error. The validator already holds the exact rule and field, so nothing needs to be guessed.",
+    "C": "Reviewer tags would show error categories, but only for claims that failed twice and at the cost of manual work, while the retry stays blind. The validator already knows the exact failed rule for every rejection.",
+    "D": "The code that ran the checks knows which rule and field failed. Passing that specific error into the retry tells the model what to correct, and logging it for each rejection shows the prompt owner which rules to address."
+   },
+   "traps": {
+    "A": "«повтор без изменений (retry without change)»",
+    "B": "«уверенность модели без калибровки (uncalibrated self-confidence)»: самооценка модели вместо факта, который уже есть у валидатора",
+    "C": "«инфраструктура раньше первого шага (over-engineering before the first step)»: ручная разметка того, что код уже знает"
+   },
+   "rule_ru": "Если ошибку находит код, он же её и называет: валидатор возвращает не «неверно», а нарушенное правило и поле (specific validation error). Эту запись используют дважды: в повторе с текстом ошибки (retry with error feedback) и в журнале по типам ошибок (structured error metadata), по которому правят промпт. Самооценка модели и ручные метки этого не заменяют.",
+   "trap": "«повтор без изменений (retry without change)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#chain-complex-prompts",
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#grade-your-evaluations"
+   ],
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "stem_ru": "Валидатор в вашем конвейере извлечения данных из заявлений выполняет в коде двенадцать проверок по правилам и, если хоть одна из них не проходит, возвращает только `valid: false`. Для отклонённого заявления делается один повтор с припиской «Validation failed, try again», после чего оно уходит на ручной ввод. Шесть повторов из десяти снова заканчиваются неудачей, и владелец промпта не может определить, какие правила вызывают отклонения. Что следует изменить в первую очередь?",
+   "options_ru": {
+    "A": "Разрешить три попытки на каждое отклонённое заявление вместо одной, прежде чем оно уйдёт на ручной ввод",
+    "B": "Поручить модели перечислять в поле `possible_errors` правила, которые её вывод мог нарушить",
+    "C": "Поручить проверяющим помечать каждое заявление, введённое вручную, категорией ошибки из фиксированного списка",
+    "D": "Сделать так, чтобы валидатор возвращал нарушенное правило и поле для использования в повторе и в журнале"
+   },
+   "why_ru": {
+    "A": "Дополнительные попытки с той же общей припиской не дают модели новой информации о том, что исправлять, поэтому большинство из них повторяет первую неудачу. А в записях по-прежнему было бы видно лишь то, что заявление не прошло, но не то, какое правило оно нарушило.",
+    "B": "Догадка модели о том, какие правила она могла нарушить, — это самооценка (self-assessment), созданная тем же рассуждением, которое и привело к ошибке. У валидатора уже есть точное правило и поле, так что угадывать ничего не нужно.",
+    "C": "Метки проверяющих показали бы категории ошибок, но только для заявлений, которые дважды не прошли проверку, и ценой ручной работы, а повтор по-прежнему делался бы вслепую. Валидатор же уже знает точное нарушенное правило для каждого отклонения.",
+    "D": "Код, который выполнял проверки, знает, какое правило и какое поле не прошли. Если передать эту конкретную ошибку в повтор (retry with error feedback), модель узнает, что исправлять, а запись этой ошибки в журнал при каждом отклонении покажет владельцу промпта, какими правилами заняться."
+   }
+  },
+  {
+   "id": "q0338",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "ci",
+   "select": 1,
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "Your CI job posts Claude's review findings as inline pull-request comments; each finding has `file`, `line` and `message`. About 6% of findings name a line the pull request does not change, the comment API rejects them, and the job fails. The prompt already tells Claude to comment only on changed lines. Which change is the most effective?",
+   "options": {
+    "A": "Repeat the changed-lines rule at the end of the prompt and add sample valid findings",
+    "B": "Validate each finding's location against the diff in code and return mismatches to Claude",
+    "C": "Have a second Claude instance review the findings and remove those outside the diff",
+    "D": "Add a `confidence` field to each finding and post only the findings scored above 0.8"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "Restating the rule and showing examples may lower the 6%, but compliance stays probabilistic, and every remaining miss still fails the job. Whether a line is part of the diff is a fact that code can check exactly.",
+    "B": "The diff lists exactly which lines changed, so code can test every finding deterministically. A mismatch no longer reaches the comment API, and the specific error sent back lets Claude move the finding to a changed line or drop it.",
+    "C": "A second instance helps with judgement errors, but here it would only redo, probabilistically and at extra cost, a comparison that a few lines of code perform exactly. Some out-of-diff lines would still get through.",
+    "D": "Self-reported confidence is uncalibrated and does not track whether a line number lies inside the diff: a finding can be confidently placed on an unchanged line. The filter would also discard valid low-score findings."
+   },
+   "traps": {
+    "A": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+    "C": "«инфраструктура раньше первого шага (over-engineering before the first step)»: вторая модель вместо точной проверки в коде",
+    "D": "«уверенность модели без калибровки (uncalibrated self-confidence)»"
+   },
+   "rule_ru": "Ошибку, которую можно проверить однозначно (строка есть в diff или её нет), ловит код, а не ещё одна просьба в промпте и не вторая модель (programmatic validation). Несоответствие возвращают Claude с конкретной ошибкой (retry with error feedback) или отбрасывают до публикации; самооценка уверенности (self-reported confidence) такой факт не проверяет.",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error",
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#grade-your-evaluations",
+    "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+    "https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions"
+   ],
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "stem_ru": "Ваше задание CI публикует находки ревью, которое делает Claude, в виде построчных комментариев к pull request; у каждой находки есть `file`, `line` и `message`. Около 6% находок указывают строку, которую pull request не изменяет, API комментариев их отклоняет, и задание завершается сбоем. В промпте уже сказано, что Claude должен комментировать только изменённые строки. Какое изменение наиболее эффективно?",
+   "options_ru": {
+    "A": "Повторить правило об изменённых строках в конце промпта и добавить примеры корректных находок",
+    "B": "Проверять в коде место каждой находки по diff и возвращать несоответствия Claude",
+    "C": "Поручить второму экземпляру Claude проверять находки и удалять те, что вне diff",
+    "D": "Добавить к каждой находке поле `confidence` и публиковать только находки с оценкой выше 0.8"
+   },
+   "why_ru": {
+    "A": "Повтор правила и примеры могут снизить эти 6%, но соблюдение остаётся вероятностным (probabilistic), и каждый оставшийся промах по-прежнему приводит к сбою задания. Входит ли строка в diff — это факт, который код может проверить точно.",
+    "B": "В diff точно перечислено, какие строки изменились, поэтому код может детерминированно (deterministically) проверить каждую находку. Несоответствие больше не доходит до API комментариев, а конкретная ошибка, отправленная обратно, позволяет Claude перенести находку на изменённую строку или отбросить её.",
+    "C": "Второй экземпляр помогает с ошибками суждения (judgement errors), но здесь он лишь повторял бы — вероятностно и за дополнительную плату — сравнение, которое несколько строк кода выполняют точно. Часть строк вне diff всё равно проходила бы.",
+    "D": "Уверенность, о которой сообщает сама модель (self-reported confidence), не откалибрована и не отражает того, лежит ли номер строки внутри diff: находку можно уверенно поставить на неизменённую строку. Кроме того, фильтр отбрасывал бы корректные находки с низкой оценкой."
+   }
+  },
+  {
+   "id": "q0339",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O24",
+   "scenario": "research",
+   "select": 1,
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "A document-analysis step in your research pipeline returns each finding as JSON. The prompt lists the four allowed `source_type` values, yet about 1% of findings arrive with variants such as `journal article` or `press`, and the merge code silently drops them. Which change is the most effective?",
+   "options": {
+    "A": "Add few-shot examples showing each allowed `source_type` value in a complete finding",
+    "B": "Return findings through a strict tool schema that declares `source_type` as an `enum`",
+    "C": "Send each finding to a second model call that rewrites `source_type` to an allowed value",
+    "D": "Map unknown `source_type` values to allowed ones in the merge code with a synonym table"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "Examples make the allowed values more likely and are the right tool for showing judgement or layout. The output stays probabilistic, though: an occasional variant still appears, and the merge code still drops that finding without notice.",
+    "B": "A strict schema is enforced by constrained decoding: apart from letter case, the field can only take a value from the `enum`, so variants such as `press` cannot be produced and no retry is needed. The rule stops depending on compliance.",
+    "C": "A repair call adds cost and latency to every finding and is itself a model that can return a variant. It patches the symptom downstream, while the schema of the first call can exclude the invalid values outright.",
+    "D": "A synonym table fixes only the variants someone has already seen and listed. The next new wording is dropped as before, and the table needs upkeep, whereas a strict schema admits only the listed values, letter case aside."
+   },
+   "traps": {
+    "A": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+    "C": "«инфраструктура раньше первого шага (over-engineering before the first step)»: отдельный вызов модели на исправление",
+    "D": "«таблица под известные случаи (lookup table for pre-specified cases)»"
+   },
+   "rule_ru": "Правило формата, от которого зависит код ниже по конвейеру, закрепляют в схеме (JSON schema): `enum` в инструменте со `strict: true` или в JSON outputs, и значение вне списка становится невозможным (guaranteed schema compliance). Few-shot-примеры повышают единообразие, но не дают гарантии. Регистр букв в `enum` документация не гарантирует — сравнивать без учёта регистра; смысл значения схема не проверяет.",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#invalid-outputs",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use#why-strict-tool-use-matters-for-agents",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively"
+   ],
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "stem_ru": "Этап анализа документов в вашем исследовательском конвейере возвращает каждую находку в виде JSON. В промпте перечислены четыре допустимых значения `source_type`, однако около 1% находок приходят с вариациями вроде `journal article` или `press`, и код слияния молча их отбрасывает. Какое изменение наиболее эффективно?",
+   "options_ru": {
+    "A": "Добавить few-shot примеры, которые показывают каждое допустимое значение `source_type` в полной находке",
+    "B": "Возвращать находки через строгую схему инструмента (strict tool schema), в которой `source_type` объявлено как `enum`",
+    "C": "Отправлять каждую находку во второй вызов модели, который заменяет значение `source_type` на допустимое",
+    "D": "Приводить неизвестные значения `source_type` к допустимым в коде слияния с помощью таблицы синонимов"
+   },
+   "why_ru": {
+    "A": "Примеры повышают вероятность допустимых значений, и это правильный способ показать модели, как принимать решения или как оформлять вывод. Но вывод остаётся вероятностным (probabilistic): изредка вариация всё равно появляется, и код слияния всё так же незаметно отбрасывает такую находку.",
+    "B": "Строгую схему обеспечивает ограниченное декодирование (constrained decoding): если не считать регистра букв, поле может принять только значение из `enum`, поэтому выдать вариации вроде `press` невозможно, и повтор не нужен. Правило перестаёт зависеть от того, соблюдает ли его модель.",
+    "C": "Исправляющий вызов добавляет стоимость и задержку к каждой находке, и это тоже модель, которая может вернуть вариацию. Он латает симптом ниже по конвейеру, тогда как схема первого вызова может исключить недопустимые значения полностью.",
+    "D": "Таблица синонимов исправляет только те вариации, которые кто-то уже видел и внёс в список. Следующая новая формулировка отбрасывается, как и раньше, а таблицу нужно поддерживать, тогда как строгая схема (strict schema) допускает только перечисленные значения, если не считать регистра букв."
+   }
+  },
+  {
+   "id": "q0340",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O23",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "decision",
+   "side": "prompt",
+   "difficulty": 2,
+   "stem": "An extraction tool tags each contract clause with a `clause_type` enum that includes `other` and `unclear`; the field has no description. In a sample, 40% of `other` clauses are listed types in unusual wording, and clauses fitting two types equally are never `unclear`. What is the most effective first step?",
+   "options": {
+    "A": "Route each clause tagged `other` to a second model that picks one of the listed types",
+    "B": "Map `other` clauses to listed types in code with a keyword table built from the sample",
+    "C": "Remove `other` and `unclear` from the enum and keep only the listed clause types",
+    "D": "Explain in the `clause_type` field description when each of its values should be used"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "A second model adds a call for every `other` clause and needs the same missing guidance about the types to do better than the first. It also leaves the ambiguous clauses untouched, because they were not tagged `other`.",
+    "B": "A keyword table handles only the wordings already seen in the sample and fails on the next unusual phrasing, which is exactly the kind of case at issue. It also does nothing for clauses that should be `unclear`.",
+    "C": "With a closed list, a clause of a genuinely unlisted type, or an ambiguous one, has to be forced into a wrong category. The two values are needed; what is missing is the model's knowledge of when to use them.",
+    "D": "Without a description, the model has only the value names to go on. Stating what each type covers and when `other` or `unclear` applies addresses the cause for the price of a few sentences."
+   },
+   "traps": {
+    "A": "«инфраструктура раньше первого шага (over-engineering before the first step)»: отдельная модель",
+    "B": "«таблица под известные случаи (lookup table for pre-specified cases)»: постобработка в коде",
+    "C": "«закрытый enum загоняет в неверную категорию (closed enum forces a wrong category)»"
+   },
+   "rule_ru": "Значения `other` и `unclear` в `enum` работают, только если модель знает, когда их выбирать. Если у поля нет описания, первый шаг — описание поля (field description): что означает каждое значение, когда `other`, когда `unclear`, при необходимости с примером. Вторая модель или таблица в коде — лишняя инфраструктура (over-engineering), пока не испробовано описание.",
+   "trap": "«инфраструктура раньше первого шага (over-engineering before the first step)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#account-specifically-for-expected-edge-cases",
+    "https://www.anthropic.com/engineering/building-effective-agents"
+   ],
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "stem_ru": "Инструмент извлечения помечает каждый пункт договора значением из enum `clause_type`, в котором есть `other` и `unclear`; у поля нет описания. В выборке 40% пунктов с `other` — это перечисленные типы в необычной формулировке, а пункты, которые одинаково подходят под два типа, ни разу не помечены как `unclear`. Какой первый шаг наиболее эффективен?",
+   "options_ru": {
+    "A": "Направлять каждый пункт с пометкой `other` во вторую модель, которая выбирает один из перечисленных типов",
+    "B": "Относить в коде пункты с `other` к перечисленным типам по таблице ключевых слов, составленной по выборке",
+    "C": "Убрать `other` и `unclear` из enum и оставить только перечисленные типы пунктов",
+    "D": "Объяснить в описании поля `clause_type`, когда следует использовать каждое из его значений"
+   },
+   "why_ru": {
+    "A": "Вторая модель добавляет вызов для каждого пункта с `other`, и, чтобы справиться лучше первой, ей нужны те же недостающие указания о типах. К тому же неоднозначные пункты она не трогает, потому что они не были помечены `other`.",
+    "B": "Таблица ключевых слов справляется только с формулировками, уже встретившимися в выборке, и не срабатывает на следующей необычной формулировке — а речь идёт именно о таких случаях. К тому же для пунктов, которые должны получать `unclear`, она ничего не делает.",
+    "C": "При закрытом списке пункт действительно неперечисленного типа, как и неоднозначный пункт, приходится загонять в неверную категорию. Эти два значения нужны; не хватает другого — знания модели о том, когда их использовать.",
+    "D": "Без описания поля (field description) у модели есть только названия значений. Если указать, что охватывает каждый тип и когда применяются `other` или `unclear`, причина устраняется ценой нескольких предложений."
+   }
+  },
+  {
+   "id": "q0341",
+   "v": 1,
+   "domain": "D5",
+   "ts": "5.2",
+   "objective": "O29",
+   "scenario": "support",
+   "select": 1,
+   "kind": "decision",
+   "side": "prompt",
+   "difficulty": 2,
+   "stem": "Your support agent's system prompt says only: \"Escalate to a human agent when necessary.\" A transcript review finds that 12 of 30 customers who asked for a person were kept in the chat while the agent investigated, and that 9 of 25 angry customers whose late-delivery refund the policy covers were handed to human agents at once. What is the most effective first step?",
+   "options": {
+    "A": "Replace the escalation line with explicit triggers and add an example chat for each outcome",
+    "B": "Add a code check that hands a chat to a human if a message says \"person\" or \"manager\"",
+    "C": "Escalate a chat automatically once the agent has spent five turns without resolving it",
+    "D": "Add a `PreToolUse` hook that routes `process_refund` calls above a set amount to a human"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "With only \"when necessary\" to go on, the agent draws its own boundary. Explicit triggers, such as a request for a person or a policy gap, plus example chats, including an angry customer whose covered refund is resolved, supply one with a prompt edit.",
+    "B": "A keyword check catches some requests for a person but misses paraphrases such as \"can I talk to someone\" and fires on \"no need for a manager\". The agent's own handoffs of angry customers with covered refunds stay as they are.",
+    "C": "A turn limit only caps how long a customer who asked for a person waits, while such a request should be honored at once. Angry customers with a covered refund are handed off within their first turns, before any limit applies.",
+    "D": "A hook suits a hard limit on one tool call, such as an amount cap. Neither pattern is about refund size: one is a request for a person left waiting, the other a covered refund handed off because the customer sounded angry."
+   },
+   "traps": {
+    "B": "«инфраструктура раньше первого шага (over-engineering before the first step)»: проверка ключевых слов в коде вместо явных критериев; пересказ просьбы она пропускает, а передачу раздражённых клиентов не меняет",
+    "C": "«вкус или контекст вместо критерия (taste instead of explicit criteria)»: число ходов — порог, не связанный с тем, что за обращение",
+    "D": "«решает другую проблему (solves a different problem)»: жёсткий лимит суммы не различает виды обращений"
+   },
+   "rule_ru": "Расплывчатое «эскалируй, когда нужно» агент толкует по-своему: держит в чате клиента, который просит человека, и отдаёт людям решаемое обращение из-за тона. Первый шаг — явные критерии эскалации в системном промпте (explicit escalation criteria) с примерами обоих исходов (few-shot examples): просьбу о человеке выполнять сразу, раздражение при задаче, которую агент может решить, — признать и предложить решение. Проверка ключевых слов в коде, лимит ходов и hook на сумму эту границу не задают.",
+   "trap": "«инфраструктура раньше первого шага (over-engineering before the first step)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#account-specifically-for-expected-edge-cases",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat#scale-your-chatbot",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#be-clear-and-direct",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively",
+    "https://www.anthropic.com/engineering/building-effective-agents"
+   ],
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "stem_ru": "В системном промпте вашего агента поддержки сказано только: «Эскалируй на оператора-человека, когда это необходимо». Проверка расшифровок разговоров показывает, что 12 из 30 клиентов, которые попросили позвать человека, агент удерживал в чате, пока сам разбирался в вопросе, и что 9 из 25 рассерженных клиентов, чей возврат за задержку доставки покрывается политикой, сразу были переданы операторам-людям. Какой первый шаг наиболее эффективен?",
+   "options_ru": {
+    "A": "Заменить строку об эскалации явными триггерами и добавить пример чата для каждого исхода",
+    "B": "Добавить проверку в коде, которая передаёт чат человеку, если в сообщении встречается «человек» или «менеджер»",
+    "C": "Автоматически эскалировать чат, как только агент потратил пять ходов, не решив вопрос",
+    "D": "Добавить хук `PreToolUse`, который направляет человеку вызовы `process_refund` на сумму выше заданной"
+   },
+   "why_ru": {
+    "A": "Когда опереться можно лишь на «когда это необходимо», агент сам проводит границу. Явные триггеры (explicit triggers), например просьба позвать человека или пробел в политике (policy gap), плюс примеры чатов — в том числе такой, где рассерженному клиенту оформляют покрываемый политикой возврат, — задают такую границу одной правкой промпта.",
+    "B": "Проверка по ключевым словам ловит часть просьб позвать человека, но пропускает перефразировки вроде «можно поговорить с кем-нибудь?» и срабатывает на «менеджер не нужен». А передачи рассерженных клиентов с покрываемыми возвратами, которые агент делает сам, остаются как были.",
+    "C": "Лимит ходов лишь ограничивает, сколько ждёт клиент, попросивший позвать человека, тогда как такую просьбу следует выполнять сразу. А рассерженных клиентов с покрываемым возвратом передают уже в первые ходы, до того как сработает любой лимит.",
+    "D": "Хук подходит для жёсткого ограничения на один вызов инструмента, например потолка суммы. Но ни одна из двух закономерностей не связана с размером возврата: в одной клиент, попросивший позвать человека, вынужден ждать, в другой покрываемый политикой возврат передают человеку из-за того, что клиент казался рассерженным."
+   }
+  },
+  {
+   "id": "q0342",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.4",
+   "objective": "O1",
+   "scenario": "devprod",
+   "select": 1,
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "A developer-productivity agent built on the Claude Agent SDK upgrades dependencies overnight, one session per repository. Each session should end with an opened pull request or with an issue assigned to the repository's owner. Some mornings a repository has neither, because its session's machine was preempted or an API call failed. The system prompt already tells the agent to file an issue when it cannot finish. Which change closes the gap?",
+   "options": {
+    "A": "Move the instruction to file an issue to the top of the system prompt and add examples",
+    "B": "Give the agent a `report_blocked` tool with required fields for the failed step and its error",
+    "C": "Have the orchestrator file the issue for every session that ends without a pull request",
+    "D": "Retry each failed API call with exponential backoff before the session gives up on the upgrade"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "A session cut off by a preemption or an API failure gives the model no further turn, so no instruction, however prominent or well illustrated, can be acted on. The prompt already asks for the issue, and the gap remains.",
+    "B": "Required fields make a handoff more useful once the agent files it, but the tool still has to be called by the model. In the sessions at issue the loop has already died, so nothing is left to call it.",
+    "C": "Only code outside the loop still runs however the session ended. Checking each session's outcome there, pull request or not, and filing the issue for the owner turns every abnormal ending into a handoff to a person.",
+    "D": "Retries reduce how many sessions fail on transient API errors, yet a session that still fails, or whose machine is preempted, ends exactly as before: no pull request and no issue. Fewer failures is not a defined ending."
+   },
+   "traps": {
+    "A": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+    "B": "«решает другую проблему (solves a different problem)»: улучшает содержание передачи, а не гарантирует её",
+    "D": "«повтор вместо исхода (retry instead of a defined outcome)»: сбоев меньше, но конец сессии не определён"
+   },
+   "rule_ru": "Чем закончилась сессия, проверяет код оркестратора (orchestration layer), а не сама модель: если цикл оборвался (сбой API, остановка машины, лимит), хода у модели больше нет, и ни инструкция, ни инструмент эскалации не сработают. Любая сессия без подтверждённого результата автоматически уходит человеку (human escalation).",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "sources": [
+    "https://code.claude.com/docs/en/agent-sdk/agent-loop#handle-the-result",
+    "https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions",
+    "https://www.anthropic.com/engineering/building-effective-agents"
+   ],
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "stem_ru": "Агент продуктивности разработчиков, построенный на Claude Agent SDK, по ночам обновляет зависимости — по одной сессии на репозиторий. Каждая сессия должна заканчиваться открытым pull request или issue, назначенным на владельца репозитория. Иногда утром у какого-то репозитория нет ни того, ни другого, потому что машина его сессии была вытеснена (preempted) или вызов API завершился сбоем. Системный промпт уже велит агенту заводить issue, если он не может закончить. Какое изменение закрывает этот пробел?",
+   "options_ru": {
+    "A": "Перенести инструкцию заводить issue в начало системного промпта и добавить примеры",
+    "B": "Дать агенту инструмент `report_blocked` с обязательными полями для неудавшегося шага и его ошибки",
+    "C": "Поручить оркестратору заводить issue для каждой сессии, которая заканчивается без pull request",
+    "D": "Повторять каждый неудавшийся вызов API с экспоненциальной задержкой (exponential backoff), прежде чем сессия откажется от обновления"
+   },
+   "why_ru": {
+    "A": "Сессия, оборванная вытеснением машины или сбоем API, больше не даёт модели ни одного хода, поэтому ни одну инструкцию, какой бы заметной и хорошо проиллюстрированной она ни была, выполнить невозможно. Промпт уже просит завести issue, а пробел остаётся.",
+    "B": "Обязательные поля делают передачу (handoff) полезнее, когда агент её оформляет, но инструмент всё равно должна вызвать модель. В тех сессиях, о которых идёт речь, цикл уже оборвался, так что вызвать его некому.",
+    "C": "Только код вне цикла продолжает работать, как бы ни закончилась сессия. Если там проверять исход каждой сессии — есть pull request или нет — и заводить issue для владельца, любое аварийное завершение превращается в передачу человеку.",
+    "D": "Повторы уменьшают число сессий, которые срываются из-за кратковременных ошибок API, но сессия, которая всё равно завершается сбоем или чью машину вытеснили, заканчивается точно так же, как раньше: ни pull request, ни issue. Меньше сбоев — это ещё не определённый исход."
+   }
+  }
+ ]
+}
