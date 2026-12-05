@@ -561,7 +561,7 @@
   },
   {
    "id": "q0251",
-   "v": 1,
+   "v": 2,
    "domain": "D3",
    "ts": "3.5",
    "objective": "O20",
@@ -573,8 +573,8 @@
    "stem": "After Claude Code committed a refactoring of an order-pricing module, CI reports three failing tests: tax is applied before the coupon instead of after it, the coupon is rounded per line instead of on the total, and the grand total is off by a cent. Each of them runs through the same `computeTotal` function, and a fix for one changes the totals that the other two tests check. How should you report the failures to Claude?",
    "options": {
     "A": "Report the failures one at a time and re-run the suite after each fix",
-    "B": "Report only the first failure and expect the other two to clear with it",
-    "C": "Revert the commit and ask Claude to redo the work with more careful reasoning",
+    "B": "Ask Claude to interview you about the intended behavior before it edits any code",
+    "C": "Have Claude first write a failing test that reproduces each defect",
     "D": "Describe all three failures in one detailed message and have Claude fix them together"
    },
    "key": [
@@ -582,41 +582,42 @@
    ],
    "why": {
     "A": "Each fix would be checked by tests whose results still depend on the other two defects. Claude corrects the order, the rounding result shifts, and the corrections start going round in circles.",
-    "B": "The ordering defect is one of three in the same calculation. Told about it alone, Claude designs a fix without knowing about the rounding rule, and the two defects it never heard of stay in the code.",
-    "C": "Reverting discards the refactoring and gives Claude no new information about what went wrong. The second attempt starts from the same understanding and can repeat the same ordering and rounding mistakes.",
+    "B": "An interview surfaces requirements that nobody has pinned down yet. The failing tests already pin them: tax after the coupon, rounding on the total. What Claude needs is all three failures at once, since each fix moves the totals the others check.",
+    "C": "Writing a failing test first pins down a defect that has no test yet. These three already fail in CI, so new tests repeat that work and still do not tell Claude that the three fixes interact.",
     "D": "The three defects sit in one calculation, so each fix changes the results of the others. With every failure described in one message, Claude can design a single change that satisfies the three tests together."
    },
    "traps": {
     "A": "«по одной для связанных проблем (sequential fixes for interacting issues)»: правки зависят друг от друга и начинают ходить по кругу",
-    "B": "«одна ошибка из трёх связанных (one of several linked failures)»: Claude чинит порядок, не зная про округление",
-    "C": "«повтор без изменений (retry without change)»: вторая попытка без новых сведений"
+    "B": "«интервью при известных требованиях (interview pattern when requirements are already known)»: падающие тесты уже задают порядок налога и округление",
+    "C": "«тест, который уже есть (test-first when failing tests already exist)»: дефекты уже воспроизведены в CI, а то, что правки связаны, так и не сказано"
    },
-   "rule_ru": "Проблемы связаны — одна функция, исправление одной меняет результат другой (interacting issues) — опишите их вместе в одном подробном сообщении, чтобы Claude исправил их одной правкой. Независимые проблемы исправляют по одной.",
+   "rule_ru": "Проблемы связаны — одна функция, исправление одной меняет результат другой (interacting issues) — опишите их вместе в одном подробном сообщении, чтобы Claude исправил их одной правкой. Независимые проблемы исправляют по одной. Интервью (interview pattern) — пока требования не ясны, сначала тест (test-first) — пока у дефекта нет теста; когда тесты уже падают, выбор только между «вместе» и «по очереди».",
    "trap": "«по одной для связанных проблем (sequential fixes for interacting issues)»",
    "sources": [
     "https://code.claude.com/docs/en/large-codebases#scope-and-plan-changes-that-span-packages",
     "https://code.claude.com/docs/en/best-practices#write-a-specific-prompt",
-    "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run"
+    "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+    "https://code.claude.com/docs/en/best-practices#brainstorm-with-claude-first"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "stem_ru": "После того как Claude Code закоммитил рефакторинг модуля расчёта стоимости заказов, CI сообщает о трёх падающих тестах: налог применяется до купона, а не после него; купон округляется по каждой строке, а не по общей сумме; итоговая сумма расходится на цент. Каждый из них проходит через одну и ту же функцию `computeTotal`, и исправление для одного меняет суммы, которые проверяют два других теста. Как вам следует сообщить Claude об этих падениях?",
    "options_ru": {
     "A": "Сообщать о падениях по одному и перезапускать набор тестов после каждого исправления",
-    "B": "Сообщить только о первом падении и ожидать, что два других исчезнут вместе с ним",
-    "C": "Откатить коммит и попросить Claude переделать работу, рассуждая более тщательно",
+    "B": "Попросить Claude провести с вами интервью о задуманном поведении, прежде чем он внесёт какие-либо правки в код",
+    "C": "Поручить Claude сначала написать для каждого дефекта падающий тест, который его воспроизводит",
     "D": "Описать все три падения в одном подробном сообщении и поручить Claude исправить их вместе"
    },
    "why_ru": {
     "A": "Каждое исправление проверялось бы тестами, результаты которых по-прежнему зависят от двух других дефектов. Claude исправляет порядок, результат округления сдвигается, и исправления начинают ходить по кругу.",
-    "B": "Дефект порядка — один из трёх в одном и том же расчёте. Узнав только о нём, Claude продумывает исправление, не зная о правиле округления, а два дефекта, о которых он так и не услышал, остаются в коде.",
-    "C": "Откат отбрасывает рефакторинг и не даёт Claude новых сведений о том, что пошло не так. Вторая попытка начинается с того же понимания и может повторить те же ошибки с порядком и округлением.",
+    "B": "Интервью (interview pattern) выявляет требования, которые ещё никто не зафиксировал. Падающие тесты их уже фиксируют: налог после купона, округление по общей сумме. Claude нужны все три падения сразу, потому что каждое исправление сдвигает суммы, которые проверяют остальные тесты.",
+    "C": "Написать сначала падающий тест (test-first) — способ зафиксировать дефект, у которого ещё нет теста. Эти три теста уже падают в CI, поэтому новые тесты повторяют уже сделанную работу и всё равно не говорят Claude, что три исправления влияют друг на друга.",
     "D": "Три дефекта находятся в одном расчёте, поэтому каждое исправление меняет результаты остальных (interacting issues). Когда все падения описаны в одном сообщении, Claude может продумать единое изменение, которое удовлетворяет всем трём тестам сразу."
    }
   },
   {
    "id": "q0252",
-   "v": 1,
+   "v": 2,
    "domain": "D3",
    "ts": "3.5",
    "objective": "O20",
@@ -629,44 +630,46 @@
    "options": {
     "A": "Describe all three failures in one detailed message and have Claude fix them together",
     "B": "Report the failures one at a time and re-run the suite after each fix",
-    "C": "Report only the first failure and expect the other two to clear with it",
-    "D": "Revert the commit and ask Claude to redo the work with more careful reasoning"
+    "C": "Ask Claude to interview you about the intended behavior before it edits any code",
+    "D": "Have Claude first write a failing test that reproduces each defect"
    },
    "key": [
     "B"
    ],
    "why": {
-    "A": "Nothing links the three defects, so a combined message gains nothing over three short ones. The edits then arrive together, and the suite run that follows checks them as a bundle instead of one by one.",
+    "A": "Nothing links the three defects, so there is no shared change for Claude to design. Fixed together, the three edits reach the suite as one bundle, and a new failure is harder to trace to the edit that caused it.",
     "B": "Independent problems are fixed in small steps: one failure, one fix, one run of the suite. Each change is verified by itself and is easy to trace or undo if it breaks something else.",
-    "C": "A leap-day check, an off-by-one in pagination and a header name share no code. Fixing the date parser changes nothing in the other two modules, so those tests keep failing until each is reported.",
-    "D": "Reverting throws away the whole cleanup because of three small, unrelated defects. The request for more careful reasoning adds no information, and the redone commit can contain the same slips."
+    "C": "An interview surfaces requirements that nobody has pinned down yet. Each failing test already states what its module should do, so questions add a round trip, and the three independent fixes still have to be made and checked.",
+    "D": "Writing a failing test first pins down a defect that has no test yet. Each of these defects already fails in CI in its own module, so new tests duplicate that work while the fixes and their separate checks wait."
    },
    "traps": {
     "A": "«одно сообщение на независимые проблемы (one message for independent issues)»: объединять нечего — правки не зависят друг от друга, а отдельной проверки каждой уже не будет",
-    "C": "«общая причина, которой нет (a common cause that does not exist)»: независимые падения не исчезнут от одной правки",
-    "D": "«повтор без изменений (retry without change)»: откат всей работы из-за трёх мелких несвязанных ошибок, новых сведений нет"
+    "C": "«интервью при известных требованиях (interview pattern when requirements are already known)»: что должен делать каждый модуль, уже сказано в падающих тестах",
+    "D": "«тест, который уже есть (test-first when failing tests already exist)»: каждый дефект уже воспроизведён своим падающим тестом"
    },
-   "rule_ru": "Проблемы независимы — разные модули, общего кода нет (independent issues) — отдавайте их Claude по очереди и после каждой правки запускайте тесты (sequential iteration). Одно подробное сообщение на всё — для связанных проблем.",
+   "rule_ru": "Проблемы независимы — разные модули, общего кода нет (independent issues) — отдавайте их Claude по очереди и после каждой правки запускайте тесты (sequential iteration). Одно подробное сообщение на всё — для связанных проблем. Интервью (interview pattern) и сначала тест (test-first) нужны при неясных требованиях и дефектах без теста, а не когда тесты уже падают.",
    "trap": "«одно сообщение на независимые проблемы (one message for independent issues)»",
    "sources": [
     "https://code.claude.com/docs/en/common-workflows#refactor-code",
     "https://code.claude.com/docs/en/costs#work-efficiently-on-complex-tasks",
-    "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run"
+    "https://code.claude.com/docs/en/best-practices#give-claude-a-check-to-run",
+    "https://code.claude.com/docs/en/best-practices#brainstorm-with-claude-first",
+    "https://code.claude.com/docs/en/best-practices#write-a-specific-prompt"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "stem_ru": "Ночной прогон CI сообщает о трёх падающих тестах после большого коммита Claude Code с чисткой кода: парсер дат отвергает 29 февраля, вспомогательная функция пагинации возвращает на один элемент больше, чем нужно, а шаблон письма использует неверное имя заголовка. Падения находятся в отдельных модулях, у которых нет общего кода. Как вам следует сообщить Claude об этих падениях?",
    "options_ru": {
     "A": "Описать все три падения в одном подробном сообщении и поручить Claude исправить их вместе",
     "B": "Сообщать о падениях по одному и перезапускать набор тестов после каждого исправления",
-    "C": "Сообщить только о первом падении и ожидать, что два других исчезнут вместе с ним",
-    "D": "Откатить коммит и попросить Claude переделать работу, рассуждая более тщательно"
+    "C": "Попросить Claude провести с вами интервью о задуманном поведении, прежде чем он внесёт какие-либо правки в код",
+    "D": "Поручить Claude сначала написать для каждого дефекта падающий тест, который его воспроизводит"
    },
    "why_ru": {
-    "A": "Три дефекта ничем не связаны, поэтому объединённое сообщение ничего не выигрывает по сравнению с тремя короткими. Правки при этом приходят вместе, и следующий за ними запуск набора тестов проверяет их пакетом, а не по одной.",
+    "A": "Три дефекта ничем не связаны, поэтому нет общего изменения, которое Claude мог бы продумать. Если исправить их вместе, три правки попадут в набор тестов одним пакетом, и новое падение будет труднее связать с правкой, которая его вызвала.",
     "B": "Независимые проблемы (independent issues) исправляют малыми шагами: одно падение, одно исправление, один запуск набора тестов. Каждое изменение проверяется отдельно, и его легко отследить или отменить, если оно сломает что-то ещё.",
-    "C": "У проверки високосного дня, ошибки на единицу в пагинации и имени заголовка нет общего кода. Исправление парсера дат ничего не меняет в двух других модулях, поэтому те тесты продолжают падать, пока о каждом не будет сообщено.",
-    "D": "Откат выбрасывает всю чистку из-за трёх мелких, не связанных между собой дефектов. Просьба рассуждать тщательнее не добавляет сведений, и переделанный коммит может содержать те же промахи."
+    "C": "Интервью (interview pattern) выявляет требования, которые ещё никто не зафиксировал. Каждый падающий тест уже говорит, что должен делать его модуль, поэтому вопросы добавляют лишний круг обмена сообщениями, а три независимых исправления всё равно придётся сделать и проверить.",
+    "D": "Написать сначала падающий тест (test-first) — способ зафиксировать дефект, у которого ещё нет теста. Каждый из этих дефектов уже вызывает падение в CI в своём модуле, поэтому новые тесты дублируют эту работу, а исправления и их отдельные проверки тем временем ждут."
    }
   }
  ]

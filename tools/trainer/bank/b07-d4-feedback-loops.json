@@ -338,7 +338,7 @@
   },
   {
    "id": "q0187",
-   "v": 2,
+   "v": 3,
    "domain": "D4",
    "ts": "4.4",
    "objective": "O22",
@@ -349,29 +349,30 @@
    "difficulty": 3,
    "stem": "Every finding of your CI review carries a `detected_pattern`. Over six weeks, 71% of the dismissed findings have the pattern `unvalidated_input` and point at handlers whose request body a framework decorator has already validated; the same pattern in other handlers is usually fixed. What is the most effective change?",
    "options": {
-    "A": "State in the prompt that decorator-validated bodies are not `unvalidated_input`",
-    "B": "Add few-shot examples of genuine `unvalidated_input` findings from other handlers",
-    "C": "Lower the severity of `unvalidated_input` findings to a non-blocking Nit",
-    "D": "Require a `file:line` citation before an `unvalidated_input` finding is posted"
+    "A": "State in the review prompt that decorator-validated bodies are not `unvalidated_input`",
+    "B": "Add few-shot examples of `unvalidated_input` findings that developers fixed in other handlers",
+    "C": "Make `unvalidated_input` a non-blocking Nit in decorated handlers, blocking elsewhere",
+    "D": "Require a `file:line` citation in the source before an `unvalidated_input` finding is posted"
    },
    "key": [
     "A"
    ],
    "why": {
     "A": "The dismissals isolate one pattern in one context: the reviewer does not count the decorator as validation. Stating that rule in the review criteria corrects that case and keeps the pattern where it finds real issues.",
-    "B": "Examples of genuine findings show the case the reviewer already gets right: in handlers without the decorator the finding is usually fixed. None of them shows a body the decorator has validated, so the false positives in that context continue.",
-    "C": "Severity says how bad an issue would be, not whether it is real. As nits, the false positives still appear in decorated handlers, and the real findings in other handlers, which developers fix, lose their blocking weight.",
+    "B": "Findings fixed in other handlers show the case the reviewer already gets right. None of these examples shows a body the decorator has validated, so nothing teaches the reviewer that this validation counts, and the false positives continue.",
+    "C": "Severity ranks real issues by how much they matter. The findings in decorated handlers are not issues at all: as non-blocking Nits they are still posted on every such handler and still dismissed, and the reviewer still ignores the decorator's validation.",
     "D": "A citation requirement filters findings inferred from naming instead of read in the source. These findings point at real lines where the body is used; what the reviewer lacks is the rule that the decorator's validation counts, so it would post them with citations."
    },
    "traps": {
-    "B": "«примеры не того случая (examples of the case that already works)»: показаны только настоящие находки, допустимого кода с декоратором среди них нет",
-    "C": "«severity вместо достоверности (severity instead of validity)»: серьёзность не говорит, верна ли находка, а настоящие находки тоже потеряют вес",
+    "B": "«примеры не того случая (examples of the case that already works)»: исправленные находки — из обработчиков без декоратора, допустимого кода с декоратором среди примеров нет",
+    "C": "«изменение только в подаче (presentation-only change)»: находки в обработчиках с декоратором ложные, а не мелкие — как Nit их всё так же публикуют и отклоняют",
     "D": "«доказательство вместо недостающего критерия (evidence gate instead of a missing criterion)»: находки и так указывают на реальные строки — не хватает правила про декоратор"
    },
-   "rule_ru": "Данные об отказах по `detected_pattern` используют точечно: если шаблон отклоняют в одном контексте, а в остальных он находит настоящие ошибки, в критерии ревью явно дописывают этот контекст (explicit criteria) — например, что валидация декоратором считается проверкой входа. Требование цитаты `file:line` отсекает находки «по названию», а не пробел в критерии; понижение severity и примеры одних настоящих находок ложные срабатывания не убирают.",
+   "rule_ru": "Данные об отказах по `detected_pattern` используют точечно: если шаблон отклоняют в одном контексте, а в остальных он находит настоящие ошибки, в критерии ревью явно дописывают этот контекст (explicit criteria) — например, что валидация декоратором считается проверкой входа. Требование цитаты `file:line` отсекает находки «по названию», а не пробел в критерии; Nit вместо блокирующего уровня оставляет ложные находки на виду, а примеры одних исправленных находок не показывают допустимый код.",
    "trap": "«доказательство вместо недостающего критерия (evidence gate instead of a missing criterion)»",
    "sources": [
     "https://code.claude.com/docs/en/code-review-customize#choose-what-to-write-in-review-md",
+    "https://code.claude.com/docs/en/code-review-pull-requests#severity-levels",
     "https://code.claude.com/docs/en/code-review-pull-requests#respond-to-findings",
     "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8#code-review-harnesses",
     "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively"
@@ -380,15 +381,15 @@
    "updated": "2026-12-05",
    "stem_ru": "Каждая находка вашего ревью в CI содержит `detected_pattern`. За шесть недель 71% отклонённых находок имеют шаблон `unvalidated_input` и указывают на обработчики, тело запроса в которых уже прошло валидацию в декораторе фреймворка; тот же шаблон в других обработчиках обычно исправляют. Какое изменение самое эффективное?",
    "options_ru": {
-    "A": "Указать в промпте, что тела запросов, прошедшие валидацию в декораторе, не являются `unvalidated_input`",
-    "B": "Добавить few-shot примеры настоящих находок `unvalidated_input` из других обработчиков",
-    "C": "Понизить серьёзность (severity) находок `unvalidated_input` до неблокирующего уровня Nit",
-    "D": "Требовать ссылку `file:line`, прежде чем публиковать находку `unvalidated_input`"
+    "A": "Указать в промпте ревью, что тела запросов, прошедшие валидацию в декораторе, не являются `unvalidated_input`",
+    "B": "Добавить few-shot примеры находок `unvalidated_input`, которые разработчики исправили в других обработчиках",
+    "C": "Сделать `unvalidated_input` неблокирующим Nit в обработчиках с декоратором, а в остальных — блокирующим",
+    "D": "Требовать ссылку `file:line` на место в исходном коде, прежде чем публиковать находку `unvalidated_input`"
    },
    "why_ru": {
     "A": "Отклонённые находки выделяют один шаблон в одном контексте: ревьюер не считает декоратор валидацией. Если явно записать это правило в критерии ревью (explicit criteria), этот случай будет исправлен, а шаблон сохранится там, где он находит настоящие проблемы.",
-    "B": "Примеры настоящих находок показывают случай, с которым ревьюер и так справляется: в обработчиках без декоратора находку обычно исправляют. Ни один из них не показывает тело запроса, прошедшее валидацию в декораторе, поэтому ложные срабатывания (false positives) в этом контексте продолжатся.",
-    "C": "Серьёзность (severity) говорит, насколько тяжёлой была бы проблема, а не настоящая ли она. В статусе Nit ложные срабатывания (false positives) по-прежнему появляются в обработчиках с декоратором, а настоящие находки в других обработчиках — те, которые разработчики исправляют, — теряют блокирующий вес.",
+    "B": "Находки, исправленные в других обработчиках, показывают случай, с которым ревьюер и так справляется. Ни один из этих примеров не показывает тело запроса, прошедшее валидацию в декораторе, поэтому ничто не учит ревьюера, что такая валидация засчитывается, и ложные срабатывания (false positives) продолжаются.",
+    "C": "Серьёзность (severity) ранжирует настоящие проблемы по тому, насколько они важны. Находки в обработчиках с декоратором — вовсе не проблемы: как неблокирующие Nit их всё так же публикуют по каждому такому обработчику и всё так же отклоняют, а ревьюер по-прежнему не учитывает валидацию в декораторе.",
     "D": "Требование ссылки отсеивает находки, выведенные из названий, а не прочитанные в исходном коде. Эти находки указывают на реальные строки, где используется тело запроса; ревьюеру не хватает правила о том, что валидация в декораторе засчитывается, поэтому он публиковал бы их со ссылками."
    }
   },

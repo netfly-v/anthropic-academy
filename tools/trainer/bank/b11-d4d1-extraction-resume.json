@@ -228,7 +228,7 @@
   },
   {
    "id": "q0265",
-   "v": 2,
+   "v": 3,
    "domain": "D4",
    "ts": "4.3",
    "objective": "O24",
@@ -240,7 +240,7 @@
    "stem": "A strict tool schema extracts `interest_rate` as a number from loan agreements; a risk model downstream expects one value per loan, written as 4.5 for a rate of 4.5%. The documents write the rate as \"4.5%\", \"0.045\" or \"450 basis points\", and the records contain 4.5, 0.045 and 450 for the same rate. Every record passes schema validation. What should you add?",
    "options": {
     "A": "A prompt rule to give the rate as a decimal fraction and convert other notations to it",
-    "B": "A range check in code that sends rates above 100 back for re-extraction",
+    "B": "A range check in code that sends implausible rates back for re-extraction",
     "C": "A prompt rule to give the rate in percent and convert other notations to it",
     "D": "A prompt rule to record the rate exactly as the agreement prints it"
    },
@@ -249,16 +249,16 @@
    ],
    "why": {
     "A": "The rule fixes one notation for every record, but the wrong one: the risk model reads 4.5 for a rate of 4.5%, so decimal fractions such as 0.045 would reach it a hundred times too small for every loan.",
-    "B": "A range check catches figures above its limit, such as 450. On re-extraction that one may come back converted, but 4.5 and 0.045 both pass the check, so decimal and percent records stay mixed.",
+    "B": "A range check only rejects figures outside its bounds and converts nothing. Bounds that admit every real rate, 0% included, let 0.045 through, and a rejected rate returns to a prompt that names no target unit, so nothing makes it come back in percent.",
     "C": "Strict validation settles the type, and all three values are valid numbers. Which unit to report is a normalization rule; stated in the prompt alongside the schema, it tells the model to convert every notation to percent, the form the risk model reads.",
     "D": "Copying the printed figure is what the pipeline already does: 4.5, 0.045 and 450 are faithful copies of three notations. The rule keeps every record true to its document and leaves the risk model with values it cannot compare."
    },
    "traps": {
     "A": "«верный приём, не та единица (right technique, wrong target unit)»: правило нормализует, но в доли, а модель риска читает 4.5 как 4.5% — все значения окажутся в сто раз меньше",
-    "B": "«проверка диапазона вместо правила (range check instead of a normalization rule)»: 4.5 и 0.045 оба проходят проверку, смесь остаётся",
+    "B": "«проверка диапазона вместо правила (range check instead of a normalization rule)»: проверка отбраковывает часть значений, но ничего не пересчитывает, а повторное извлечение по тому же промпту не знает, в какой единице писать",
     "D": "«дословное извлечение вместо нормализации (verbatim extraction instead of normalization)»: записи и сейчас повторяют документ — сравнимыми они от этого не становятся"
    },
-   "rule_ru": "Строгая схема (strict schema) гарантирует тип и наличие поля, но не единицы измерения. Разную запись одной величины в документах (inconsistent source formatting) приводят к одному виду правилом нормализации в промпте (format normalization rule) рядом со схемой — в той форме, которую ждёт потребитель. Проверка диапазона ловит только часть форм записи, а дословное копирование оставляет разнобой.",
+   "rule_ru": "Строгая схема (strict schema) гарантирует тип и наличие поля, но не единицы измерения. Разную запись одной величины в документах (inconsistent source formatting) приводят к одному виду правилом нормализации в промпте (format normalization rule) рядом со схемой — в той форме, которую ждёт потребитель. Проверка диапазона только отбраковывает часть значений и ничего не пересчитывает, а дословное копирование оставляет разнобой.",
    "trap": "«проверка диапазона вместо правила (range check instead of a normalization rule)»",
    "sources": [
     "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs",
@@ -270,13 +270,13 @@
    "stem_ru": "Строгая схема инструмента (strict tool schema) извлекает `interest_rate` как число из кредитных договоров; модель риска ниже по цепочке ожидает одно значение на каждый кредит, записанное как 4.5 для ставки 4.5%. В документах ставка записана как «4.5%», «0.045» или «450 базисных пунктов», и в записях для одной и той же ставки стоят 4.5, 0.045 и 450. Каждая запись проходит валидацию по схеме. Что следует добавить?",
    "options_ru": {
     "A": "Правило в промпте: указывать ставку десятичной дробью и пересчитывать в неё другие формы записи",
-    "B": "Проверка диапазона в коде, которая отправляет ставки выше 100 на повторное извлечение",
+    "B": "Проверка диапазона в коде, которая отправляет неправдоподобные ставки на повторное извлечение",
     "C": "Правило в промпте: указывать ставку в процентах и пересчитывать в проценты другие формы записи",
     "D": "Правило в промпте: записывать ставку в точности так, как она напечатана в договоре"
    },
    "why_ru": {
     "A": "Правило приводит все записи к одной форме, но не к той: модель риска понимает 4.5 как ставку 4.5%, поэтому десятичные дроби вроде 0.045 доходили бы до неё в сто раз меньше нужного — по каждому кредиту.",
-    "B": "Проверка диапазона ловит числа выше своего предела, например 450. При повторном извлечении такое значение может вернуться уже пересчитанным, но и 4.5, и 0.045 проходят проверку, так что записи в десятичных дробях и в процентах остаются вперемешку.",
+    "B": "Проверка диапазона (range check) только отбраковывает числа за пределами своих границ и ничего не пересчитывает. Границы, которые допускают любую реальную ставку, включая 0%, пропускают и 0.045, а отбракованная ставка возвращается к промпту, в котором целевая единица не названа, так что ничто не заставляет её вернуться в процентах.",
     "C": "Строгая валидация определяет тип, а все три значения — допустимые числа. В каких единицах указывать ставку — это правило нормализации (normalization rule); сформулированное в промпте рядом со схемой, оно велит модели пересчитывать любую форму записи в проценты — ту форму, которую читает модель риска.",
     "D": "Копирование напечатанного числа — это то, что пайплайн уже делает: 4.5, 0.045 и 450 — точные копии трёх форм записи. Правило сохраняет верность каждой записи своему документу и оставляет модели риска значения, которые она не может сравнить."
    }
@@ -339,7 +339,7 @@
   },
   {
    "id": "q0267",
-   "v": 1,
+   "v": 2,
    "domain": "D1",
    "ts": "1.7",
    "objective": "O3",
@@ -350,7 +350,7 @@
    "stem": "Last week you named a Claude Code session `billing-audit` with `/rename` while tracing a rounding bug. Since then you have run several other sessions in the same repository. Which command reopens that session itself, so that your next prompts continue it?",
    "options": {
     "A": "`claude --continue`",
-    "B": "`claude -n billing-audit`",
+    "B": "`claude --continue --fork-session`",
     "C": "`claude --resume billing-audit --fork-session`",
     "D": "`claude --resume billing-audit`"
    },
@@ -359,16 +359,16 @@
    ],
    "why": {
     "A": "`--continue` reopens the most recent session in the current directory and takes no session name. Several other sessions have run in this repository since, so it opens the latest of them, not `billing-audit`.",
-    "B": "`-n` sets the display name of the session being started. The command opens a new, empty conversation called `billing-audit`; the earlier investigation and its history are not loaded.",
-    "C": "With `--fork-session` the resume creates a new session ID that starts from a copy of the history. The next prompts would go into that copy, while the `billing-audit` session itself stays as it was last week.",
+    "B": "Adding `--fork-session` to `--continue` copies the most recent session into a new session ID. That misses twice: it starts from one of the later sessions, not `billing-audit`, and your prompts go to a copy rather than the session itself.",
+    "C": "With `--fork-session`, resuming creates a new session ID that starts from a copy of the history. Your next prompts would go into that copy, and `billing-audit` itself would stay as it was last week.",
     "D": "A name set with `/rename` or `-n` works as a resume handle: `claude --resume <name>` loads that specific session with its messages, tool calls and results, however many other sessions were run after it."
    },
    "traps": {
     "A": "«последняя сессия вместо нужной (most recent session instead of the named one)»: `--continue` открывает самую свежую сессию в папке и имени не принимает",
-    "B": "«новая сессия с тем же именем (naming a new session instead of resuming)»: `-n` называет сессию, которая только начинается",
-    "C": "«ветка вместо самой сессии (fork instead of resume)»: `--fork-session` создаёт новую сессию с копией истории, исходная не продолжается"
+    "B": "«копия последней сессии (fork of the most recent session)»: `--continue --fork-session` копирует самую свежую сессию в новый ID — и сессия не та, и продолжается копия",
+    "C": "«копия вместо самой сессии (fork instead of the session itself)»: с `--fork-session` следующие промпты идут в копию с новым ID, а сама `billing-audit` остаётся прежней"
    },
-   "rule_ru": "К конкретной прошлой сессии возвращаются по имени: `claude --resume <имя>` (named session resumption). Имя задают `claude -n <имя>` при запуске или `/rename` в сессии. `--continue` открывает самую свежую сессию в папке, а `--fork-session` вместе с `--resume` создаёт копию с новым ID — исходная сессия при этом не продолжается.",
+   "rule_ru": "К конкретной прошлой сессии возвращаются по имени: `claude --resume <имя>` (named session resumption). Имя задают `claude -n <имя>` при запуске или `/rename` в сессии. `--continue` открывает самую свежую сессию в папке, а `--fork-session` (с `--resume` или `--continue`) создаёт копию с новым ID (fork) — следующие промпты продолжают копию, а не исходную сессию.",
    "trap": "«последняя сессия вместо нужной (most recent session instead of the named one)»",
    "sources": [
     "https://code.claude.com/docs/en/sessions#resume-a-session",
@@ -377,18 +377,18 @@
     "https://code.claude.com/docs/en/cli-reference#cli-flags"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "stem_ru": "На прошлой неделе, отслеживая ошибку округления, вы назвали сессию Claude Code `billing-audit` с помощью `/rename`. С тех пор вы запускали в том же репозитории несколько других сессий. Какая команда снова открывает саму эту сессию, чтобы ваши следующие промпты продолжали её?",
    "options_ru": {
     "A": "`claude --continue`",
-    "B": "`claude -n billing-audit`",
+    "B": "`claude --continue --fork-session`",
     "C": "`claude --resume billing-audit --fork-session`",
     "D": "`claude --resume billing-audit`"
    },
    "why_ru": {
     "A": "`--continue` снова открывает самую недавнюю сессию в текущем каталоге и не принимает имени сессии. С тех пор в этом репозитории запускалось несколько других сессий, поэтому он открывает последнюю из них, а не `billing-audit`.",
-    "B": "`-n` задаёт отображаемое имя запускаемой сессии. Команда открывает новый пустой разговор с именем `billing-audit`; прежнее расследование и его история не загружаются.",
-    "C": "С `--fork-session` возобновление (resume) создаёт новый ID сессии, которая начинается с копии истории. Следующие промпты попали бы в эту копию, а сама сессия `billing-audit` осталась бы такой, какой была на прошлой неделе.",
+    "B": "Если добавить `--fork-session` к `--continue`, самая недавняя сессия копируется в новый ID сессии. Это двойной промах: копия начинается с одной из более поздних сессий, а не с `billing-audit`, и ваши промпты попадают в копию, а не в саму сессию.",
+    "C": "С `--fork-session` возобновление (resume) создаёт новый ID сессии, которая начинается с копии истории. Ваши следующие промпты попали бы в эту копию, а сама сессия `billing-audit` осталась бы такой, какой была на прошлой неделе.",
     "D": "Имя, заданное через `/rename` или `-n`, служит идентификатором для возобновления (resume): `claude --resume <name>` загружает именно эту сессию с её сообщениями, вызовами инструментов и результатами, сколько бы других сессий ни запускалось после неё."
    }
   },
@@ -448,7 +448,7 @@
   },
   {
    "id": "q0269",
-   "v": 1,
+   "v": 2,
    "domain": "D1",
    "ts": "1.7",
    "objective": "O3",
@@ -459,45 +459,47 @@
    "difficulty": 2,
    "stem": "On Monday, in a Claude Code session named `checkout-trace`, Claude read about forty files and mapped how the checkout flow computes discounts. Overnight a teammate's pull request changed `discount_rules.py` and `cart_totals.py`; nothing else was touched. On Tuesday you want Claude to plan a fix on top of Monday's analysis. What is the most effective way to continue?",
    "options": {
-    "A": "Resume `checkout-trace` and have Claude plan the fix from Monday's analysis",
-    "B": "Start a new session and have Claude map the checkout flow from the current code",
-    "C": "Start a new session with a summary of Monday's conclusions that names the two changed files",
-    "D": "Resume `checkout-trace`, name the two changed files and ask Claude to re-read them first"
+    "A": "Branch `checkout-trace` with `--fork-session` and have Claude plan the fix in the copy",
+    "B": "Have the Explore subagent map the checkout flow again from the current code",
+    "C": "Start a new session with a summary of Monday's conclusions that names the changed files",
+    "D": "Resume `checkout-trace`, name the changed files and ask Claude to re-read them first"
    },
    "key": [
     "D"
    ],
    "why": {
-    "A": "A resumed session brings back Monday's tool results, including the old contents of the two files. Nothing in that history says they changed, so the plan may rest on discount logic that the pull request has replaced.",
-    "B": "A fresh session has none of Monday's findings and must read all forty files again. Thirty-eight of them are unchanged, so nearly all of that work repeats what the named session already holds.",
+    "A": "A branch starts from a copy of the history, Monday's reads of the two files included, and leaves `checkout-trace` intact. Nothing in the copy says those files changed, so the plan may rest on discount logic the pull request replaced.",
+    "B": "The Explore subagent reads code in its own context and returns a summary. Mapping the whole flow again repeats the reading of thirty-eight unchanged files, and what comes back is a summary rather than the detailed reads the named session already holds.",
     "C": "A summary fits when most earlier tool results are outdated. Here two files of forty changed: a new session drops the detailed reads of the other thirty-eight, and Claude has to read many of them again to plan the fix.",
     "D": "Resuming restores the still-valid analysis of thirty-eight files. Nothing in the restored history marks the two files as changed, so naming them directs a targeted re-read and lets Claude correct just the conclusions that depended on them."
    },
    "traps": {
-    "A": "«устаревшие результаты в контексте (stale tool results)»: в истории старое содержимое двух файлов, и ничто не помечает их как изменённые",
-    "B": "«повтор уже сделанной работы (full re-exploration)»: тридцать восемь файлов из сорока не менялись",
+    "A": "«устаревшие результаты в контексте (stale tool results)»: ветка (fork) копирует историю со старым содержимым двух файлов, и ничто не помечает их как изменённые",
+    "B": "«повтор уже сделанной работы (full re-exploration)»: субагент заново читает тридцать восемь неизменившихся файлов и возвращает лишь сводку",
     "C": "«сводка при почти целом контексте (fresh start when prior context is mostly valid)»: подробности по тридцати восьми неизменившимся файлам теряются, хотя устарели только два"
    },
-   "rule_ru": "Прежний контекст в основном верен (prior context mostly valid) — сессию возобновляют (`--resume <имя>`) и первым сообщением называют изменённые файлы: агент перечитывает только их (targeted re-analysis). В истории остаются старые результаты чтения, и о чужих правках в прочитанных файлах агент не узнает, пока ему не скажут или он сам не перечитает файл; новая сессия повторила бы почти всю работу.",
+   "rule_ru": "Прежний контекст в основном верен (prior context mostly valid) — сессию возобновляют (`--resume <имя>`) и первым сообщением называют изменённые файлы: агент перечитывает только их (targeted re-analysis). В истории остаются старые результаты чтения, и о чужих правках в прочитанных файлах агент не узнает, пока ему не скажут или он сам не перечитает файл. Ветка (`--fork-session`) копирует ту же историю, а новая сессия или повторное исследование субагентом повторили бы почти всю работу.",
    "trap": "«устаревшие результаты в контексте (stale tool results)»",
    "sources": [
     "https://code.claude.com/docs/en/sessions#what-a-resumed-session-restores",
+    "https://code.claude.com/docs/en/sessions#branch-a-session",
+    "https://code.claude.com/docs/en/sub-agents#built-in-subagents",
     "https://code.claude.com/docs/en/agent-sdk/sessions#resume-by-id",
     "https://code.claude.com/docs/en/common-workflows#work-in-notes-and-non-code-folders",
     "https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts#reminders-claude-code-adds-to-the-conversation"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "stem_ru": "В понедельник в сессии Claude Code с именем `checkout-trace` Claude прочитал около сорока файлов и составил карту того, как процесс оформления заказа вычисляет скидки. За ночь пул-реквест коллеги изменил `discount_rules.py` и `cart_totals.py`; больше ничего не затронуто. Во вторник вы хотите, чтобы Claude спланировал исправление, опираясь на анализ, сделанный в понедельник. Как эффективнее всего продолжить?",
    "options_ru": {
-    "A": "Возобновить `checkout-trace` и поручить Claude спланировать исправление по анализу, сделанному в понедельник",
-    "B": "Начать новую сессию и поручить Claude составить карту процесса оформления заказа по текущему коду",
-    "C": "Начать новую сессию со сводкой выводов, сделанных в понедельник, в которой названы два изменённых файла",
-    "D": "Возобновить `checkout-trace`, назвать два изменённых файла и попросить Claude сначала перечитать их"
+    "A": "Создать ветку от `checkout-trace` с помощью `--fork-session` и поручить Claude спланировать исправление в копии",
+    "B": "Поручить субагенту Explore заново составить карту процесса оформления заказа по текущему коду",
+    "C": "Начать новую сессию со сводкой выводов, сделанных в понедельник, в которой названы изменённые файлы",
+    "D": "Возобновить `checkout-trace`, назвать изменённые файлы и попросить Claude сначала перечитать их"
    },
    "why_ru": {
-    "A": "Возобновлённая сессия возвращает результаты инструментов, полученные в понедельник, включая старое (stale) содержимое двух файлов. Ничто в этой истории не говорит, что они изменились, поэтому план может опираться на логику скидок, которую пул-реквест уже заменил.",
-    "B": "В новой сессии нет ничего из найденного в понедельник, и ей придётся заново читать все сорок файлов. Тридцать восемь из них не изменились, так что почти вся эта работа повторяет то, что уже хранится в именованной сессии.",
+    "A": "Ветка (fork) начинается с копии истории, включая результаты чтения этих двух файлов, полученные в понедельник, и оставляет `checkout-trace` нетронутой. Ничто в копии не говорит, что эти файлы изменились, поэтому план может опираться на логику скидок, которую заменил пул-реквест.",
+    "B": "Субагент Explore читает код в собственном контексте и возвращает сводку. Если заново составлять карту всего процесса, придётся снова прочитать тридцать восемь неизменившихся файлов, и вернётся сводка вместо подробных результатов чтения, которые уже хранит именованная сессия.",
     "C": "Сводка уместна, когда большинство прежних результатов инструментов устарело. Здесь изменились два файла из сорока: новая сессия теряет подробные результаты чтения остальных тридцати восьми, и Claude приходится перечитывать многие из них, чтобы спланировать исправление.",
     "D": "Возобновление (resume) восстанавливает всё ещё верный анализ тридцати восьми файлов. Ничто в восстановленной истории не помечает два файла как изменённые, поэтому, назвав их, вы направляете точечное перечитывание и даёте Claude исправить только те выводы, которые от них зависели."
    }

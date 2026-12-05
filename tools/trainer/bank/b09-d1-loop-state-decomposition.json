@@ -657,7 +657,7 @@
   },
   {
    "id": "q0234",
-   "v": 2,
+   "v": 3,
    "domain": "D1",
    "ts": "1.1",
    "objective": "O7",
@@ -668,7 +668,7 @@
    "stem": "A codebase-exploration agent runs on the Messages API with a hand-written loop that executes each requested `Grep` call. Logs show that every request's `messages` array holds the engineer's question, the text of Claude's earlier responses, and 'Continue' user messages. Claude keeps requesting the identical `Grep` call. Which change fixes this?",
    "options": {
     "A": "Append each full response, then a `user` message holding the `tool_result` blocks",
-    "B": "Send each response's `content` back as the last message, with no new `user` turn",
+    "B": "Add `strict: true` to the `Grep` tool definition and tighten its `input_schema`",
     "C": "Trim each tool output to the matching lines before it is added to `messages`",
     "D": "Have code end the loop when a tool call repeats one made earlier in the run"
    },
@@ -677,35 +677,35 @@
    ],
    "why": {
     "A": "Claude sees only what the request contains. With no `tool_use` blocks and no `tool_result` blocks in `messages`, no search appears to have happened, so Claude asks again. The loop must append the whole assistant content and the results.",
-    "B": "Sending the response back with no `user` message after it is how a `pause_turn` from server tools is resumed. `Grep` runs in your code, and the API rejects a `tool_use` block that is not followed by its `tool_result` block.",
+    "B": "Strict tool use makes each `Grep` input follow its `input_schema`, and these calls are already valid and identical. The loop still drops every `tool_use` block and its output from `messages`, so Claude sees a conversation without any search.",
     "C": "Trimming reduces what a tool result costs once it is in the history. This loop adds no tool results to `messages` at all, so there is nothing to trim and Claude still sees a conversation without any search.",
     "D": "A guard that ends the loop on a repeated call stops a runaway agent but fixes nothing here. Claude has never seen a result, because the loop drops every `tool_use` block and output, so the run would just end without any findings."
    },
    "traps": {
-    "B": "«не тот протокол продолжения (wrong continuation pattern)»: так продолжают `pause_turn` серверных инструментов, а клиентскому `tool_use` нужен `tool_result`",
+    "B": "«строгая схема вместо истории (strict schema instead of the missing history)»: `strict: true` делает входные данные вызова допустимыми по схеме, но не возвращает в `messages` вызовы и результаты, которых Claude не видит",
     "C": "«решает другую проблему (solves a different problem)»: обрезать нечего — результаты вообще не попадают в историю",
     "D": "«лечит симптом, а не причину (treats the symptom, not the cause)»: остановка на повторе не возвращает в историю результаты, которых Claude так и не увидел"
    },
-   "rule_ru": "История цикла — целиком: ответ `assistant` с блоками `tool_use` без изменений и следом сообщение `user` с блоками `tool_result` (тот же `tool_use_id`). API по умолчанию не хранит состояние (stateless): чего нет в `messages`, того для Claude не было, и он повторяет вызов. Ответ без нового сообщения `user` отправляют только при `pause_turn` серверных инструментов.",
+   "rule_ru": "История цикла — целиком: ответ `assistant` с блоками `tool_use` без изменений и следом сообщение `user` с блоками `tool_result` (тот же `tool_use_id`). API по умолчанию не хранит состояние (stateless): чего нет в `messages`, того для Claude не было, и он повторяет вызов. Ни `strict: true` в определении инструмента, ни остановка цикла на повторе эту дыру в истории не закрывают.",
    "trap": "«лечит симптом, а не причину (treats the symptom, not the cause)»",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-results-from-client-tools",
     "https://platform.claude.com/docs/en/build-with-claude/working-with-messages#multiple-conversational-turns",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/build-a-tool-using-agent#ring-2-the-agentic-loop",
-    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#pause-turn"
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use#how-it-works"
    ],
    "created": "2026-12-04",
    "updated": "2026-12-05",
    "stem_ru": "Агент для исследования кодовой базы работает на Messages API с написанным вручную циклом, который выполняет каждый запрошенный вызов `Grep`. Логи показывают, что массив `messages` каждого запроса содержит вопрос инженера, текст предыдущих ответов Claude и сообщения user с текстом «Continue». Claude раз за разом запрашивает один и тот же вызов `Grep`. Какое изменение это исправляет?",
    "options_ru": {
     "A": "Добавлять каждый ответ целиком, затем сообщение `user` с блоками `tool_result`",
-    "B": "Отправлять `content` каждого ответа обратно последним сообщением, без нового хода `user`",
+    "B": "Добавить `strict: true` в определение инструмента `Grep` и ужесточить его `input_schema`",
     "C": "Обрезать каждый вывод инструмента до совпавших строк, прежде чем он попадёт в `messages`",
     "D": "Пусть код завершает цикл, когда вызов инструмента повторяет сделанный ранее в этом прогоне"
    },
    "why_ru": {
     "A": "Claude видит только то, что содержит запрос. Когда в `messages` нет ни блоков `tool_use`, ни блоков `tool_result`, всё выглядит так, будто никакого поиска не было, и Claude запрашивает его снова. Цикл должен добавлять всё содержимое ответа assistant и результаты.",
-    "B": "Отправка ответа обратно без сообщения `user` после него — это способ возобновить ход после `pause_turn` у серверных инструментов. `Grep` же выполняется в вашем коде, а API отклоняет блок `tool_use`, за которым не следует его блок `tool_result`.",
+    "B": "Строгий режим вызова инструментов (strict tool use) заставляет входные данные каждого вызова `Grep` соответствовать его `input_schema`, а эти вызовы и так допустимы и одинаковы. Цикл по-прежнему выбрасывает из `messages` каждый блок `tool_use` вместе с выводом вызова, поэтому Claude видит разговор без единого поиска.",
     "C": "Обрезка уменьшает стоимость результата инструмента, когда он уже в истории. Этот цикл вообще не добавляет результаты инструментов в `messages`, так что обрезать нечего, а Claude по-прежнему видит разговор без единого поиска.",
     "D": "Предохранитель, который завершает цикл при повторном вызове, останавливает зациклившегося агента, но здесь ничего не исправляет. Claude ни разу не видел результата, потому что цикл отбрасывает каждый блок `tool_use` и каждый вывод, так что прогон просто закончился бы без каких-либо находок."
    }

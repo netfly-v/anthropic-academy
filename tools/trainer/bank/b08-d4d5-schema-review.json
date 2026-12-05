@@ -567,7 +567,7 @@
   },
   {
    "id": "q0211",
-   "v": 2,
+   "v": 3,
    "domain": "D5",
    "ts": "5.5",
    "objective": "O27",
@@ -578,27 +578,27 @@
    "difficulty": 2,
    "stem": "A research system extracts numeric findings from journal articles (85% of volume), preprints (10%) and conference posters (5%). High-confidence findings enter the database unreviewed, and each week an analyst checks a simple random sample of 100 of them. Poster errors keep surfacing months later. How should the check change?",
    "options": {
-    "A": "Draw a fixed number of accepted findings for each extracted field every week",
+    "A": "Report the weekly error rate of the 100 findings with a 95% confidence interval",
     "B": "Draw a fixed number of accepted findings from each source type every week",
-    "C": "Draw the weekly sample from accepted findings just above the confidence threshold",
-    "D": "Draw the weekly sample as 200 random accepted findings instead of 100"
+    "C": "Limit the weekly sample to accepted findings just above the confidence threshold",
+    "D": "Raise the weekly sample from 100 to 200 accepted findings"
    },
    "key": [
     "B"
    ],
    "why": {
-    "A": "Stratifying by field helps when errors gather in one field across every source. Within each field, posters are still about one finding in twenty, so they keep getting a handful of checks and their errors still surface months later.",
+    "A": "A confidence interval says how precise the overall error rate is. Posters are about five of the 100 findings, so their errors barely move that rate, and one figure for all sources hides the segment where the errors sit.",
     "B": "A simple random sample mirrors the volume, so posters get about five checks a week and their errors stay invisible. A fixed quota per source type gives every stratum, the rare one included, enough checked findings to measure its error rate.",
-    "C": "Findings just above the threshold show whether the threshold is set right. Poster errors are not confined to that band, and posters remain about one in twenty of what is drawn, so the rare source still gets almost no checks.",
+    "C": "Findings just above the threshold show whether the threshold is set right. Poster errors made with higher confidence never enter that band, and the band is not drawn by source type, so nothing gives posters enough checks to measure their error rate.",
     "D": "At 5% of volume, posters get about ten of 200 random picks, still too few to see their error rate move, while most of the doubled effort goes to articles that were already well covered."
    },
    "traps": {
-    "A": "«не тот разрез (wrong stratification dimension)»: слои по полю, а ошибки собраны в типе источника — постеров в каждом слое по-прежнему горстка",
-    "C": "«проверка у порога вместо слоя (threshold band instead of stratum)»: выборка у порога проверяет сам порог, а редкий тип источника туда почти не попадает",
+    "A": "«общая цифра вместо сегмента (aggregate metric instead of segment)»: одна доля ошибок на все источники — постеров в выборке около пяти, и их ошибки в общей цифре не видны",
+    "C": "«проверка у порога вместо слоя (threshold band instead of stratum)»: выборка у порога проверяет сам порог; уверенные ошибки в постерах выше него туда не попадают, а квоты на тип источника нет",
     "D": "«больше данных вместо стратификации (bigger sample instead of stratifying)»: редкий тип всё равно получает горстку проверок"
    },
-   "rule_ru": "Простая случайная выборка (simple random sampling) повторяет доли потока: редкий тип документа получает горстку проверок. Стратифицированная выборка (stratified sampling) берёт заданный минимум из каждого слоя того разреза, где прячутся ошибки (здесь тип источника), — и доля ошибок видна в каждом, включая редкий. Удвоенная случайная выборка, слои по другому признаку и проверка у порога редкий слой не покрывают.",
-   "trap": "«больше данных вместо стратификации (bigger sample instead of stratifying)»",
+   "rule_ru": "Простая случайная выборка (simple random sampling) повторяет доли потока: редкий тип документа получает горстку проверок. Стратифицированная выборка (stratified sampling) берёт заданный минимум из каждого слоя того разреза, где прячутся ошибки (здесь тип источника), — и доля ошибок видна в каждом, включая редкий. Удвоенная случайная выборка и проверка у порога редкий слой не покрывают, а общая доля ошибок, даже с доверительным интервалом, его прячет (aggregate metric).",
+   "trap": "«общая цифра вместо сегмента (aggregate metric instead of segment)»",
    "sources": [
     "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#eval-design-principles",
     "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#establish-success-criteria",
@@ -608,15 +608,15 @@
    "updated": "2026-12-05",
    "stem_ru": "Исследовательская система извлекает числовые результаты из журнальных статей (85% объёма), препринтов (10%) и постеров с конференций (5%). Результаты с высокой уверенностью попадают в базу данных без проверки, и каждую неделю аналитик проверяет простую случайную выборку (simple random sample) из 100 таких результатов. Ошибки в результатах из постеров продолжают всплывать спустя месяцы. Как следует изменить проверку?",
    "options_ru": {
-    "A": "Каждую неделю отбирать фиксированное число принятых результатов по каждому извлекаемому полю",
+    "A": "Указывать в отчёте еженедельную долю ошибок среди 100 результатов с доверительным интервалом 95%",
     "B": "Каждую неделю отбирать фиксированное число принятых результатов из каждого типа источника",
-    "C": "Брать еженедельную выборку из принятых результатов с уверенностью чуть выше порога",
-    "D": "Брать в еженедельную выборку 200 случайных принятых результатов вместо 100"
+    "C": "Ограничить еженедельную выборку принятыми результатами с уверенностью чуть выше порога",
+    "D": "Увеличить еженедельную выборку со 100 до 200 принятых результатов"
    },
    "why_ru": {
-    "A": "Стратификация по полям помогает, когда ошибки скапливаются в одном поле во всех источниках. Внутри каждого поля на постеры по-прежнему приходится примерно один результат из двадцати, поэтому они так и получают лишь горстку проверок, а их ошибки всё так же всплывают спустя месяцы.",
+    "A": "Доверительный интервал показывает, насколько точна общая доля ошибок. Постеры — это около пяти из 100 результатов, поэтому их ошибки почти не сдвигают эту долю, а одна цифра на все источники (aggregate metric) скрывает сегмент, в котором сосредоточены ошибки.",
     "B": "Простая случайная выборка (simple random sample) повторяет доли объёма, поэтому на постеры приходится около пяти проверок в неделю, и их ошибки остаются невидимыми. Фиксированная квота на каждый тип источника даёт каждому слою (stratum), включая редкий, достаточно проверенных результатов, чтобы измерить долю ошибок в нём.",
-    "C": "Результаты чуть выше порога показывают, правильно ли выставлен порог. Ошибки в постерах не ограничены этим диапазоном, а постеры по-прежнему составляют около одного из двадцати отобранных результатов, поэтому редкий источник всё так же почти не проверяется.",
+    "C": "Результаты чуть выше порога показывают, правильно ли выставлен порог. Ошибки в результатах из постеров, допущенные с более высокой уверенностью, в этот диапазон никогда не попадают, а выборка из диапазона не разбита по типам источников, поэтому ничто не даёт постерам достаточно проверок, чтобы измерить долю ошибок в них.",
     "D": "При 5% объёма на постеры приходится около десяти из 200 случайно отобранных результатов — всё ещё слишком мало, чтобы заметить, как меняется доля ошибок в них, а большая часть удвоенных усилий уходит на статьи, которые и так были хорошо охвачены."
    }
   },
