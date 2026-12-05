@@ -57,7 +57,7 @@
   },
   {
    "id": "q0102",
-   "v": 1,
+   "v": 2,
    "domain": "D1",
    "ts": "1.1",
    "objective": "O1",
@@ -66,10 +66,10 @@
    "difficulty": 1,
    "stem": "An extraction pipeline sends each contract to Claude with a JSON schema for structured output and parses the reply into a record. For one long contract, the response arrives with `stop_reason: \"max_tokens\"`. What should the pipeline's code do first with this response?",
    "options": {
-    "A": "Skip parsing and retry the request with a larger output limit",
-    "B": "Parse the returned JSON and pass the record to the downstream system",
-    "C": "Queue the contract for manual data entry as a failed extraction",
-    "D": "Set `auto_continue: true` on the request and parse the merged reply"
+    "A": "Repeat the request with a larger output limit and parse the new result",
+    "B": "Parse the reply's JSON and pass the record to the downstream system",
+    "C": "Mark the contract as unresolved and queue it for manual data entry",
+    "D": "Append the reply as an `assistant` message and resend the history"
    },
    "key": [
     "A"
@@ -78,146 +78,148 @@
     "A": "`max_tokens` means generation stopped at the output limit, so the JSON may be incomplete and may not match the schema. The structured outputs guidance for this case is a retry with a higher `max_tokens` value.",
     "B": "Schema compliance is not guaranteed when the reply is cut off at the token limit: the JSON can stop mid-object. Parsing it either fails or yields a record with missing fields that reaches the downstream system unnoticed.",
     "C": "Manual entry is the fallback for documents the pipeline cannot process. Here the cause is known and fixable in code: the output limit was too small. Escalating before the documented retry hands people work the system can finish.",
-    "D": "The Messages API has no `auto_continue` request parameter, and nothing merges a truncated reply for you. The documented handling of a structured output cut off at the token limit is a new request with a higher `max_tokens`."
+    "D": "Sending the reply back as the last `assistant` message continues a `pause_turn`. After a reply cut off at the limit it would act as a prefill, which is incompatible with JSON outputs; the documented fix is a new request with a higher `max_tokens`."
    },
    "traps": {
     "B": "«обрезанный ответ принят за готовый (truncated output treated as complete)»: `max_tokens` — не `end_turn`",
     "C": "«остановиться вместо направить (stop instead of redirect)»: человеку отдают то, что чинится повтором с большим лимитом",
-    "D": "«механизм, которого нет (non-existent mechanism)»: параметра `auto_continue` в Messages API нет"
+    "D": "«решает другую проблему (solves a different problem)»: так продолжают `pause_turn`; после обрезанного ответа это предзаполнение (prefill), а с JSON outputs оно несовместимо"
    },
-   "rule_ru": "`max_tokens` — ответ обрезан по лимиту вывода (truncated): JSON может быть неполным и не соответствовать схеме. Не разбирать, а повторить запрос с большим `max_tokens`; человеку — только если и повтор не помог. Завершённый ответ — это `end_turn`.",
+   "rule_ru": "`max_tokens` — ответ обрезан по лимиту вывода (truncated): JSON может быть неполным и не соответствовать схеме. Не разбирать, а повторить запрос с большим `max_tokens`; человеку — только если и повтор не помог. Вернуть ответ сообщением assistant — так продолжают `pause_turn`, а не обрезанный ответ (с JSON outputs предзаполнение несовместимо). Завершённый ответ — это `end_turn`.",
    "trap": "«обрезанный ответ принят за готовый (truncated output treated as complete)»",
    "sources": [
     "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#invalid-outputs",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#feature-compatibility",
     "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#max-tokens",
-    "https://platform.claude.com/docs/en/api/messages/create"
+    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#pause-turn"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Пайплайн извлечения данных отправляет каждый договор в Claude с JSON-схемой для структурированного вывода (structured output) и разбирает ответ в запись. Для одного длинного договора ответ приходит с `stop_reason: \"max_tokens\"`. Что код пайплайна должен сделать с этим ответом в первую очередь?",
+   "updated": "2026-12-05",
+   "stem_ru": "Пайплайн извлечения данных отправляет каждый договор в Claude вместе с JSON-схемой для структурированного вывода (structured output) и разбирает ответ, превращая его в запись. Для одного длинного договора ответ приходит с `stop_reason: \"max_tokens\"`. Что код пайплайна должен в первую очередь сделать с этим ответом?",
    "options_ru": {
-    "A": "Пропустить разбор и повторить запрос с более высоким лимитом вывода",
-    "B": "Разобрать полученный JSON и передать запись в систему ниже по цепочке",
-    "C": "Поставить договор в очередь на ручной ввод данных как неудавшееся извлечение",
-    "D": "Задать в запросе `auto_continue: true` и разобрать объединённый ответ"
+    "A": "Повторить запрос с более высоким лимитом вывода и разобрать новый результат",
+    "B": "Разобрать JSON из ответа и передать запись в систему ниже по цепочке",
+    "C": "Пометить договор как нерешённый и поставить его в очередь на ручной ввод данных",
+    "D": "Добавить ответ как сообщение `assistant` и заново отправить историю"
    },
    "why_ru": {
-    "A": "`max_tokens` означает, что генерация остановилась на лимите вывода, поэтому JSON может быть неполным и может не соответствовать схеме. Рекомендация по структурированному выводу (structured outputs) для такого случая — повторить запрос с более высоким значением `max_tokens`.",
-    "B": "Когда ответ обрезан по лимиту токенов, соответствие схеме не гарантируется: JSON может оборваться посреди объекта. Его разбор либо завершится ошибкой, либо даст запись с пропущенными полями, которая незаметно попадёт в систему ниже по цепочке.",
-    "C": "Ручной ввод — запасной путь для документов, которые пайплайн обработать не может. Здесь причина известна и устраняется в коде: лимит вывода был слишком мал. Эскалация до описанного в документации повтора отдаёт людям работу, которую система может закончить сама.",
-    "D": "В Messages API нет параметра запроса `auto_continue`, и ничто не склеит обрезанный (truncated) ответ за вас. Описанная в документации обработка структурированного вывода, обрезанного по лимиту токенов, — новый запрос с более высоким `max_tokens`."
+    "A": "`max_tokens` означает, что генерация остановилась на лимите вывода, поэтому JSON может быть неполным и может не соответствовать схеме. Для такого случая руководство по структурированному выводу (structured outputs) рекомендует повторить запрос с более высоким значением `max_tokens`.",
+    "B": "Когда ответ обрезан по лимиту токенов, соответствие схеме не гарантируется: JSON может оборваться посреди объекта. Его разбор либо завершится ошибкой, либо даст запись с недостающими полями, которая незаметно попадёт в систему ниже по цепочке.",
+    "C": "Ручной ввод — запасной путь для документов, которые пайплайн не может обработать. Здесь причина известна и устраняется в коде: лимит вывода был слишком мал. Эскалация до повтора, описанного в документации, отдаёт людям работу, которую система может закончить сама.",
+    "D": "Отправкой ответа обратно в виде последнего сообщения `assistant` продолжают `pause_turn`. После ответа, обрезанного по лимиту, такое сообщение сработало бы как предзаполнение (prefill), а предзаполнение несовместимо с JSON-выводом (JSON outputs); исправление, описанное в документации, — новый запрос с более высоким `max_tokens`."
    }
   },
   {
    "id": "q0103",
-   "v": 1,
+   "v": 2,
    "domain": "D1",
    "ts": "1.4",
    "objective": "O1",
    "scenario": "support",
    "select": 1,
    "difficulty": 3,
-   "stem": "Your support agent runs on the Claude Agent SDK with `max_turns=20`. About 3% of sessions end with the result subtype `error_max_turns`: the customer receives no further message and no ticket is opened. Company policy says each conversation must finish with a resolution or a transfer to a human agent. Which change meets the policy?",
+   "stem": "Your support agent runs on the Claude Agent SDK with `max_turns=20`, the most the support budget allows per conversation. About 3% of sessions end with the result subtype `error_max_turns`: the customer receives no further message and nobody follows up. Policy says each conversation must finish with a resolution or a transfer to a human agent. Which change meets the policy within the budget?",
    "options": {
-    "A": "Add a system prompt rule telling the agent to call `escalate_to_human` as soon as it has used 15 of its 20 turns",
-    "B": "Replace the `max_turns` limit with a `max_budget_usd` cap sized for the longest sessions seen in production",
-    "C": "Check the result subtype in application code and, on any non-success outcome, resume the session with a higher limit",
-    "D": "Check the result subtype in application code and, on any non-success outcome, open a ticket for a human agent"
+    "A": "Hand the conversation to a person whenever the result subtype is anything but `success`",
+    "B": "Give the agent an `escalate_to_human` tool and describe in it which requests need a person",
+    "C": "Stream Claude's text to the customer with partial messages while the session runs",
+    "D": "Resume any session that does not end in `success`, and hand it to a person if the resumed run fails too"
    },
    "key": [
-    "D"
+    "A"
    ],
    "why": {
-    "A": "A prompt rule is a request the model may not follow: it does not reliably track its own turn count, and a session stuck in a loop is the least likely to comply. Endings by budget cap or crash stay uncovered.",
-    "B": "Swapping one cap for another changes which limit stops a session, not what happens next: a session that reaches the budget cap ends with `error_max_budget_usd`, again with no reply and no ticket. A cap is a safety net, not an outcome.",
-    "C": "Resuming with a higher limit is the documented way to continue a run that hit a cap, but it only moves the cap: a looping session reaches the new one, other error endings gain nothing, and no path leads to a human.",
-    "D": "The result subtype is the primary signal of how the loop ended; `error_max_turns` carries no final response. Application code reads it independently of the model, so each non-success result becomes a ticket. A process failure yields no result message and is caught as an exception."
+    "A": "The result subtype is the primary signal of how the loop ended, and `error_max_turns` carries no final response. Application code reads it independently of the model and spends no extra turns, so each non-success result, including a crash, reaches a person.",
+    "B": "A tool the agent has to choose to call helps only when it realises it is stuck while it still has turns. A run stopped by `max_turns` ends with no final response: after the cut-off the agent has no turn left to call it.",
+    "C": "Partial messages let the application show the customer text as Claude generates it: this changes what the customer sees during the session, not how it ends. A session stopped at the limit still finishes with neither a resolution nor a transfer.",
+    "D": "Resuming by session ID is the documented recovery from a limit, and the handoff would still reach a person. But the resumed run spends further turns on a conversation that has already used the 20 the budget allows, and a looping session simply loops again."
    },
    "traps": {
-    "A": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: модель не обязана считать круги и слушаться",
-    "B": "«решает другую проблему (solves a different problem)»: другой лимит меняет, на чём сессия оборвётся, а не что будет после обрыва",
-    "C": "«поднять лимит вместо обработки исхода (raising the cap instead of handling termination)»: возобновлённая сессия упрётся в новый лимит, пути к человеку нет"
+    "B": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: инструмент вызывает сама модель, а сессия, оборванная по лимиту, не получает хода, чтобы его вызвать",
+    "C": "«изменение только в подаче (presentation-only change)»: клиент видит текст по мере генерации, но сессия всё так же кончается без решения и без человека",
+    "D": "«не учтено ограничение условия (ignores the stated constraint)»: возобновлённый прогон тратит новые круги сверх бюджета разговора, а зациклившаяся сессия просто зациклится снова"
    },
-   "rule_ru": "Чем бы ни закончился цикл (`error_max_turns`, лимит бюджета, сбой), исход проверяет код оркестратора (orchestration layer) по `subtype` результата, а не промпт. Если каждая сессия обязана кончиться решением или человеком, всё, что не успех, уходит человеку (human escalation); возобновление с большим лимитом (resume) или другой лимит только отодвигают обрыв. Сбой процесса результата не даёт — его ловят как исключение.",
-   "trap": "«поднять лимит вместо обработки исхода (raising the cap instead of handling termination)»",
+   "rule_ru": "Чем бы ни закончился цикл (`error_max_turns`, лимит бюджета, сбой), исход проверяет код оркестратора (orchestration layer) по `subtype` результата: всё, что не `success`, уходит человеку (human escalation) — без лишних кругов и независимо от модели. Инструмент эскалации, который должна вызвать сама модель, не спасает сессию, оборванную по лимиту: хода у неё больше нет. Возобновление по ID (resume) годится, когда бюджет позволяет ещё круги; если лимит и есть бюджет, оно его превышает. Потоковый вывод (partial messages) меняет только то, что видит клиент. В одиночном вызове `query()` после ошибочного результата SDK выбрасывает исключение — его ловят, чтобы дойти до передачи человеку.",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
    "sources": [
     "https://code.claude.com/docs/en/agent-sdk/agent-loop#handle-the-result",
-    "https://code.claude.com/docs/en/agent-sdk/agent-loop#turns-and-budget",
     "https://code.claude.com/docs/en/agent-sdk/agent-loop#turns-and-messages",
-    "https://code.claude.com/docs/en/agent-sdk/sessions#resume-by-id"
+    "https://code.claude.com/docs/en/agent-sdk/sessions#resume-by-id",
+    "https://code.claude.com/docs/en/agent-sdk/streaming-output#enable-streaming-output"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Ваш агент поддержки работает на Claude Agent SDK с `max_turns=20`. Около 3% сессий заканчиваются с подтипом результата (result subtype) `error_max_turns`: клиент не получает больше ни одного сообщения, и тикет не открывается. Политика компании требует, чтобы каждый разговор завершался решением или передачей оператору-человеку. Какое изменение обеспечивает выполнение этой политики?",
+   "updated": "2026-12-05",
+   "stem_ru": "Ваш агент поддержки работает на Claude Agent SDK с `max_turns=20` — это максимум, который бюджет поддержки допускает на один разговор. Около 3% сессий заканчиваются с подтипом результата (result subtype) `error_max_turns`: клиент больше не получает ни одного сообщения, и дальше никто ничего не предпринимает. Политика требует, чтобы каждый разговор завершался решением или передачей оператору-человеку. Какое изменение обеспечивает соблюдение политики в рамках бюджета?",
    "options_ru": {
-    "A": "Добавить в системный промпт правило, предписывающее агенту вызвать `escalate_to_human`, как только он израсходует 15 из своих 20 кругов",
-    "B": "Заменить лимит `max_turns` ограничением `max_budget_usd`, рассчитанным на самые длинные сессии, которые наблюдались в продакшене",
-    "C": "Проверять подтип результата в коде приложения и при любом неуспешном исходе возобновлять сессию с более высоким лимитом",
-    "D": "Проверять подтип результата в коде приложения и при любом неуспешном исходе открывать тикет для оператора-человека"
+    "A": "Передавать разговор человеку всякий раз, когда подтип результата — любой, кроме `success`",
+    "B": "Дать агенту инструмент `escalate_to_human` и описать в нём, каким запросам нужен человек",
+    "C": "Передавать клиенту текст Claude потоком через частичные сообщения (partial messages), пока идёт сессия",
+    "D": "Возобновлять любую сессию, которая не завершилась с `success`, и передавать её человеку, если возобновлённый прогон тоже завершится неудачей"
    },
    "why_ru": {
-    "A": "Правило в промпте — это просьба, которую модель может и не выполнить: она ненадёжно отслеживает число собственных кругов, а сессия, застрявшая в цикле, послушается с наименьшей вероятностью. Завершения по лимиту бюджета или из-за аварийного сбоя остаются непокрытыми.",
-    "B": "Замена одного лимита другим меняет то, какое ограничение остановит сессию, а не то, что произойдёт дальше: сессия, достигшая лимита бюджета, заканчивается с `error_max_budget_usd` — снова без ответа и без тикета. Лимит — это страховка, а не исход.",
-    "C": "Возобновление (resume) с более высоким лимитом — описанный в документации способ продолжить прогон, упёршийся в лимит, но оно лишь отодвигает лимит: зациклившаяся сессия дойдёт и до нового, другим завершениям с ошибкой это ничего не даёт, и ни один путь не ведёт к человеку.",
-    "D": "Подтип результата (result subtype) — основной сигнал того, как закончился цикл; при `error_max_turns` финального ответа нет. Код приложения читает подтип независимо от модели, поэтому каждый неуспешный результат превращается в тикет. Сбой процесса не даёт сообщения с результатом и перехватывается как исключение."
+    "A": "Подтип результата (result subtype) — основной сигнал того, как закончился цикл, а `error_max_turns` приходит без финального ответа. Код приложения читает подтип независимо от модели и не тратит дополнительных кругов, поэтому каждый неуспешный результат, включая аварийный сбой, доходит до человека.",
+    "B": "Инструмент, который агент должен сам решить вызвать, помогает, только если агент понимает, что застрял, пока у него ещё остаются круги. Прогон, остановленный `max_turns`, заканчивается без финального ответа: после обрыва у агента не остаётся ни одного круга, чтобы вызвать этот инструмент.",
+    "C": "Частичные сообщения (partial messages) позволяют приложению показывать клиенту текст по мере того, как Claude его генерирует: это меняет то, что клиент видит во время сессии, а не то, чем она заканчивается. Сессия, остановленная на лимите, по-прежнему не завершается ни решением, ни передачей.",
+    "D": "Возобновление (resume) по ID сессии — описанный в документации способ восстановиться после лимита, и разговор всё равно попал бы к человеку. Но возобновлённый прогон тратит новые круги на разговор, который уже израсходовал 20 кругов, допустимых бюджетом, а зациклившаяся сессия просто зацикливается снова."
    }
   },
   {
    "id": "q0104",
-   "v": 1,
+   "v": 2,
    "domain": "D1",
    "ts": "1.4",
    "objective": "O1",
    "scenario": "support",
    "select": 1,
    "difficulty": 3,
-   "stem": "A support agent issues refunds that have already been approved. Its loop exits when `stop_reason` is `end_turn`, and the orchestrator then closes the ticket as resolved. An audit finds closed tickets in which `process_refund` returned an error and the agent's last message apologised and suggested trying again later. What should the orchestrator do before it closes a ticket?",
+   "stem": "A support agent built on the Claude Agent SDK issues refunds that are already approved; they reach the payments ledger only in the nightly settlement. The orchestrator closes each ticket as resolved when the session ends. An audit finds closed tickets in which `process_refund` returned an error and the agent's last reply apologised. Which check should the orchestrator require before closing a ticket, handing it to a human otherwise?",
    "options": {
-    "A": "Scan the agent's final message for apology or failure phrases, and hand off when one of them matches",
-    "B": "Check the recorded tool results for a successful `process_refund` or `escalate_to_human` result, and hand off if neither exists",
-    "C": "Check the session's `process_refund` call for the order ID and amount on the ticket, and hand off if they differ",
-    "D": "Check the recorded tool results for an error on any call in the session, and hand off if one is found"
+    "A": "The result's subtype is `success` and its `is_error` field is `false`",
+    "B": "The session's tool results include a successful `process_refund` call",
+    "C": "The payments ledger lists a refund for the ticket's order",
+    "D": "The result's `stop_reason` is `end_turn` rather than `max_tokens` or `refusal`"
    },
    "key": [
     "B"
    ],
    "why": {
-    "A": "Matching phrases in free text is an unreliable signal: the same failure can be worded in countless ways, and a successful reply may contain an apology too. Completion has to be read from structured state, not from wording.",
-    "B": "`end_turn` only says Claude finished its turn; after a tool error it may end by telling the user what happened. Recorded tool results are structured facts, so code can require a successful refund or an escalation before closing.",
-    "C": "Arguments show what the agent asked for, not what happened: a `process_refund` call can carry the right order and amount and still return an error, as in the audited tickets, and it passes this check. The outcome is in the recorded result.",
-    "D": "An error along the way is not the outcome: a failed call often succeeds on a retry within the same session. Handing off all of them sends resolved cases to humans, and a session that ends with no refund and no tool error still closes."
+    "A": "Subtype `success` with `is_error: false` rules out limits, refusals and API errors; it does not show that the refund went through. After a tool error Claude can end its turn by telling the customer what happened, and that session passes this check.",
+    "B": "The refund's outcome is recorded as a structured tool result in the session, available at closing time and independent of how Claude worded its reply. A failed call with no later success fails the check, and a call that succeeded on a retry passes.",
+    "C": "The ledger is the system of record, but refunds reach it only in the nightly settlement. At closing time it lists none of the day's refunds, so this check hands every ticket to a person, including those the agent resolved.",
+    "D": "`end_turn` means Claude finished its response, and an apology after a failed tool call is a finished response. The check catches truncated or refused replies, which these tickets were not, and lets the failed refunds close as before."
    },
    "traps": {
-    "A": "«разбор текста вместо структурного сигнала (parsing natural language signals)»: формулировки ненадёжны",
-    "C": "«вызов сделан — не значит выполнен (tool requested is not tool succeeded)»: проверены аргументы запроса, а не его результат",
-    "D": "«ошибка по ходу вместо итога (error along the way instead of the terminal state)»: сбой, исправленный повтором, — не повод для эскалации"
+    "A": "«исход цикла вместо исхода дела (loop termination instead of the business outcome)»: `success` значит «цикл закончился штатно», а не «возврат проведён»",
+    "C": "«не учтено ограничение условия (ignores the stated constraint)»: возвраты попадают в реестр только ночью, и проверка отдаст человеку каждый тикет",
+    "D": "«`end_turn` принят за решение (end_turn treated as resolution)»: извинение после ошибки инструмента — тоже законченный ответ"
    },
-   "rule_ru": "`end_turn` значит «модель закончила ход», а не «дело решено» (completed resolution). Перед закрытием код оркестратора сверяет структурный результат того действия, о котором просил клиент (здесь — успешный `process_refund`), или созданную эскалацию; нет ни того ни другого — передать человеку. Текст ответа, сам вызов инструмента и ошибка по ходу — не сигналы итога.",
-   "trap": "«разбор текста вместо структурного сигнала (parsing natural language signals)»",
+   "rule_ru": "Штатный конец цикла (`subtype: success`, `is_error: false`, `stop_reason: end_turn`) значит «модель закончила ответ», а не «дело сделано» (completed resolution): после ошибки инструмента Claude может закончить ход извинением. Перед закрытием код оркестратора проверяет структурный результат того действия, о котором просил клиент (здесь — успешный вызов `process_refund`), и без него передаёт человеку. Внешний источник правды годится для такой проверки, только если к моменту проверки он уже знает об исходе.",
+   "trap": "«исход цикла вместо исхода дела (loop termination instead of the business outcome)»",
    "sources": [
-    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#end-turn",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools"
+    "https://code.claude.com/docs/en/agent-sdk/agent-loop#handle-the-result",
+    "https://code.claude.com/docs/en/agent-sdk/agent-loop#message-types",
+    "https://code.claude.com/docs/en/agent-sdk/python#resultmessage"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Агент поддержки проводит возвраты средств, которые уже одобрены. Его цикл завершается, когда `stop_reason` равен `end_turn`, после чего оркестратор закрывает тикет как решённый. Аудит обнаруживает закрытые тикеты, в которых `process_refund` вернул ошибку, а последнее сообщение агента содержало извинение и предложение повторить попытку позже. Что оркестратор должен делать перед тем, как закрыть тикет?",
+   "updated": "2026-12-05",
+   "stem_ru": "Агент поддержки, построенный на Claude Agent SDK, оформляет возвраты, которые уже одобрены; в книгу учёта платежей (payments ledger) они попадают только при ночном расчёте. Оркестратор закрывает каждый тикет как решённый, когда сессия заканчивается. Аудит обнаруживает закрытые тикеты, в которых `process_refund` вернул ошибку, а в последнем ответе агент извинился. Какую проверку оркестратор должен требовать перед закрытием тикета, а иначе передавать тикет человеку?",
    "options_ru": {
-    "A": "Искать в финальном сообщении агента фразы извинения или фразы о неудаче и передавать человеку при совпадении с одной из них",
-    "B": "Проверять записанные результаты инструментов на успешный результат `process_refund` или `escalate_to_human` и передавать человеку, если нет ни того ни другого",
-    "C": "Сверять ID заказа и сумму в вызове `process_refund` этой сессии с указанными в тикете и передавать человеку, если они расходятся",
-    "D": "Проверять записанные результаты инструментов на ошибку в любом вызове сессии и передавать человеку, если такая найдена"
+    "A": "Подтип результата — `success`, а его поле `is_error` равно `false`",
+    "B": "Среди результатов инструментов в сессии есть успешный вызов `process_refund`",
+    "C": "В книге учёта платежей значится возврат по заказу из тикета",
+    "D": "`stop_reason` результата — `end_turn`, а не `max_tokens` или `refusal`"
    },
    "why_ru": {
-    "A": "Совпадение фраз в свободном тексте — ненадёжный сигнал: один и тот же сбой можно сформулировать бесчисленным множеством способов, а извинение может встретиться и в успешном ответе. Завершённость нужно определять по структурированному состоянию (structured state), а не по формулировкам.",
-    "B": "`end_turn` говорит лишь о том, что Claude закончил свой ход; после ошибки инструмента он может завершить ход, рассказав пользователю, что произошло. Записанные результаты инструментов — структурированные факты, поэтому код может требовать успешного возврата или эскалации перед закрытием.",
-    "C": "Аргументы показывают, что агент запросил, а не что произошло: вызов `process_refund` может содержать верные заказ и сумму и всё равно вернуть ошибку, как в тикетах из аудита, — и эту проверку он проходит. Исход — в записанном результате.",
-    "D": "Ошибка по ходу работы — ещё не исход: неудавшийся вызов часто проходит при повторе в той же сессии. Передавать человеку все такие случаи — значит отправлять людям решённые обращения, а сессия, которая закончилась без возврата и без ошибки инструмента, по-прежнему закрывается."
+    "A": "Подтип `success` при `is_error: false` исключает лимиты, отказы и ошибки API, но не показывает, что возврат прошёл. После ошибки инструмента Claude может завершить свой ход, рассказав клиенту, что произошло, и такая сессия эту проверку проходит.",
+    "B": "Исход возврата записан в сессии как структурированный результат инструмента: он доступен в момент закрытия и не зависит от того, как Claude сформулировал свой ответ. Неудавшийся вызов, за которым не последовало успешного, проверку не проходит, а вызов, успешный при повторе, проходит.",
+    "C": "Книга учёта — основной источник достоверных данных (system of record), но возвраты попадают в неё только при ночном расчёте. В момент закрытия в ней нет ни одного возврата за этот день, поэтому такая проверка передаёт человеку каждый тикет, в том числе решённые агентом.",
+    "D": "`end_turn` означает, что Claude закончил свой ответ, а извинение после неудавшегося вызова инструмента — это законченный ответ. Проверка ловит обрезанные ответы и отказы — а в этих тикетах не было ни того, ни другого — и пропускает неудавшиеся возвраты к закрытию, как и раньше."
    }
   },
   {
    "id": "q0105",
-   "v": 1,
+   "v": 2,
    "domain": "D1",
    "ts": "1.4",
    "objective": "O1",
@@ -226,208 +228,213 @@
    "difficulty": 2,
    "stem": "A developer-productivity agent built on the Claude Agent SDK must leave either a finished change summary or a ticket for an engineer after each run, including runs cut short by the turn limit. Where should the check on how a run ended be implemented?",
    "options": {
-    "A": "In the application code that handles the `ResultMessage`",
-    "B": "In the agent's system prompt, as a standing instruction",
-    "C": "In a `PostToolUse` hook with a matcher for every tool",
-    "D": "In the application code that handles each `AssistantMessage`"
+    "A": "In the application code that handles each `AssistantMessage`",
+    "B": "In a `Stop` hook callback registered in the agent's options",
+    "C": "In a `PostToolUse` hook callback with matcher `Edit|Write`",
+    "D": "In the application code that handles the `ResultMessage`"
    },
    "key": [
-    "A"
+    "D"
    ],
    "why": {
-    "A": "The `ResultMessage` marks the end of the loop, and its `subtype` tells whether the run succeeded or hit a limit. Application code reading it acts independently of the model and can open the ticket for each non-success ending.",
-    "B": "An instruction in the prompt takes effect only if the model reaches a final turn and chooses to follow it. A run stopped by the turn limit produces no final response, so the instruction has nothing to act on.",
-    "C": "`PostToolUse` fires after an individual tool returns and sees that tool's result, not the end of the run. It cannot tell which call is the last one, and it reports nothing about the limit being hit.",
-    "D": "An `AssistantMessage` is emitted for each content block of Claude's responses, so a handler there sees the steps of the run but not its ending. A run stopped by the turn limit has no final response; only the result message reports the limit."
+    "A": "An `AssistantMessage` is emitted for each content block of Claude's responses, so a handler here sees the steps of the run, not its end. A run stopped by the turn limit has no final response; only the result message reports the limit.",
+    "B": "A `Stop` hook runs when the agent finishes responding and is a common place to validate a result. The SDK warns that hooks may not fire when the agent hits the `max_turns` limit, so the runs the requirement names can end without this check running.",
+    "C": "`PostToolUse` with this matcher runs after each file edit and sees only that tool call. It suits checking edits as they happen, not how the run ended: reaching the turn limit is not a tool event, so nothing here reports it.",
+    "D": "The `ResultMessage` marks the end of the loop, and its `subtype` says whether the run succeeded or hit a limit such as `error_max_turns`. Application code reading it acts independently of the model and can attach the summary or open the ticket for each ending."
    },
    "traps": {
-    "B": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: оборванный прогон до инструкции не доходит",
-    "C": "«хук как универсальная гарантия (hook as a cure-all)»: `PostToolUse` видит результат одного вызова, а не конец прогона",
-    "D": "«правильное место, не то сообщение (right layer, wrong message)»: `AssistantMessage` приходит на каждом шаге, а об обрыве по лимиту сообщает только `ResultMessage`"
+    "A": "«правильное место, не то сообщение (right layer, wrong message)»: `AssistantMessage` показывает шаги прогона, а у прогона, оборванного по лимиту, финального ответа нет — об обрыве сообщает только `ResultMessage`",
+    "B": "«хук как универсальная гарантия (hook as a cure-all)»: при обрыве по лимиту `max_turns` хуки могут не сработать",
+    "C": "«не то событие (wrong event)»: `PostToolUse` срабатывает после отдельной правки, а достижение лимита кругов — не событие инструмента"
    },
-   "rule_ru": "Как закончился прогон, проверяет код приложения по итоговому сообщению (`ResultMessage`, поле `subtype`): успех — отдать результат, любой другой исход — тикет человеку. `AssistantMessage` приходит на каждом шаге, хук `PostToolUse` — после каждого вызова инструмента: конца прогона они не видят; промпт — только просьба.",
+   "rule_ru": "Как закончился прогон, проверяет код приложения по итоговому сообщению (`ResultMessage`, поле `subtype`): успех — отдать результат, любой другой исход — тикет человеку. Хуки при достижении `max_turns` могут не сработать. У каждого места своя задача: `Stop` — проверить результат, когда агент закончил отвечать; `PostToolUse` — проверить каждую правку; `AssistantMessage` — шаги прогона. У прогона, оборванного по лимиту, финального ответа нет.",
    "trap": "«хук как универсальная гарантия (hook as a cure-all)»",
    "sources": [
     "https://code.claude.com/docs/en/agent-sdk/agent-loop#message-types",
     "https://code.claude.com/docs/en/agent-sdk/agent-loop#handle-the-result",
-    "https://code.claude.com/docs/en/agent-sdk/agent-loop#hooks"
+    "https://code.claude.com/docs/en/agent-sdk/agent-loop#turns-and-messages",
+    "https://code.claude.com/docs/en/agent-sdk/agent-loop#hooks",
+    "https://code.claude.com/docs/en/agent-sdk/hooks#available-hooks",
+    "https://code.claude.com/docs/en/agent-sdk/hooks#hook-not-firing"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Агент продуктивности разработчиков, построенный на Claude Agent SDK, после каждого прогона должен оставлять либо готовую сводку изменений, либо тикет для инженера — в том числе после прогонов, оборванных лимитом кругов (turn limit). Где следует реализовать проверку того, как закончился прогон?",
+   "updated": "2026-12-05",
+   "stem_ru": "Агент продуктивности разработчиков, построенный на Claude Agent SDK, после каждого прогона должен оставлять либо готовую сводку изменений, либо тикет для инженера, в том числе после прогонов, оборванных лимитом кругов (turn limit). Где следует реализовать проверку того, как закончился прогон?",
    "options_ru": {
-    "A": "В коде приложения, который обрабатывает `ResultMessage`",
-    "B": "В системном промпте агента, в виде постоянной инструкции",
-    "C": "В хуке `PostToolUse` с matcher для каждого инструмента",
-    "D": "В коде приложения, который обрабатывает каждое `AssistantMessage`"
+    "A": "В коде приложения, который обрабатывает каждое `AssistantMessage`",
+    "B": "В callback-функции хука `Stop`, зарегистрированной в параметрах агента",
+    "C": "В callback-функции хука `PostToolUse` с matcher `Edit|Write`",
+    "D": "В коде приложения, который обрабатывает `ResultMessage`"
    },
    "why_ru": {
-    "A": "`ResultMessage` отмечает конец цикла, а его `subtype` сообщает, завершился ли прогон успешно или упёрся в лимит. Код приложения, который читает это сообщение, действует независимо от модели и может открыть тикет при каждом неуспешном завершении.",
-    "B": "Инструкция в промпте срабатывает, только если модель доходит до финального круга и решает ей последовать. Прогон, остановленный лимитом кругов (turn limit), не даёт финального ответа, поэтому инструкции не на чем сработать.",
-    "C": "`PostToolUse` срабатывает после того, как отдельный инструмент вернул результат, и видит результат этого инструмента, а не конец прогона. Он не может определить, какой вызов последний, и ничего не сообщает о том, что достигнут лимит.",
-    "D": "`AssistantMessage` выдаётся для каждого блока содержимого в ответах Claude, поэтому обработчик в этом месте видит шаги прогона, но не его завершение. У прогона, остановленного лимитом кругов (turn limit), нет финального ответа; о лимите сообщает только сообщение с результатом."
+    "A": "`AssistantMessage` выдаётся для каждого блока содержимого в ответах Claude, поэтому обработчик здесь видит шаги прогона, а не его конец. У прогона, остановленного лимитом кругов (turn limit), нет финального ответа; о лимите сообщает только сообщение с результатом.",
+    "B": "Хук `Stop` срабатывает, когда агент заканчивает отвечать, и это обычное место для проверки результата. Однако SDK предупреждает, что хуки могут не сработать, когда агент упирается в лимит `max_turns`, поэтому прогоны, названные в требовании, могут закончиться, а эта проверка так и не выполнится.",
+    "C": "`PostToolUse` с таким matcher срабатывает после каждой правки файла и видит только этот вызов инструмента. Он подходит для проверки правок по мере их внесения, а не того, как закончился прогон: достижение лимита кругов — не событие инструмента, поэтому здесь о нём ничего не сообщается.",
+    "D": "`ResultMessage` отмечает конец цикла, а его `subtype` сообщает, завершился ли прогон успешно или упёрся в лимит, например `error_max_turns`. Код приложения, который читает это сообщение, действует независимо от модели и при любом варианте завершения может приложить сводку или открыть тикет."
    }
   },
   {
    "id": "q0106",
-   "v": 1,
+   "v": 2,
    "domain": "D1",
    "ts": "1.4",
    "objective": "O1",
    "scenario": "ci",
    "select": 1,
    "difficulty": 2,
-   "stem": "A CI job runs `claude -p` to review each pull request and posts the findings as a comment. When the job's 10-minute timeout kills the process, no comment is posted, and the merge gate reads a missing comment as a clean review. Which change closes this gap?",
+   "stem": "A CI job runs `claude -p` to review each pull request and posts the findings as a comment. On the largest pull requests, the job's 10-minute timeout kills the process, no comment is posted, and the merge gate reads the missing comment as a clean review. Which change closes this gap?",
    "options": {
-    "A": "Pass `--on-timeout comment` to `claude -p` in the review job's command",
-    "B": "Block the merge and send the pull request to a human reviewer when the diff exceeds 500 changed lines",
-    "C": "Block the merge and send the pull request to a human reviewer when the run produced no result",
-    "D": "Re-run the review job automatically, up to three times, whenever no comment has appeared"
+    "A": "Block the merge and request a human review whenever a finding is rated high severity",
+    "B": "Block the merge and request a human review whenever the review run ends without a result",
+    "C": "Have Claude write findings to a file as it goes, and post that file when the job is done",
+    "D": "Split the review into separate `claude -p` runs, one for each changed directory"
    },
    "key": [
-    "C"
+    "B"
    ],
    "why": {
-    "A": "Claude Code has no such flag. After the timeout signal the model gets no further turn in which to post anything (only `SessionEnd` hooks still run), and nothing changes how the gate reads a missing comment.",
-    "B": "Diff size is a guess at which runs will time out, not a check of what happened. A smaller pull request whose run is killed still gets no comment and passes the gate, while large ones the agent could have reviewed go to people.",
-    "C": "A `claude -p` run stopped from outside leaves its turn unfinished, records no result and exits with a non-zero status. A pipeline step that requires a result, and otherwise blocks the merge and asks a human, makes silence an explicit outcome.",
-    "D": "Re-running the same review under the same timeout repeats the same failure on a large pull request. After the third attempt there is still no comment, and the gate still reads its absence as a clean review."
+    "A": "A severity rule escalates pull requests whose findings look risky. A run killed by the timeout posts no findings at all, so nothing is rated high, the rule never fires, and the gate still reads the silence as a clean review.",
+    "B": "A `claude -p` run stopped from outside leaves its turn unfinished, records no result and exits with a non-zero status. A pipeline step that requires a result, and otherwise blocks the merge and asks a human, makes silence an explicit outcome.",
+    "C": "Posting what was found keeps the comment from going missing, but the comment then covers only the files the run reached before the timeout. The gate reads it as a complete review, so the rest of the diff merges unreviewed.",
+    "D": "Smaller runs time out less often, but any run the timeout kills still posts nothing for its part of the diff, and the gate still reads that silence as a clean review. The change lowers the failure rate without giving a failed run an outcome."
    },
    "traps": {
-    "A": "«механизм, которого нет (non-existent mechanism)»: такого флага у `claude` нет; после сигнала модель хода не получает",
-    "B": "«косвенный признак вместо исхода (proxy signal instead of the outcome)»: размер диффа не говорит, чем закончился прогон",
-    "D": "«повтор без изменений (retry without change)»: тот же таймаут, тот же исход"
+    "A": "«не тот сигнал (wrong trigger)»: правило срабатывает на серьёзность находок, а у убитого прогона находок нет вовсе",
+    "C": "«частичный результат выдан за готовый (partial result passed off as final)»: шлюз читает неполный отчёт как полный, и непросмотренная часть диффа проходит",
+    "D": "«решает другую проблему (solves a different problem)»: таймаутов меньше, но убитый прогон по-прежнему молчит, и шлюз считает это чистым отчётом"
    },
-   "rule_ru": "Отсутствие результата — не «замечаний нет». Шаг пайплайна (код, а не промпт) проверяет, что прогон `claude -p` дал результат; прогон, убитый по таймауту, блокирует слияние и уходит на проверку человеку (human review). После сигнала остановки модель хода не получает (выполняются только хуки `SessionEnd`), поэтому молчание агента — сбой, а не чистый отчёт.",
-   "trap": "«повтор без изменений (retry without change)»",
+   "rule_ru": "Отсутствие результата — не «замечаний нет». Шаг пайплайна (код, а не промпт) проверяет, что прогон `claude -p` дал результат; прогон, убитый по таймауту, блокирует слияние и уходит на проверку человеку (human review). Меньшие прогоны лишь сокращают число сбоев; находки, выложенные после таймаута, шлюз примет за полный отчёт; правило по серьёзности находок молчит, когда находок нет. После сигнала остановки модель хода не получает (выполняются только хуки `SessionEnd`), поэтому молчание агента — сбой, а не чистый отчёт.",
+   "trap": "«решает другую проблему (solves a different problem)»",
    "sources": [
     "https://code.claude.com/docs/en/headless#stop-a-run-with-sigterm",
-    "https://code.claude.com/docs/en/headless",
-    "https://code.claude.com/docs/en/cli-reference#cli-flags"
+    "https://code.claude.com/docs/en/headless#basic-usage"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Задание CI запускает `claude -p` для ревью каждого пул-реквеста и публикует находки в виде комментария. Когда 10-минутный таймаут задания убивает процесс, комментарий не публикуется, а проверка перед слиянием (merge gate) воспринимает отсутствие комментария как ревью без замечаний. Какое изменение закрывает этот пробел?",
+   "updated": "2026-12-05",
+   "stem_ru": "Задание CI запускает `claude -p`, чтобы проводить ревью каждого пул-реквеста, и публикует находки в виде комментария. На самых больших пул-реквестах 10-минутный таймаут задания убивает процесс, комментарий не публикуется, а проверка перед слиянием (merge gate) воспринимает отсутствие комментария как ревью без замечаний. Какое изменение закрывает этот пробел?",
    "options_ru": {
-    "A": "Передать `--on-timeout comment` в `claude -p` в команде задания ревью",
-    "B": "Блокировать слияние и отправлять пул-реквест на ревью человеку, когда дифф превышает 500 изменённых строк",
-    "C": "Блокировать слияние и отправлять пул-реквест на ревью человеку, когда прогон не дал результата",
-    "D": "Автоматически перезапускать задание ревью, до трёх раз, всякий раз, когда комментарий не появился"
+    "A": "Блокировать слияние и запрашивать ревью у человека всякий раз, когда находке присвоена высокая серьёзность",
+    "B": "Блокировать слияние и запрашивать ревью у человека всякий раз, когда прогон ревью заканчивается без результата",
+    "C": "Поручить Claude записывать находки в файл по ходу работы и публиковать этот файл, когда задание завершится",
+    "D": "Разбить ревью на отдельные прогоны `claude -p`, по одному на каждый изменённый каталог"
    },
    "why_ru": {
-    "A": "У Claude Code такого флага нет. После сигнала таймаута модель не получает больше ни одного хода, в котором могла бы что-то опубликовать (по-прежнему выполняются только хуки `SessionEnd`), и ничто не меняет того, как проверка перед слиянием (merge gate) трактует отсутствие комментария.",
-    "B": "Размер диффа — это догадка о том, какие прогоны не уложатся в таймаут, а не проверка того, что произошло. Пул-реквест поменьше, прогон которого убит, всё так же остаётся без комментария и проходит проверку перед слиянием, а большие, ревью которых агент мог бы выполнить, уходят людям.",
-    "C": "Прогон `claude -p`, остановленный извне, оставляет свой ход незавершённым, не записывает результат и завершается с ненулевым кодом. Шаг пайплайна, который требует результата, а иначе блокирует слияние и обращается к человеку, превращает молчание в явный исход.",
-    "D": "Перезапуск того же ревью с тем же таймаутом повторяет тот же сбой на большом пул-реквесте. После третьей попытки комментария по-прежнему нет, и проверка перед слиянием (merge gate) по-прежнему воспринимает его отсутствие как ревью без замечаний."
+    "A": "Правило по серьёзности эскалирует пул-реквесты, находки в которых выглядят рискованными. Прогон, убитый таймаутом, вообще не публикует находок, поэтому ничто не получает высокой оценки, правило так и не срабатывает, а проверка перед слиянием по-прежнему воспринимает молчание как ревью без замечаний.",
+    "B": "Прогон `claude -p`, остановленный извне, оставляет свой ход незавершённым, не записывает результат и завершается с ненулевым кодом. Шаг пайплайна, который требует результата, а иначе блокирует слияние и обращается к человеку, превращает молчание в явный исход.",
+    "C": "Публикация найденного не даёт комментарию пропасть, но тогда комментарий охватывает только те файлы, до которых прогон добрался прежде, чем сработал таймаут. Проверка перед слиянием воспринимает его как полное ревью, поэтому остальная часть диффа сливается без ревью.",
+    "D": "Прогоны поменьше реже упираются в таймаут, но любой прогон, убитый таймаутом, по-прежнему ничего не публикует по своей части диффа, а проверка перед слиянием по-прежнему воспринимает это молчание как ревью без замечаний. Изменение снижает частоту сбоев, но не даёт неудавшемуся прогону исхода."
    }
   },
   {
    "id": "q0107",
-   "v": 1,
+   "v": 2,
    "domain": "D1",
    "ts": "1.4",
    "objective": "O1",
    "scenario": "extraction",
    "select": 1,
    "difficulty": 2,
-   "stem": "An invoice extraction service validates each model output against a JSON schema and, on failure, re-prompts with the validation errors, up to three attempts; the second attempt fixes most failures. When the third attempt also fails, the loop exits and the invoice is silently missing from the nightly export. Which change addresses this?",
+   "stem": "An invoice extraction service checks each model output against a JSON schema and a rule that the line items add up to the total. On a failure it re-prompts with the errors, up to three attempts. When the third attempt also fails, the loop exits and the invoice is silently missing from the nightly export, which the payment system loads automatically. Which change addresses this?",
    "options": {
-    "A": "Raise the attempt limit to ten and keep re-prompting the model with the validation errors",
-    "B": "Route the invoice to a human reviewer after the third failed attempt, with the output and its error list",
-    "C": "Route the invoice to a human reviewer after the first failed validation, with the output and its error list",
-    "D": "Write the invoice ID and the validation errors to the service log and continue with the next invoice"
+    "A": "Recompute the total from the extracted line items in code whenever the sum check fails",
+    "B": "Export the invoice with its last output and list its validation errors in the exceptions report",
+    "C": "Send the invoice to a human review queue with its last output and its validation errors",
+    "D": "Switch the extraction call to structured outputs with the invoice schema in `output_config.format`"
    },
    "key": [
-    "B"
+    "C"
    ],
    "why": {
-    "A": "A higher limit helps only where one more round would have fixed the output. An invoice that failed three attempts with the errors in hand usually has a deeper cause, and after the tenth failure it still vanishes from the export.",
-    "B": "Running out of attempts is one of the ways the loop ends, and the service's code must give it an outcome. The re-prompts still fix what they can, and a person receives the rest with the failed output and the errors.",
-    "C": "Routing on the first failure does keep invoices from vanishing, but it discards the re-prompts that fix most failures. Reviewers receive documents the service would have completed itself, and the queue grows without need.",
-    "D": "A log entry records the failure but assigns it to nobody: the invoice stays absent from the export unless someone happens to read the log. Detection without routing leaves the document with no outcome."
+    "A": "Overwriting the printed total with the sum of the extracted lines makes the record consistent but not correct: a missed or misread line item now passes, and the invoice goes to payment at the wrong amount. Schema failures still exhaust the attempts and vanish.",
+    "B": "Keeping a partial result and flagging it is sound when a person reads it before anything acts on it. Here the payment system loads the export automatically, so an output that failed validation goes into the payment run before anyone opens the exceptions report.",
+    "C": "Running out of attempts is one of the ways the loop ends, and the service's code must give it an outcome. A person receives the document with the failed output and the errors, and the invoice reaches the export only once it is correct.",
+    "D": "Structured outputs constrain the reply to the schema's shape and types, which removes malformed JSON. A rule that line items add up to the total is not something a JSON schema expresses, so those failures continue, and the third one still vanishes."
    },
    "traps": {
-    "A": "«поднять лимит вместо обработки исхода (raising the cap instead of handling termination)»: десятая неудача закончится так же",
-    "C": "«всё остановить из-за одного сбоя (halt on one failure)»: повторы, которые чинят большинство случаев, выброшены — человеку отдают лишнее",
-    "D": "«журнал вместо передачи человеку (logging instead of escalation)»: запись в логе никому не назначена"
+    "A": "«подогнать данные под проверку (making the data pass the check)»: пересчитанная сумма прячет пропущенную строку, и счёт оплачивается неверно",
+    "B": "«частичный результат выдан за готовый (partial result passed off as final)»: непроверенный вывод уходит в выгрузку, которую платёжная система грузит без человека",
+    "D": "«решает другую проблему (solves a different problem)»: схема гарантирует форму ответа, а не правило суммы — сбои и молчаливые пропуски остаются"
    },
-   "rule_ru": "Исчерпанные попытки (retry limit) — тоже конец цикла, и исход ему задаёт код: документ уходит человеку (human review) с последним выводом и ошибками валидации. Молча пропустить или записать в лог — не исход; больший лимит не отвечает на вопрос «что дальше», а передача человеку на первый же сбой выбрасывает повторы, которые чинят большинство случаев.",
-   "trap": "«журнал вместо передачи человеку (logging instead of escalation)»",
+   "rule_ru": "Исчерпанные попытки (retry limit) — тоже конец цикла, и исход ему задаёт код: документ уходит человеку (human review) с последним выводом и ошибками валидации и попадает в выгрузку только после проверки. Непроверенный вывод с пометкой годится, только если человек прочтёт его раньше, чем по нему что-то сделает автоматика. Пересчёт поля под проверку прячет ошибку извлечения, а строгий формат вывода (structured outputs) правило суммы не выражает.",
+   "trap": "«частичный результат выдан за готовый (partial result passed off as final)»",
    "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations",
     "https://code.claude.com/docs/en/agent-sdk/structured-outputs#error-handling",
     "https://code.claude.com/docs/en/agent-sdk/agent-loop#handle-the-result"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Сервис извлечения данных из счетов проверяет каждый вывод модели по JSON-схеме и при неудаче отправляет повторный промпт с ошибками валидации, всего до трёх попыток; вторая попытка исправляет большинство неудач. Когда и третья попытка не проходит, цикл завершается, и счёт молча не попадает в ночную выгрузку. Какое изменение решает эту проблему?",
+   "updated": "2026-12-05",
+   "stem_ru": "Сервис извлечения данных из счетов проверяет каждый вывод модели по JSON-схеме и по правилу, что позиции счёта в сумме дают итог. При неудаче он отправляет повторный промпт с ошибками, всего до трёх попыток. Когда и третья попытка не проходит, цикл завершается, и счёт молча не попадает в ночную выгрузку, которую платёжная система загружает автоматически. Какое изменение решает эту проблему?",
    "options_ru": {
-    "A": "Поднять лимит попыток до десяти и продолжать отправлять модели повторные промпты с ошибками валидации",
-    "B": "Направлять счёт на проверку человеку после третьей неудачной попытки, вместе с выводом и списком его ошибок",
-    "C": "Направлять счёт на проверку человеку после первой неудачной валидации, вместе с выводом и списком его ошибок",
-    "D": "Записывать ID счёта и ошибки валидации в лог сервиса и переходить к следующему счёту"
+    "A": "Пересчитывать итог в коде по извлечённым позициям всякий раз, когда проверка суммы не проходит",
+    "B": "Выгружать счёт с его последним выводом и перечислять его ошибки валидации в отчёте об исключениях",
+    "C": "Отправлять счёт в очередь на проверку человеком вместе с его последним выводом и ошибками валидации",
+    "D": "Перевести вызов извлечения на структурированный вывод (structured outputs) со схемой счёта в `output_config.format`"
    },
    "why_ru": {
-    "A": "Более высокий лимит помогает только там, где ещё один заход исправил бы вывод. У счёта, который не прошёл три попытки, хотя ошибки были у модели на руках, причина обычно глубже, и после десятой неудачи он всё так же исчезает из выгрузки.",
-    "B": "Исчерпание попыток (retry limit) — один из способов, которыми заканчивается цикл, и код сервиса обязан задать ему исход. Повторные промпты по-прежнему исправляют то, что могут, а остальное получает человек — вместе с непрошедшим выводом и ошибками.",
-    "C": "Передача после первой же неудачи действительно не даёт счетам исчезать, но отбрасывает повторные промпты, которые исправляют большинство неудач. Проверяющие получают документы, которые сервис довёл бы до конца сам, и очередь растёт без необходимости.",
-    "D": "Запись в логе фиксирует сбой, но никому его не назначает: счёт так и отсутствует в выгрузке, если только кто-нибудь случайно не прочитает лог. Обнаружение без передачи кому-либо оставляет документ без исхода."
+    "A": "Если заменить напечатанный итог суммой извлечённых строк, запись станет согласованной, но не верной: пропущенная или неверно прочитанная позиция теперь проходит проверку, и счёт уходит на оплату с неправильной суммой. Ошибки схемы по-прежнему исчерпывают попытки и бесследно исчезают.",
+    "B": "Сохранить частичный результат и пометить его — разумно, если человек прочтёт его раньше, чем на его основе что-то будет сделано. Здесь платёжная система загружает выгрузку автоматически, поэтому вывод, не прошедший валидацию, попадает в платёжный прогон раньше, чем кто-нибудь откроет отчёт об исключениях.",
+    "C": "Исчерпание попыток — один из способов, которыми заканчивается цикл, и код сервиса обязан задать ему исход. Человек получает документ вместе с непрошедшим выводом и ошибками, а счёт попадает в выгрузку только после того, как станет верным.",
+    "D": "Структурированный вывод (structured outputs) ограничивает ответ формой и типами схемы, и это устраняет некорректный JSON. Правило, что позиции в сумме дают итог, JSON-схемой не выражается, поэтому такие неудачи продолжаются, и третья по-прежнему бесследно исчезает."
    }
   },
   {
    "id": "q0108",
-   "v": 1,
+   "v": 2,
    "domain": "D1",
    "ts": "1.4",
    "objective": "O1",
    "scenario": "research",
    "select": 1,
    "difficulty": 3,
-   "stem": "In a multi-agent research system, a coordinator session stops with the result subtype `error_max_budget_usd` after two of its four subagents have returned findings. The user sees an error page, and the findings are discarded. The service agreement promises a full report for each accepted request. What should the orchestration code do with such a session?",
+   "stem": "In a multi-agent research system, each request runs under the spending cap of the customer's plan. A coordinator session stops with the result subtype `error_max_budget_usd` after two of its four subagents have returned findings; the user sees an error page, and the findings are discarded. The service agreement promises a full report for each accepted request. What should the orchestration code do with such a session?",
    "options": {
-    "A": "Restart the whole request in a new coordinator session with the same budget and subagents",
+    "A": "Resume the coordinator session by its ID with a higher `max_budget_usd` for the remaining subtopics",
     "B": "Alert the on-call engineer to the budget overrun and mark the request as failed",
-    "C": "Send the user the two completed findings as the report, with a note listing the uncovered subtopics",
-    "D": "Hand the request to an analyst with the completed findings and the list of subtopics still uncovered"
+    "C": "Send the user the two findings as the report, noting the subtopics left uncovered",
+    "D": "Hand the request to an analyst with the completed findings and a list of the gaps still open"
    },
    "key": [
     "D"
    ],
    "why": {
-    "A": "A restart throws away two finished findings and repeats the plan that exhausted the budget, so it can stop at the cap again. The completed work stays valid; only the missing part needs someone's attention.",
+    "A": "Resuming by session ID restores the earlier context, and a higher limit is the documented recovery from a cap. Here the cap is the customer's plan, so the extra spend is not available, and the promised report cannot be finished this way.",
     "B": "An alert tells an engineer that the cap was hit, but nobody takes over the request itself: the user still gets no report, and the two finished findings are still lost. Reporting a failure does not give it an outcome.",
     "C": "Keeping the findings and naming the gaps is sound where a partial report is acceptable. Here a full report is promised, and this request would end with half of one and with nobody responsible for the rest.",
-    "D": "The error subtype tells the orchestration code that the session did not finish, whatever the model intended. Passing on the completed findings plus the uncovered subtopics lets the analyst finish the report instead of repeating the work."
+    "D": "The error subtype tells the orchestration code that the session did not finish, and the plan's cap rules out spending more. Passing on the completed findings plus the uncovered subtopics lets the analyst finish the report instead of repeating the work."
    },
    "traps": {
-    "A": "«всё перезапустить из-за одного сбоя (restart everything, discard partial results)»: готовые находки выброшены, лимит сработает снова",
+    "A": "«не учтено ограничение условия (ignores the stated constraint)»: бюджет задан тарифом клиента, поднять его нельзя",
     "B": "«журнал вместо передачи человеку (alert instead of handoff)»: о превышении бюджета узнали, но запрос никто не взял",
     "C": "«неполный результат как финал (partial result as the final outcome)»: пробелы названы, но обещан полный отчёт, а доделывать его некому"
    },
-   "rule_ru": "Сработал лимит бюджета или кругов (`error_max_budget_usd`, `error_max_turns`) — сессия не завершена. Код оркестратора готовое не выбрасывает и не выдаёт за полный отчёт; если по условию нужен полный отчёт, запрос передают человеку пакетом (handoff package): что найдено и что не покрыто (coverage gaps). Отчёт с пометкой пробелов годится только там, где условие его допускает.",
+   "rule_ru": "Сработал лимит бюджета или кругов (`error_max_budget_usd`, `error_max_turns`) — сессия не завершена. Код оркестратора готовое не выбрасывает и не выдаёт за полный отчёт. Если лимит можно поднять, сессию возобновляют по ID с большим лимитом (resume); если нельзя, а нужен полный отчёт, запрос передают человеку пакетом (handoff package): что найдено и что не покрыто (coverage gaps). Отчёт с пометкой пробелов годится только там, где условие его допускает.",
    "trap": "«неполный результат как финал (partial result as the final outcome)»",
    "sources": [
     "https://code.claude.com/docs/en/agent-sdk/agent-loop#turns-and-budget",
-    "https://code.claude.com/docs/en/agent-sdk/agent-loop#handle-the-result"
+    "https://code.claude.com/docs/en/agent-sdk/agent-loop#handle-the-result",
+    "https://code.claude.com/docs/en/agent-sdk/sessions#resume-by-id"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "В мультиагентной исследовательской системе сессия координатора останавливается с подтипом результата (result subtype) `error_max_budget_usd` после того, как два из четырёх её субагентов вернули находки. Пользователь видит страницу с ошибкой, а находки отбрасываются. Соглашение об обслуживании обещает полный отчёт по каждому принятому запросу. Что код оркестрации должен делать с такой сессией?",
+   "updated": "2026-12-05",
+   "stem_ru": "В мультиагентной исследовательской системе каждый запрос выполняется в рамках лимита расходов тарифного плана клиента. Сессия координатора останавливается с подтипом результата (result subtype) `error_max_budget_usd` после того, как два из четырёх её субагентов вернули находки; пользователь видит страницу с ошибкой, а находки отбрасываются. Соглашение об обслуживании обещает полный отчёт по каждому принятому запросу. Что код оркестрации должен сделать с такой сессией?",
    "options_ru": {
-    "A": "Перезапустить весь запрос в новой сессии координатора с тем же бюджетом и теми же субагентами",
+    "A": "Возобновить сессию координатора по её ID с более высоким `max_budget_usd` для оставшихся подтем",
     "B": "Оповестить дежурного инженера о превышении бюджета и пометить запрос как неудавшийся",
-    "C": "Отправить пользователю две готовые находки в качестве отчёта, с примечанием, где перечислены непокрытые подтемы",
-    "D": "Передать запрос аналитику вместе с готовыми находками и списком подтем, которые остались непокрытыми"
+    "C": "Отправить пользователю две находки в качестве отчёта, указав подтемы, оставшиеся непокрытыми",
+    "D": "Передать запрос аналитику вместе с готовыми находками и списком пробелов, которые ещё остаются открытыми"
    },
    "why_ru": {
-    "A": "Перезапуск выбрасывает две готовые находки и повторяет план, который исчерпал бюджет, так что сессия может снова остановиться на лимите. Выполненная работа остаётся в силе; чьего-то внимания требует только недостающая часть.",
-    "B": "Оповещение сообщает инженеру, что лимит сработал, но сам запрос никто не берёт на себя: пользователь по-прежнему не получает отчёта, а две готовые находки по-прежнему теряются. Сообщить о сбое — не значит дать ему исход.",
-    "C": "Сохранить находки и назвать пробелы — разумно там, где допустим частичный отчёт (partial report). Здесь обещан полный отчёт, а этот запрос закончился бы половиной отчёта, и за остальное никто бы не отвечал.",
-    "D": "Подтип ошибки (error subtype) сообщает коду оркестрации, что сессия не завершилась, что бы ни намеревалась сделать модель. Передача готовых находок вместе с непокрытыми подтемами позволяет аналитику закончить отчёт, а не повторять работу."
+    "A": "Возобновление (resume) по ID сессии восстанавливает прежний контекст, а более высокий лимит — описанный в документации способ восстановиться после ограничения. Здесь ограничение — это тарифный план клиента, поэтому дополнительные расходы недоступны, и обещанный отчёт так закончить нельзя.",
+    "B": "Оповещение сообщает инженеру, что лимит достигнут, но сам запрос никто не берёт на себя: пользователь по-прежнему не получает отчёта, а две готовые находки по-прежнему теряются. Сообщить о сбое — не значит дать ему исход.",
+    "C": "Сохранить находки и назвать пробелы — разумно там, где допустим частичный отчёт. Здесь обещан полный отчёт, а этот запрос закончился бы половиной отчёта, и за остальное никто бы не отвечал.",
+    "D": "Подтип ошибки сообщает коду оркестрации, что сессия не завершилась, а лимит тарифа исключает дополнительные расходы. Передача готовых находок вместе с непокрытыми подтемами позволяет аналитику закончить отчёт, а не повторять работу."
    }
   },
   {
    "id": "q0109",
-   "v": 1,
+   "v": 2,
    "domain": "D1",
    "ts": "1.4",
    "objective": "O1",
@@ -436,45 +443,45 @@
    "difficulty": 3,
    "stem": "To keep sessions from ending unresolved, your support orchestrator transfers the conversation to a human the moment any tool call fails. First-contact resolution has dropped: `lookup_order` often fails on a transient timeout and would succeed seconds later. Sessions must still end with a resolution or a human taking over. How should tool failures be handled?",
    "options": {
-    "A": "Return the failure as a `tool_result` with `is_error: true` and hand off when a retry cap in the loop is reached",
-    "B": "Transfer on the first failure and attach the tool's error text to the summary the human agent receives",
-    "C": "Return the failure as a `tool_result` with `is_error: true` and add a prompt rule to escalate after three failed attempts",
-    "D": "Retry the call inside the tool up to three times, then return the failure as a `tool_result` with `is_error: true`"
+    "A": "Return failures to Claude with `is_error: true`, and hand off when the loop's retry cap is hit",
+    "B": "Transfer at once on non-timeout errors, and let Claude retry the timeouts it is told about",
+    "C": "Put `lookup_order` behind a circuit breaker that fails fast while the service is timing out",
+    "D": "Retry timeouts inside the tool up to three times, then let Claude handle any failure that remains"
    },
    "key": [
     "A"
    ],
    "why": {
-    "A": "A `tool_result` with `is_error: true` lets Claude read the failure and call the tool again or take another route; the docs advise limiting the retries in the loop. The cap in code keeps the promise: a session that cannot recover still reaches a human.",
-    "B": "The summary improves, but the decision stays the same: a human receives each session with a transient timeout the agent could have retried. This changes what is shown to the human, not which sessions are transferred.",
-    "C": "Claude can read the error and retry, which covers the transient timeouts. But the stopping rule is a request in the prompt that the model may not follow, so no code path guarantees that a session which cannot recover reaches a human.",
-    "D": "Retries inside the tool absorb the transient timeouts, which restores first-contact resolution. Once they are spent, the error goes back to Claude with no rule for what follows, so a session can end on an apology: unresolved and with no human."
+    "A": "A `tool_result` with `is_error: true` lets Claude read the failure and call the tool again, so a brief timeout is retried, not transferred. The docs advise limiting retries in the loop; at the cap, code, not the model, hands the session to a human.",
+    "B": "Sorting errors by type is sound, and Claude can retry the timeouts it is told about. But no code bounds those retries or leads from them to a person: a session whose lookup keeps timing out can end on an apology, with no human.",
+    "C": "A circuit breaker stops calling a service that keeps failing, so calls fail at once instead of waiting. These timeouts are brief and would succeed seconds later; failing them faster turns more of them into transfers and lowers first-contact resolution further.",
+    "D": "Retries inside the tool absorb the transient timeouts, which restores first-contact resolution. Once they are spent, the failure goes back to Claude with no rule for what follows, so a session can end on an apology: unresolved and with no human."
    },
    "traps": {
-    "B": "«изменение только в подаче (presentation-only change)»: эскалаций столько же, меняется лишь текст сводки",
-    "C": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: правило «после трёх неудач — человеку» модель может не выполнить",
+    "B": "«повторы без предела (unbounded retries)»: для таймаутов нет лимита в коде и нет выхода к человеку",
+    "C": "«быстрее упасть вместо восстановиться (fail fast instead of recover)»: предохранитель (circuit breaker) рассчитан на лежащий сервис, а здесь краткие таймауты — переводов станет больше",
     "D": "«решает другую проблему (solves a different problem)»: таймауты закрыты повторами, но перехода к человеку после них нет"
    },
-   "rule_ru": "Сбой инструмента — не конец сессии: вернуть `tool_result` с `is_error: true`, дать Claude повторить вызов или пойти иначе, но число повторов ограничивает код цикла (retry cap), а не правило в промпте; лимит исчерпан — передать человеку. Повторы внутри инструмента сами исхода не дают. Эскалация на первый же сбой — это «всё остановить из-за одного сбоя (halt on one failure)».",
-   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "rule_ru": "Сбой инструмента — не конец сессии: вернуть `tool_result` с `is_error: true`, дать Claude повторить вызов или пойти иначе, но число повторов ограничивает код цикла (retry cap); лимит исчерпан — передать человеку. Повторы без предела (даже только для таймаутов) и повторы внутри инструмента без перехода к человеку гарантии не дают, а эскалация на первый же сбой — это «всё остановить из-за одного сбоя (halt on one failure)».",
+   "trap": "«повторы без предела (unbounded retries)»",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Чтобы сессии не заканчивались нерешёнными, ваш оркестратор поддержки передаёт разговор человеку в тот же момент, когда любой вызов инструмента завершается сбоем. Доля решений при первом контакте (first-contact resolution) упала: `lookup_order` часто даёт сбой из-за временного таймаута, а через несколько секунд выполнился бы успешно. Сессии по-прежнему должны заканчиваться решением или тем, что разговор берёт на себя человек. Как следует обрабатывать сбои инструментов?",
+   "updated": "2026-12-05",
+   "stem_ru": "Чтобы сессии не заканчивались нерешёнными, ваш оркестратор поддержки передаёт разговор человеку, как только любой вызов инструмента завершается сбоем. Доля решений при первом контакте (first-contact resolution) упала: `lookup_order` часто сбоит из-за кратковременного таймаута, а через несколько секунд выполнился бы успешно. Сессии по-прежнему должны заканчиваться решением или тем, что разговор берёт на себя человек. Как следует обрабатывать сбои инструментов?",
    "options_ru": {
-    "A": "Возвращать сбой как `tool_result` с `is_error: true` и передавать человеку, когда достигнут лимит повторов в цикле",
-    "B": "Передавать разговор при первом сбое и прикладывать текст ошибки инструмента к сводке, которую получает оператор-человек",
-    "C": "Возвращать сбой как `tool_result` с `is_error: true` и добавить в промпт правило эскалировать после трёх неудачных попыток",
-    "D": "Повторять вызов внутри инструмента до трёх раз, затем возвращать сбой как `tool_result` с `is_error: true`"
+    "A": "Возвращать сбои Claude с `is_error: true` и передавать разговор человеку, когда достигнут лимит повторов в цикле",
+    "B": "Сразу передавать разговор при ошибках, не являющихся таймаутами, и позволять Claude повторять вызовы при таймаутах, о которых ему сообщают",
+    "C": "Поставить перед `lookup_order` предохранитель (circuit breaker), который сразу возвращает сбой, пока сервис отвечает таймаутами",
+    "D": "Повторять вызовы при таймаутах внутри инструмента до трёх раз, а затем оставлять Claude обработку любого оставшегося сбоя"
    },
    "why_ru": {
-    "A": "`tool_result` с `is_error: true` позволяет Claude прочитать сбой и вызвать инструмент снова или пойти другим путём; документация советует ограничивать число повторов в цикле. Лимит повторов (retry cap) в коде сохраняет обещание: сессия, которая не может восстановиться, всё равно попадает к человеку.",
-    "B": "Сводка становится лучше, но решение остаётся прежним: человек получает каждую сессию с временным таймаутом, при котором агент мог бы повторить вызов. Это меняет то, что показывают человеку, а не то, какие сессии передаются.",
-    "C": "Claude может прочитать ошибку и повторить вызов, и это закрывает временные таймауты. Но правило остановки — это просьба в промпте, которую модель может и не выполнить, поэтому ни один путь в коде не гарантирует, что сессия, которая не может восстановиться, попадёт к человеку.",
-    "D": "Повторы внутри инструмента поглощают временные таймауты, и это восстанавливает долю решений при первом контакте (first-contact resolution). Когда повторы исчерпаны, ошибка возвращается к Claude без правила о том, что делать дальше, поэтому сессия может закончиться извинением: нерешённой и без человека."
+    "A": "`tool_result` с `is_error: true` позволяет Claude прочитать сбой и снова вызвать инструмент, поэтому кратковременный таймаут ведёт к повтору, а не к передаче. Документация советует ограничивать повторы в цикле; при достижении лимита сессию передаёт человеку код, а не модель.",
+    "B": "Разделять ошибки по типу разумно, и Claude может повторять вызовы при таймаутах, о которых ему сообщили. Но никакой код не ограничивает эти повторы и не ведёт от них к человеку: сессия, в которой поиск раз за разом упирается в таймаут, может закончиться извинением, без человека.",
+    "C": "Предохранитель (circuit breaker) перестаёт вызывать сервис, который продолжает сбоить, поэтому вызовы сразу завершаются сбоем, а не ждут. Эти таймауты кратковременны, и через несколько секунд вызов прошёл бы успешно; если быстрее завершать их сбоем, больше из них превратится в передачи человеку, и доля решений при первом контакте упадёт ещё сильнее.",
+    "D": "Повторы внутри инструмента поглощают кратковременные таймауты, и это восстанавливает долю решений при первом контакте (first-contact resolution). Когда повторы исчерпаны, сбой возвращается к Claude без правила о том, что делать дальше, поэтому сессия может закончиться извинением: нерешённой и без человека."
    }
   },
   {
