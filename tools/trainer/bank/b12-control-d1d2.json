@@ -550,7 +550,7 @@
   },
   {
    "id": "q0291",
-   "v": 2,
+   "v": 3,
    "domain": "D2",
    "ts": "2.4",
    "objective": "O12",
@@ -561,8 +561,8 @@
    "stem": "Your repository's committed `.mcp.json` defines an error-tracking server with the header `\"Authorization\": \"Bearer ${ERRORS_TOKEN}\"`, and each developer exports a token of their own. A new CI job runs `claude -p`, without `--bare`, in this repository and must reach the server with the pipeline's service token, which is kept in the CI secret store. What should the team do?",
    "options": {
     "A": "Expose the stored secret as the `ERRORS_TOKEN` variable in the CI environment",
-    "B": "Add a `:-` default for CI runs to the token reference in the `.mcp.json` header",
-    "C": "Define the server in a `managed-mcp.json` file deployed on the pipeline's CI runner",
+    "B": "Turn on `enableAllProjectMcpServers` in the runner's `~/.claude/settings.json`",
+    "C": "Give the `.mcp.json` entry a `headersHelper` that reads `ERRORS_TOKEN` from the secret store",
     "D": "Set `apiKeyHelper` in the runner's settings file to a script that reads the secret store"
    },
    "key": [
@@ -570,37 +570,38 @@
    ],
    "why": {
     "A": "Claude Code expands `${ERRORS_TOKEN}` from the environment of the process that starts it. With the secret exported for the job, the committed entry works unchanged, and the token stays out of the repository.",
-    "B": "A `${VAR:-default}` fallback is used when the variable is unset, so the only default that lets the pipeline authenticate is the service token itself, written into a committed file. Everyone with repository access could read it, now and in the git history.",
-    "C": "A managed file takes exclusive control of MCP on the runner and duplicates the server definition outside the repository. Its entry still needs the token: written into the file, any user of the machine can read it; referenced as `${VAR}`, the job must export it.",
+    "B": "Approval settings answer the prompt an interactive session shows before it uses project servers. Without `--bare`, `claude -p` connects the servers in `.mcp.json` with no approval prompt, so the error-tracking server already loads, only with `${ERRORS_TOKEN}` unexpanded while the variable is unset.",
+    "C": "`headersHelper` suits headers generated at connection time, such as short-lived tokens or SSO. Its output overrides the static header, so every developer's session would also depend on the CI secret store, while a static token only has to reach the job's environment.",
     "D": "`apiKeyHelper` produces the credential Claude Code sends with model requests to the Anthropic API. It does not set `ERRORS_TOKEN`, so the error-tracking server still receives the header with the reference unexpanded."
    },
    "traps": {
-    "B": "«секрет в репозитории (secret committed to version control)»: рабочее значение по умолчанию — это сам токен в закоммиченном файле",
-    "C": "«инфраструктура раньше первого шага (over-engineering before the first step)»: managed-файл забирает весь MCP на раннере, а токен всё равно нужно передать",
+    "B": "«механизм, которого нет в условии (mechanism the scenario does not have)»: в запуске `claude -p` нет запроса на одобрение — серверы из `.mcp.json` подключаются сами, а `${ERRORS_TOKEN}` остаётся нераскрытым",
+    "C": "«инфраструктура раньше первого шага (over-engineering before the first step)»: `headersHelper` нужен для заголовков, которые получают при подключении; его вывод перекрывает статический заголовок у всех разработчиков, а статическому токену хватает значения `ERRORS_TOKEN` в окружении задания",
     "D": "«решает другую проблему (solves a different problem)»: `apiKeyHelper` выдаёт ключ для запросов к модели, а заголовок MCP-сервера остаётся без токена"
    },
    "rule_ru": "Подстановка переменных окружения (environment variable expansion) в `.mcp.json`: `${VAR}` берётся из окружения того, кто запускает Claude Code. Один закоммиченный файл подходит и разработчикам, и CI: меняется не конфигурация, а значение переменной в окружении.",
-   "trap": "«секрет в репозитории (secret committed to version control)»",
+   "trap": "«решает другую проблему (solves a different problem)»",
    "sources": [
     "https://code.claude.com/docs/en/mcp#environment-variable-expansion-in-mcp-json",
     "https://code.claude.com/docs/en/mcp#project-scope",
-    "https://code.claude.com/docs/en/managed-mcp#authenticate-with-per-user-credentials",
-    "https://code.claude.com/docs/en/settings-reference#apikeyhelper",
-    "https://code.claude.com/docs/en/headless#start-faster-with-bare-mode"
+    "https://code.claude.com/docs/en/headless#start-faster-with-bare-mode",
+    "https://code.claude.com/docs/en/mcp#use-dynamic-headers-for-custom-authentication",
+    "https://code.claude.com/docs/en/settings-reference#enableallprojectmcpservers",
+    "https://code.claude.com/docs/en/settings-reference#apikeyhelper"
    ],
    "created": "2026-12-04",
    "updated": "2026-12-05",
    "stem_ru": "Закоммиченный `.mcp.json` вашего репозитория определяет сервер отслеживания ошибок с заголовком `\"Authorization\": \"Bearer ${ERRORS_TOKEN}\"`, и каждый разработчик экспортирует свой собственный токен. Новое задание CI запускает `claude -p`, без `--bare`, в этом репозитории и должно подключаться к серверу с сервисным токеном конвейера; этот токен хранится в хранилище секретов CI. Что следует сделать команде?",
    "options_ru": {
     "A": "Сделать сохранённый секрет доступным как переменную `ERRORS_TOKEN` в окружении CI",
-    "B": "Добавить к ссылке на токен в заголовке из `.mcp.json` значение по умолчанию через `:-` для запусков в CI",
-    "C": "Определить сервер в файле `managed-mcp.json`, развёрнутом на CI-раннере конвейера",
+    "B": "Включить `enableAllProjectMcpServers` в `~/.claude/settings.json` раннера",
+    "C": "Добавить `headersHelper`, читающий `ERRORS_TOKEN` из хранилища секретов, к записи в `.mcp.json`",
     "D": "Указать в файле настроек раннера в качестве `apiKeyHelper` скрипт, который читает хранилище секретов"
    },
    "why_ru": {
     "A": "Claude Code подставляет значение `${ERRORS_TOKEN}` из окружения процесса, который его запускает (environment variable expansion). Когда секрет экспортирован для задания, закоммиченная запись работает без изменений, а токен не попадает в репозиторий.",
-    "B": "Запасное значение `${VAR:-default}` используется, когда переменная не задана, поэтому единственное значение по умолчанию, с которым конвейер сможет пройти аутентификацию, — это сам сервисный токен, записанный в закоммиченный файл. Его мог бы прочитать каждый, у кого есть доступ к репозиторию, — и сейчас, и в истории git.",
-    "C": "Managed-файл берёт MCP на раннере под исключительный контроль (exclusive control) и дублирует определение сервера вне репозитория. Его записи всё равно нужен токен: если записать токен в файл, его сможет прочитать любой пользователь машины; если сослаться на него как на `${VAR}`, задание должно его экспортировать.",
+    "B": "Настройки одобрения отвечают на запрос, который интерактивная сессия показывает, прежде чем использовать серверы проекта. Запущенный без `--bare`, `claude -p` подключает серверы из `.mcp.json`, не показывая запроса на одобрение (approval prompt), поэтому сервер отслеживания ошибок и так загружается — только `${ERRORS_TOKEN}` остаётся нераскрытым, пока переменная не задана.",
+    "C": "`headersHelper` подходит для заголовков, которые генерируются в момент подключения, например для короткоживущих токенов или SSO. Его вывод перекрывает статический заголовок, поэтому от хранилища секретов CI зависела бы и сессия каждого разработчика, тогда как статическому токену достаточно попасть в окружение задания.",
     "D": "`apiKeyHelper` выдаёт учётные данные, которые Claude Code отправляет вместе с запросами к модели в Anthropic API. Он не задаёт `ERRORS_TOKEN`, поэтому сервер отслеживания ошибок по-прежнему получает заголовок с нераскрытой ссылкой."
    }
   },

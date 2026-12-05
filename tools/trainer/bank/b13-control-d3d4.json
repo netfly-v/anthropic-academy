@@ -505,7 +505,7 @@
   },
   {
    "id": "q0310",
-   "v": 1,
+   "v": 2,
    "domain": "D4",
    "ts": "4.3",
    "objective": "O26",
@@ -513,48 +513,51 @@
    "select": 1,
    "kind": "fact",
    "difficulty": 1,
-   "stem": "An extraction request defines one tool, `record_invoice`, whose `input_schema` describes the invoice record, and forces that tool through `tool_choice`. The response arrives with `stop_reason: \"tool_use\"`. From which field should the pipeline's code read the extracted record?",
+   "stem": "An invoice pipeline calls the Messages API with one tool, `record_invoice`, whose `input_schema` describes the invoice record, and sets `tool_choice` to force that tool. From which field should the pipeline's code read each extracted record?",
    "options": {
     "A": "The `input` field of the `tool_use` content block",
-    "B": "The `text` field of the first `text` content block",
-    "C": "The `content` field of the `tool_result` content block",
-    "D": "The `input_schema` field of the `record_invoice` definition"
+    "B": "The JSON in the `text` field of the first `text` block",
+    "C": "The result message's `structured_output` field",
+    "D": "The `text` field of the reply to the pipeline's `tool_result`"
    },
    "key": [
     "A"
    ],
    "why": {
     "A": "A `tool_use` block carries `id`, `name` and `input`. For an extraction tool the `input` object is the record itself, shaped by the tool's `input_schema`; nothing has to be executed to obtain it.",
-    "B": "With a forced tool the response starts with the `tool_use` block, so there may be no `text` block at all. Any text Claude does write is commentary, not the record defined by the schema.",
-    "C": "`tool_result` is the block your application sends back in the next user message after running a tool. The API response to an extraction request does not contain one.",
-    "D": "`input_schema` is part of the request your code wrote: it describes the shape of the record and holds no values. What Claude extracted from the invoice comes back in the response, in the `input` of the tool call."
+    "B": "JSON outputs (`output_config.format`) return schema-shaped JSON in a `text` block. A forced tool makes the response start with the `tool_use` call, with no text before it, so here the record is the call's `input`, not text to parse.",
+    "C": "`structured_output` holds schema-shaped output in the final result of an Agent SDK run or of `claude -p --json-schema`. A Messages API response has no such result: it holds `content` blocks, and a forced tool's record is the `input` of its `tool_use` block.",
+    "D": "Sending a `tool_result` and reading the reply is the loop for tools that do work. An extraction tool only defines the record's shape: the record is already the call's `input`; the next reply would be commentary or, with the tool still forced, another call."
    },
    "traps": {
-    "B": "«разбор текста вместо вызова (parsing text instead of the tool call)»: запись лежит в блоке `tool_use`, а не в тексте ответа",
-    "C": "«перепутаны tool_use и tool_result (tool_use confused with tool_result)»: `tool_result` отправляет ваше приложение, в ответе модели его нет",
-    "D": "«схема вместо данных (the schema instead of the extracted values)»: `input_schema` — описание структуры в запросе, а значения приходят в `input` блока `tool_use`"
+    "B": "«разбор текста вместо вызова (parsing text instead of the tool call)»: принудительный инструмент начинает ответ с `tool_use` без текста перед ним; JSON в текстовом блоке дают JSON outputs (`output_config.format`)",
+    "C": "«механизм, которого нет в условии (mechanism the scenario does not have)»: `structured_output` — поле итогового результата Agent SDK и `claude -p --json-schema`; в ответе Messages API только блоки `content`",
+    "D": "«перепутаны tool_use и tool_result (tool_use confused with tool_result)»: запись уже лежит в `input` блока `tool_use`; круг с `tool_result` нужен инструментам, которые что-то делают, а следующий ответ запись не вернёт"
    },
-   "rule_ru": "Инструмент извлечения ничего не выполняет: его `input_schema` — это целевая структура, а извлечённые данные — поле `input` блока `tool_use` в ответе (extracting structured data from the tool_use response). `tool_result` — то, что приложение отправляет обратно после выполнения инструмента.",
+   "rule_ru": "Инструмент извлечения ничего не выполняет: его `input_schema` — целевая структура, а извлечённая запись — поле `input` блока `tool_use` в том же ответе (extracting structured data from the tool_use response); `tool_result` и следующий ответ для неё не нужны. Гарантированный JSON по схеме в текстовом блоке дают JSON outputs (`output_config.format`), а `structured_output` — поле итога Agent SDK и `claude -p --json-schema`, не ответа Messages API.",
    "trap": "«перепутаны tool_use и tool_result (tool_use confused with tool_result)»",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-results-from-client-tools",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#specifying-client-tools"
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#specifying-client-tools",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+    "https://code.claude.com/docs/en/agent-sdk/structured-outputs#quick-start",
+    "https://code.claude.com/docs/en/headless#get-structured-output"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Запрос на извлечение определяет один инструмент, `record_invoice`, `input_schema` которого описывает запись счёта, и принудительно выбирает этот инструмент через `tool_choice`. Ответ приходит со `stop_reason: \"tool_use\"`. Из какого поля код конвейера должен читать извлечённую запись?",
+   "updated": "2026-12-05",
+   "stem_ru": "Конвейер обработки счетов вызывает Messages API с одним инструментом, `record_invoice`, `input_schema` которого описывает запись счёта, и задаёт `tool_choice` так, чтобы принудительно выбрать этот инструмент. Из какого поля код конвейера должен читать каждую извлечённую запись?",
    "options_ru": {
     "A": "Поле `input` блока содержимого `tool_use`",
-    "B": "Поле `text` первого блока содержимого `text`",
-    "C": "Поле `content` блока содержимого `tool_result`",
-    "D": "Поле `input_schema` определения `record_invoice`"
+    "B": "JSON в поле `text` первого блока `text`",
+    "C": "Поле `structured_output` итогового сообщения (result message)",
+    "D": "Поле `text` ответа на `tool_result`, отправленный конвейером"
    },
    "why_ru": {
     "A": "Блок `tool_use` содержит `id`, `name` и `input`. У инструмента извлечения объект `input` — это и есть сама запись, оформленная по `input_schema` инструмента; чтобы её получить, ничего выполнять не нужно.",
-    "B": "При принудительном выборе инструмента (forced tool use) ответ начинается с блока `tool_use`, поэтому блока `text` может не быть вовсе. Любой текст, который Claude всё же напишет, — это комментарий, а не запись, определённая схемой.",
-    "C": "`tool_result` — это блок, который ваше приложение отправляет обратно в следующем сообщении пользователя после выполнения инструмента. В ответе API на запрос извлечения такого блока нет.",
-    "D": "`input_schema` — часть запроса, который написал ваш код: она описывает форму записи и не содержит значений. То, что Claude извлёк из счёта, возвращается в ответе, в `input` вызова инструмента."
+    "B": "JSON-вывод (JSON outputs, `output_config.format`) возвращает оформленный по схеме JSON в блоке `text`. При принудительном выборе инструмента (forced tool use) ответ начинается с вызова `tool_use`, и перед ним нет текста, поэтому здесь запись — это `input` вызова, а не текст, который нужно разбирать.",
+    "C": "`structured_output` содержит оформленный по схеме вывод в итоговом результате запуска Agent SDK или `claude -p --json-schema`. В ответе Messages API такого результата нет: он содержит блоки `content`, а запись принудительно выбранного инструмента — это `input` его блока `tool_use`.",
+    "D": "Отправка `tool_result` и чтение ответа — это цикл для инструментов, которые выполняют работу. Инструмент извлечения лишь задаёт форму записи: запись — это уже `input` вызова; следующий ответ был бы комментарием или, если инструмент по-прежнему выбирается принудительно, ещё одним вызовом."
    }
   },
   {
