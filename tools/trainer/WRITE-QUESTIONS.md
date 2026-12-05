@@ -9,6 +9,11 @@ Revision 2 (2026-12-04, after the tutor's review of b01/b02): single answer only
 explain them; shorter stems with 1–2 decisive constraints; ≥30% short direct questions; the 60–85% solver target is
 dropped in favour of form checks.
 
+Revision 3 (2026-12-05, tutor's fix-02): every question carries `kind` (fact / decision) and, for decisions, `side`
+(code / prompt / other). The key is always what the guide would say — never pick a situation because the canonical
+answer is harder to guess. The 35% options-only limit applies to fact questions only; decision questions are checked
+for form leaks only. Keys must not hinge on doc details outside the guide.
+
 ## Inputs
 
 - Exam guide (private, never quote it, never commit it): `.study/ccar-f-exam-guide.txt` — domains, task statements
@@ -45,6 +50,18 @@ Never copy or closely paraphrase a question from any third-party trainer or from
    doc details the guide does not cover (precedence and field merging of scopes, evaluation order of permission
    lists, exit-code numbers, parallel execution of hooks, which events accept a matcher), on recently changed
    behaviour, version numbers or undocumented defaults. Where guide and docs differ, use what both agree on.
+   Replaced in revision 3 for this reason: keys on `error_max_turns`, `ResultMessage`, `refusal`, `pause_turn`, the
+   batch limit of 100,000 requests / 256 MB, the 29-day result retention. Such facts may still appear in distractors.
+3. **The canon goes both ways** (guide samples 1–3), and the bank shows both sides in every objective where both
+   apply:
+   - **code** — a programmatic check, hook, gate or forced call when a guarantee is needed: money, compliance,
+     irreversible actions, a mandatory order of calls (sample 1);
+   - **prompt** — a better tool description, explicit criteria in the prompt, few-shot examples, when that is the
+     proportionate first step and the decision needs judgement (samples 2 and 3); a classifier, router or separate
+     model is over-engineering there.
+   The decisive signal (stakes, "first step", whether determinism is required, "solves a different problem") must be
+   in the stem. A canonical key that a knowing solver recognises without the stem is NOT a defect — it is what the
+   owner must learn. Do not bend situations so that the canon loses.
 
 ## Form
 
@@ -90,8 +107,9 @@ Never copy or closely paraphrase a question from any third-party trainer or from
 - Every distractor is plausible to a half-prepared candidate and embodies a NAMED trap (see the list below). Mix
   classes: a weaker version of the key (prompt instead of mechanism), the right thing at the wrong scope/stage/event,
   an over-engineered solution, a neighbouring real feature, occasionally a non-existent one. At most one
-  "prompt instead of mechanism" distractor per question; in about a quarter of the batch the lighter option is the key
-  (CLAUDE.md guidance, an inline note, an @-mention, a user-level file) and the heavier mechanism is over-engineering.
+  "prompt instead of mechanism" distractor per question. Where the stem's signal calls for the lighter, proportionate
+  option (a description, criteria, few-shot, CLAUDE.md guidance, an inline note), that option is the key and the
+  heavier mechanism is over-engineering — by the guide's canon, not as a quota.
 - **No giveaway twin pairs.** The options-only check on the first 43 items hit the key 43/43, mostly because two
   options differed in one attribute whose "right" value is obvious without the stem (committed project settings vs
   each developer's home; PostToolUse vs PreToolUse for "after"). Without the stem, every option must be a plausible
@@ -147,7 +165,10 @@ Blind solvers detect disputed keys and form cues; they do not measure difficulty
 - verification against live docs by another subagent (`qa/VERIFY.md`): every key confirmed, no ambiguity;
 - blind Fable solver with docs (`qa/BLIND.md`): no DISPUTE note left unresolved, every named FORM cue fixed;
 - **options-only check** (`qa/OPTIONS-ONLY.md`): a solver sees the options without the stem and picks the most
-  likely key. It must hit the key in at most 35% of a batch (chance 25%); fix every item it hits with confidence ≥ 2;
+  likely key. For **fact** questions it must hit the key in at most 35% (chance 25%); fix every fact item it hits with
+  confidence ≥ 2. For **decision** questions count only form leaks: the key is the longest option in at most 30% of
+  them; no pair with a common opening where the key shows in the difference; no straw distractor (invented flag,
+  obvious nonsense) crossed out at once. A hit "by the canon" is not a leak;
 - Haiku without docs — recorded for comparison only;
 - linter: single answer, 4 options, stems 35–90, short direct share ≥ 30%, no self-explaining options, key letters
   balanced, key-longest 20–30%, overlap / odd-one-out / purpose-tail numbers near chance.
@@ -164,6 +185,10 @@ Real difficulty is calibrated on the owner's first-attempt accuracy and the tuto
   "objective": "O15",            // code from meta.json
   "scenario": "codegen",         // support | codegen | research | devprod | ci | extraction
   "select": 1,                   // always 1
+  "kind": "decision",            // fact: the key rests on a documented fact or configuration (where, which value,
+                                 // which event, what a command does); decision: an architectural/process judgement
+  "side": "code",                // decision only: code (check, hook, gate, forced call, validation in code) |
+                                 // prompt (description, criteria, few-shot, instruction) | other (neither)
   "difficulty": 2,
   "stem": "…",
   "options": {"A": "…", "B": "…", "C": "…", "D": "…"},

@@ -31,6 +31,9 @@ SHORT_STEM = 50          # «короткий прямой вопрос»: не 
 # Вариант, объясняющий сам себя: придаточное о том, как работает механизм, или «личный/общий» вместо имени файла.
 SELF_EXPLAIN = re.compile(r",? (which|that) (is|are|apply|applies|load|loads|run|runs|live|lives|belong|belongs|get|gets|stay|stays|travel|travels|reach|reaches|the organization|is stored|are stored)\b|\b(stored in|committed to|shared with|so that|ensuring|guaranteeing|which guarantees|which ensures)\b|\b(personal|shared|private)\b", re.I)
 SPREAD = 0.25
+KINDS = ("fact", "decision")
+SIDES = ("code", "prompt", "other")
+REQUIRE_KIND = False     # True, когда весь банк размечен kind/side
 STOP = set("a an the and or of to in on for with is are be by as at it its this that these those so not no than "
            "from into which what when where who whom how why does do did can could should would will each both two one "
            "your you they their them team".split())
@@ -85,6 +88,15 @@ def lint_question(q, meta, draft):
         errs.append(f"{qid}: bad scenario {q['scenario']}")
     if q["difficulty"] not in (1, 2, 3):
         errs.append(f"{qid}: difficulty must be 1–3")
+    # kind: fact — ключ держится на факте или конфигурации; decision — на архитектурном решении (side: code/prompt/other).
+    if "kind" not in q:
+        (errs if REQUIRE_KIND else warns).append(f"{qid}: missing kind (fact | decision)")
+    elif q["kind"] not in KINDS:
+        errs.append(f"{qid}: bad kind {q['kind']}")
+    elif q["kind"] == "decision" and q.get("side") not in SIDES:
+        errs.append(f"{qid}: decision needs side (code | prompt | other)")
+    elif q["kind"] == "fact" and "side" in q:
+        errs.append(f"{qid}: side is only for decision questions")
     letters = list(q["options"])
     # Экзамен 04.12.2026: «выберите N» не было ни разу — в банке только один ответ из четырёх.
     if q["select"] != 1:
@@ -178,8 +190,27 @@ def batch_stats(qs, label):
     print(f"   purpose tails (so that / in order to / to ensure): key {tails['key']}, distractors {tails['distractor']}"
           " — if all on one side, it is a cue")
     print(f"   stem words: mean {sum(sw) / n:.0f}, min {min(sw)}, max {max(sw)}")
+    dec = [q for q in qs if q.get("kind") == "decision"]
+    if any("kind" in q for q in qs):
+        dl = sum(max(q["options"], key=lambda o: len(q["options"][o])) in q["key"] for q in dec)
+        sides = Counter(q.get("side") for q in dec)
+        print(f"   kind: fact {sum(q.get('kind') == 'fact' for q in qs)}, decision {len(dec)}"
+              f" (code {sides['code']}, prompt {sides['prompt']}, other {sides['other']})"
+              + (f"; decision key is longest {dl}/{len(dec)} ({dl / len(dec):.0%}; target ≤ 30%)" if dec else ""))
     print("   by objective: " + ", ".join(f"{o}={c}" for o, c in sorted(Counter(q['objective'] for q in qs).items(),
                                                                          key=lambda x: int(x[0][1:]))))
+
+
+def side_table(qs):
+    """Баланс «код / промпт» в вопросах-решениях по целям: канон гайда идёт в обе стороны."""
+    dec = [q for q in qs if q.get("kind") == "decision"]
+    if not dec:
+        return
+    by = {}
+    for q in dec:
+        by.setdefault(q["objective"], Counter())[q["side"]] += 1
+    print("   decision side by objective (code/prompt/other): " + ", ".join(
+        f"{o}={c['code']}/{c['prompt']}/{c['other']}" for o, c in sorted(by.items(), key=lambda x: int(x[0][1:]))))
 
 
 def load_batches(paths):
@@ -205,6 +236,7 @@ def lint(batches, meta, draft):
     all_qs = [q for _, d in batches for q in d["questions"]]
     if len(batches) > 1:
         batch_stats(all_qs, "ALL")
+        side_table(all_qs)
     print(f"\nWARNINGS ({len(warnings)}):" + ("".join(f"\n  {w}" for w in warnings) if warnings else " none"))
     print(f"PROBLEMS ({len(problems)}):" + ("".join(f"\n  {p}" for p in problems) if problems else " none"))
     return not problems, all_qs
