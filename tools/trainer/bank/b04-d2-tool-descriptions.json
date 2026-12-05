@@ -57,57 +57,57 @@
   },
   {
    "id": "q0122",
-   "v": 1,
+   "v": 2,
    "domain": "D2",
    "ts": "2.1",
    "objective": "O8",
    "scenario": "research",
    "select": 1,
    "difficulty": 2,
-   "stem": "A research agent has two tools: `search_papers` queries a peer-reviewed index and `search_news` queries press articles. Their descriptions read \"Searches papers\" and \"Searches news\". Asked what journalists wrote about a new sleep study, the agent often calls `search_papers`. What should you change?",
+   "stem": "A research agent has `search_papers` and `search_news`. Their descriptions explain in detail what each index holds: peer-reviewed journal articles, and press articles from major outlets. Your team wants questions like \"What's the latest on the new sleep study?\" answered from press coverage, since papers lag by months, but the agent sends them to `search_papers`. Which change addresses the cause?",
    "options": {
-    "A": "Expand both descriptions with what each index covers, example queries, and when to use the other tool",
-    "B": "Remove `search_papers` from the agent's tools and leave `search_news` as its only way to search",
-    "C": "Set `tool_choice` to `any` on each request that carries a research query, in place of `auto`",
-    "D": "Expand both `query` property descriptions with the accepted syntax, supported operators, and maximum length"
+    "A": "Add to each description when to use it rather than the other tool",
+    "B": "Expand each description with its query syntax and what its index holds",
+    "C": "Split the `search_papers` index into journal and preprint tools",
+    "D": "Make both tools return each result's source and publication date"
    },
    "key": [
     "A"
    ],
    "why": {
-    "A": "Claude chooses a tool mainly from its description, and two-word descriptions give no basis for telling a press question from a literature question. Stating coverage, example queries and the boundary with the sibling tool removes the cause.",
-    "B": "The tools search different corpora, so neither is redundant. Without `search_papers` the press question happens to work, but every literature question loses the peer-reviewed index, and `search_news` keeps its two-word description.",
-    "C": "`any` makes Claude call one of the provided tools but does not pick which one. The agent already calls a search tool on these requests; it calls the wrong one, and the descriptions that mislead it stay two words long.",
-    "D": "Property descriptions tell Claude how to fill a parameter once a tool is chosen. Query syntax and length limits say nothing about which corpus an index holds, so the choice between the two tools remains a guess."
+    "A": "The descriptions say what each index holds, but nothing tells Claude the team wants press coverage for the latest on a study. For calls to the wrong tool, the documented fix is to differentiate tools by when to use them, not only what they do.",
+    "B": "Detailed descriptions matter most, but these already explain what each index holds, and a query syntax only says how to phrase a search. Neither states the team's rule, so a question about a study keeps pointing Claude at the peer-reviewed index.",
+    "C": "Splitting suits a generic tool that serves several purposes. Separate journal and preprint tools add a third search option, and still nothing says that the latest on a study should come from press coverage.",
+    "D": "The source and date arrive in the tool result, after Claude has already chosen `search_papers`. Even then they show only that papers are older, not that the team wants press coverage, so the next such question goes to the same tool."
    },
    "traps": {
-    "B": "«убрать нужный инструмент (removing a tool the agent needs)»: индексы разные, это не дубль; без `search_papers` нечем искать научные статьи",
-    "C": "«решает другую проблему (solves a different problem)»: `any` гарантирует вызов какого-нибудь инструмента, а не выбор нужного",
-    "D": "«описание параметра вместо описания инструмента (parameter description instead of tool description)»: синтаксис запроса говорит, как заполнить вход, а не какой индекс выбрать"
+    "B": "«подробнее, но не о том (more WHAT instead of WHEN)»: описания уже подробно говорят, что в каждом индексе, а синтаксис запроса — лишь о том, как его писать; когда команде нужна пресса, не сказано нигде",
+    "C": "«решает другую проблему (solves a different problem)»: разделение индекса статей добавляет третий инструмент, а правило «свежее — из прессы» так нигде и не записано",
+    "D": "«не тот этап (wrong stage)»: источник и дата приходят в результате, уже после того как инструмент выбран"
    },
-   "rule_ru": "Агент путает похожие инструменты, а описания у них в два слова (minimal descriptions) — расширить описания инструментов (expand tool descriptions): что покрывает каждый, примеры запросов (example queries), когда брать соседний (boundaries). Удаление одного из разных инструментов, `tool_choice` и описания параметров причину не устраняют.",
-   "trap": "«описание параметра вместо описания инструмента (parameter description instead of tool description)»",
+   "rule_ru": "Агент выбирает не тот из похожих инструментов, хотя описания подробно говорят, что делает каждый (WHAT), — добавить в описания, когда брать каждый вместо соседнего (WHEN, boundaries). Ещё больше подробностей о содержимом, разделение инструмента и поля в результате (tool result) границу не задают: результат приходит уже после выбора.",
+   "trap": "«подробнее, но не о том (more WHAT instead of WHEN)»",
    "sources": [
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use#claude-calls-the-wrong-tool",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#when-claude-uses-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools",
     "https://www.anthropic.com/engineering/writing-tools-for-agents"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "У исследовательского агента два инструмента: `search_papers` ищет по индексу рецензируемых статей, а `search_news` — по публикациям в прессе. Их описания гласят: «Ищет статьи» и «Ищет новости». Когда его спрашивают, что журналисты писали о новом исследовании сна, агент часто вызывает `search_papers`. Что следует изменить?",
+   "updated": "2026-12-05",
+   "stem_ru": "У исследовательского агента есть `search_papers` и `search_news`. Их описания подробно объясняют, что содержит каждый индекс: рецензируемые статьи из научных журналов и статьи из крупных СМИ. Ваша команда хочет, чтобы на вопросы вроде «Какие последние новости о новом исследовании сна?» отвечали по материалам прессы, поскольку научные статьи выходят с опозданием на месяцы, но агент отправляет такие вопросы в `search_papers`. Какое изменение устраняет причину?",
    "options_ru": {
-    "A": "Расширить оба описания, указав, что покрывает каждый индекс, примеры запросов и когда использовать другой инструмент",
-    "B": "Убрать `search_papers` из инструментов агента и оставить `search_news` его единственным способом поиска",
-    "C": "В каждом запросе, который несёт исследовательский вопрос, задавать `tool_choice` со значением `any` вместо `auto`",
-    "D": "Расширить оба описания свойства `query`, указав принимаемый синтаксис, поддерживаемые операторы и максимальную длину"
+    "A": "Добавить в каждое описание, когда использовать этот инструмент, а не другой",
+    "B": "Расширить каждое описание, указав синтаксис запросов инструмента и то, что содержит его индекс",
+    "C": "Разделить индекс `search_papers` на инструменты для журнальных статей и для препринтов",
+    "D": "Сделать так, чтобы оба инструмента возвращали источник и дату публикации каждого результата"
    },
    "why_ru": {
-    "A": "Claude выбирает инструмент главным образом по его описанию (tool description), а описания из двух слов не дают оснований отличить вопрос о прессе от вопроса о научной литературе. Если указать охват, примеры запросов и границу с соседним инструментом, причина устраняется.",
-    "B": "Инструменты ищут по разным корпусам, поэтому ни один из них не лишний. Без `search_papers` вопрос о прессе заодно начнёт работать, но каждый вопрос о научной литературе лишится индекса рецензируемых статей, а у `search_news` останется описание из двух слов.",
-    "C": "`any` заставляет Claude вызвать один из переданных инструментов, но не определяет, какой именно. Агент и так вызывает инструмент поиска в ответ на такие запросы; он вызывает не тот инструмент, а описания, которые сбивают его с толку, остаются длиной в два слова.",
-    "D": "Описания свойств (property descriptions) говорят Claude, как заполнить параметр, когда инструмент уже выбран. Синтаксис запроса и ограничения длины ничего не говорят о том, какой корпус содержит индекс, поэтому выбор между двумя инструментами остаётся догадкой."
+    "A": "Описания говорят, что содержит каждый индекс, но ничто не сообщает Claude, что последние новости об исследовании команда хочет получать из материалов прессы. Для вызовов не того инструмента документация предлагает такое исправление: разграничить инструменты по тому, когда их использовать (when to use them), а не только по тому, что они делают.",
+    "B": "Подробные описания инструментов (tool descriptions) важнее всего, но эти уже объясняют, что содержит каждый индекс, а синтаксис запросов говорит лишь о том, как сформулировать поиск. Ни в том, ни в другом нет правила команды, поэтому вопрос об исследовании по-прежнему направляет Claude к индексу рецензируемых статей.",
+    "C": "Разделение подходит для универсального инструмента (generic tool), который служит нескольким целям. Отдельные инструменты для журнальных статей и препринтов добавляют третий способ поиска, и по-прежнему нигде не сказано, что последние новости об исследовании должны браться из материалов прессы.",
+    "D": "Источник и дата приходят в результате инструмента (tool result), уже после того как Claude выбрал `search_papers`. Но и тогда они показывают лишь, что научные статьи более старые, а не то, что команде нужны материалы прессы, поэтому следующий такой вопрос уйдёт в тот же инструмент."
    }
   },
   {
@@ -165,109 +165,109 @@
   },
   {
    "id": "q0124",
-   "v": 1,
+   "v": 2,
    "domain": "D2",
    "ts": "2.1",
    "objective": "O8",
    "scenario": "extraction",
    "select": 1,
    "difficulty": 1,
-   "stem": "An extraction agent calls `record_invoice` at the right moments but fills `invoice_date` with text as printed in the document, such as \"3 March 2026\"; your ledger needs `2026-03-03`. The tool definition declares the property only as a string. What do you add to get the date in the ledger's format?",
+   "stem": "An extraction agent calls `record_invoice` at the right moments but fills `invoice_date` with the date as printed in the document, such as \"3 March 2026\", while your ledger accepts only `2026-03-03`. The property is declared as a plain string with no description. What do you add to the tool definition?",
    "options": {
-    "A": "An `enum` on the `invoice_date` property",
-    "B": "A `description` on the `invoice_date` property",
-    "C": "A `strict: true` flag on the `record_invoice` tool",
-    "D": "A `required` array that lists `invoice_date`"
+    "A": "A `strict: true` flag on the `record_invoice` tool definition",
+    "B": "A `description` on `invoice_date` giving the format as YYYY-MM-DD",
+    "C": "A `description` on `invoice_date` naming it the issue date",
+    "D": "A `required` array on `record_invoice` listing the date field"
    },
    "key": [
     "B"
    ],
    "why": {
-    "A": "An `enum` lists a closed set of allowed values, as for a unit or a currency code. Invoice dates cannot be enumerated, and a list of values does not explain the pattern Claude should follow for a new date.",
-    "B": "Claude receives the tool's JSON Schema, including each property's `description`. The documentation's own examples state a parameter's meaning and format there, with a sample value, so a note like \"ISO date, e.g. 2026-03-03\" belongs in this field.",
-    "C": "Strict mode guarantees that the input matches the schema, and the schema says only that `invoice_date` is a string. \"3 March 2026\" is a valid string, so the flag alone changes nothing about how the date is written.",
-    "D": "`required` only lists which properties must be present in a call. `invoice_date` is already sent on every call; the array says nothing about how its value should be written."
+    "A": "Strict mode guarantees that Claude's input matches the schema, and the schema says only that `invoice_date` is a string. \"3 March 2026\" is a valid string, so the flag alone changes nothing about how the date is written.",
+    "B": "Claude receives each property's `description` with the tool's JSON Schema, and the documentation's own examples state a parameter's format there with a sample value. A note such as \"YYYY-MM-DD, e.g. 2026-03-03\" tells Claude how to write the date it already finds.",
+    "C": "Saying which date to take helps when the agent picks the due or delivery date. Here it already takes the right date and only keeps the printed wording, so the gap is the expected format, not the field's meaning.",
+    "D": "`required` only lists which properties must be present in a call. The agent already fills `invoice_date` on every call; the array says nothing about how its value should be written."
    },
    "traps": {
-    "A": "«решает другую проблему (solves a different problem)»: `enum` — закрытый список значений, а даты перечислить нельзя",
-    "C": "«схема проверяет форму, а не смысл (schema checks form, not meaning)»: «3 March 2026» — тоже строка, схеме она соответствует",
+    "A": "«схема проверяет форму, а не смысл (schema checks form, not meaning)»: «3 March 2026» — тоже строка, схеме она соответствует",
+    "C": "«не та часть описания (right field, wrong content)»: агент берёт нужную дату, ошибка только в формате записи",
     "D": "«решает другую проблему (solves a different problem)»: `required` — про наличие поля, а не про формат значения"
    },
-   "rule_ru": "Формат входа (input format) сообщают там, где его читает модель: в `description` параметра внутри `input_schema`, с примером значения. `enum` годится для закрытого списка значений, `required` — про наличие поля, а `strict` лишь проверяет соответствие схеме, в которой формат ещё не описан.",
-   "trap": "«решает другую проблему (solves a different problem)»",
+   "rule_ru": "Формат входа (input format) сообщают там, где модель заполняет параметр: в `description` этого свойства в `input_schema`, лучше с примером значения. Пояснение смысла поля (какую дату брать) помогает, когда агент берёт не то значение, а не когда пишет его не в том виде; `required` — про наличие поля, а `strict` лишь проверяет соответствие схеме, в которой формат не задан.",
+   "trap": "«не та часть описания (right field, wrong content)»",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#specifying-client-tools",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Агент извлечения вызывает `record_invoice` в нужные моменты, но заполняет `invoice_date` текстом в том виде, в каком он напечатан в документе, например «3 March 2026»; вашей книге учёта нужно `2026-03-03`. Определение инструмента объявляет это свойство только как строку. Что вы добавите, чтобы получать дату в формате книги учёта?",
+   "updated": "2026-12-05",
+   "stem_ru": "Агент извлечения данных вызывает `record_invoice` в нужные моменты, но заполняет `invoice_date` датой в том виде, в каком она напечатана в документе, например «3 March 2026», тогда как ваша книга учёта принимает только `2026-03-03`. Свойство объявлено как обычная строка без описания. Что вы добавите в определение инструмента?",
    "options_ru": {
-    "A": "`enum` у свойства `invoice_date`",
-    "B": "`description` у свойства `invoice_date`",
-    "C": "Флаг `strict: true` у инструмента `record_invoice`",
-    "D": "Массив `required`, в котором указано `invoice_date`"
+    "A": "Флаг `strict: true` в определении инструмента `record_invoice`",
+    "B": "`description` у `invoice_date`, в котором указан формат YYYY-MM-DD",
+    "C": "`description` у `invoice_date`, в котором сказано, что это дата выставления счёта",
+    "D": "Массив `required` у `record_invoice`, в котором указано поле даты"
    },
    "why_ru": {
-    "A": "`enum` перечисляет закрытый набор допустимых значений, как для единицы измерения или кода валюты. Даты счетов перечислить нельзя, а список значений не объясняет шаблон, которому Claude должен следовать для новой даты.",
-    "B": "Claude получает JSON Schema инструмента, включая `description` каждого свойства. В примерах самой документации смысл и формат параметра (input format) указаны именно там, с образцом значения, поэтому пометке вроде «дата в формате ISO, например 2026-03-03» место в этом поле.",
-    "C": "Режим strict гарантирует, что вход соответствует схеме, а схема говорит лишь, что `invoice_date` — строка. «3 March 2026» — допустимая строка, поэтому сам по себе флаг ничего не меняет в том, как записывается дата.",
-    "D": "`required` лишь перечисляет, какие свойства должны присутствовать в вызове. `invoice_date` и так передаётся в каждом вызове; о том, как должно быть записано его значение, этот массив ничего не говорит."
+    "A": "Режим strict гарантирует, что входные данные Claude соответствуют схеме, а схема говорит лишь, что `invoice_date` — строка. «3 March 2026» — допустимая строка, поэтому сам по себе флаг ничего не меняет в том, как записывается дата.",
+    "B": "Claude получает `description` каждого свойства вместе с JSON Schema инструмента, а в примерах самой документации формат параметра (input format) указан именно там, с образцом значения. Пометка вроде «YYYY-MM-DD, например 2026-03-03» говорит Claude, как записывать дату, которую он уже находит.",
+    "C": "Указание, какую дату брать, помогает, когда агент выбирает срок оплаты или дату поставки. Здесь он уже берёт нужную дату и лишь оставляет её в том виде, в каком она напечатана, так что не хватает сведений об ожидаемом формате (input format), а не о смысле поля.",
+    "D": "`required` лишь перечисляет, какие свойства должны присутствовать в вызове. Агент и так заполняет `invoice_date` в каждом вызове; о том, как должно быть записано его значение, этот массив ничего не говорит."
    }
   },
   {
    "id": "q0125",
-   "v": 1,
+   "v": 2,
    "domain": "D2",
    "ts": "2.1",
    "objective": "O8",
    "scenario": "extraction",
    "select": 1,
    "difficulty": 3,
-   "stem": "An extraction agent must call `validate_totals` on each invoice before `post_to_ledger`. Both descriptions are detailed, and the one for `post_to_ledger` states this order. The agent picks the right tools, yet in 3% of runs it posts without validating, and wrong amounts reach the accounting system. Which change addresses this most effectively?",
+   "stem": "An extraction agent calls `validate_totals` on each invoice and then `post_to_ledger`. Both descriptions are detailed and say that an invoice with mismatched totals must not be posted. The agent validates every invoice, yet in 3% of runs it posts one that `validate_totals` flagged as a mismatch, and wrong amounts reach the accounting system. Which change addresses this most effectively?",
    "options": {
-    "A": "Add a check in code that rejects `post_to_ledger` until `validate_totals` has passed for the invoice",
-    "B": "Rewrite the `post_to_ledger` description to open with the requirement to call `validate_totals` first",
-    "C": "Add a check in code that holds `post_to_ledger` for review if a prior `validate_totals` call found a mismatch",
+    "A": "Add a check in code that rejects `post_to_ledger` for any invoice that failed `validate_totals`",
+    "B": "Add a check in code that rejects `post_to_ledger` until `validate_totals` runs first on the invoice",
+    "C": "Rewrite the `post_to_ledger` description to open with the step of running `validate_totals` first",
     "D": "Expand the `validate_totals` description with the cases in which a total counts as a mismatch"
    },
    "key": [
     "A"
    ],
    "why": {
-    "A": "The order is a business rule with a financial cost, so it must hold on every run. Your code executes the tool calls and can refuse the post until validation has succeeded, which no wording in a definition can promise.",
-    "B": "The description already states the order, and the agent follows it in most runs. Descriptions steer which tool is chosen; they do not enforce a sequence, so stronger wording may shrink the 3% but leaves wrong posts possible.",
-    "C": "This gate acts only when validation ran and reported a problem. In the failing runs `validate_totals` is never called, so there is no mismatch to react to and the unvalidated post goes through exactly as before.",
-    "D": "The agent already picks the right tools, and the failing runs skip `validate_totals` altogether. A sharper account of what counts as a mismatch helps Claude read the check's result, not remember to run it before posting."
+    "A": "The descriptions already forbid this post, yet the agent makes it in 3% of runs. Your code executes every tool call, so a check that refuses `post_to_ledger` for an invoice whose validation failed stops the wrong amount on every run.",
+    "B": "This gate closes the gap when validation is skipped, but here the agent validates every invoice. The condition is already met when the flagged invoice is posted, so the wrong amounts still reach the ledger.",
+    "C": "The agent already runs `validate_totals` before every post, so the order is not what fails. Restating the step in the description leaves the agent as free as before to post an invoice whose check came back as a mismatch.",
+    "D": "Clearer mismatch cases help when Claude misreads a result, but here the tool itself reports the mismatch and both descriptions already forbid the post. Another description change still depends on Claude complying, which fails in 3% of runs."
    },
    "traps": {
-    "B": "«описание вместо механизма (description instead of programmatic enforcement)»: порядок уже описан, но описание его не гарантирует",
-    "C": "«решает другую проблему (solves a different problem)»: проверка ловит проваленную валидацию, а в сбойных запусках `validate_totals` вообще не вызывают",
-    "D": "«решает другую проблему (solves a different problem)»: описание уточняет, что считать расхождением, а сбой — в пропущенном вызове"
+    "B": "«не то условие проверки (gate on the wrong condition)»: проверка ждёт запуска валидации, а он и так есть; пропускается проваленная проверка",
+    "C": "«решает другую проблему (solves a different problem)»: порядок вызовов и так соблюдается",
+    "D": "«описание вместо механизма (description instead of programmatic enforcement)»: запрет уже есть в описаниях и нарушается в 3% запусков"
    },
-   "rule_ru": "Описание помогает выбрать инструмент, но порядок вызовов не гарантирует. Если шаг обязателен и ошибка стоит денег, нужно программное предусловие (programmatic prerequisite): код отклоняет зависимый вызов, пока проверка не пройдена. Проверка, которая срабатывает только на результат валидации, пропущенный вызов не ловит.",
-   "trap": "«описание вместо механизма (description instead of programmatic enforcement)»",
+   "rule_ru": "Описание помогает выбрать инструмент, но не гарантирует, что модель соблюдёт запрет. Если ошибка стоит денег и случается вопреки описанию, нужна проверка в коде (programmatic enforcement), причём на то условие, которое на самом деле нарушается: здесь — проваленная валидация, а не пропущенная.",
+   "trap": "«не то условие проверки (gate on the wrong condition)»",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-tool-use-contract",
-    "https://code.claude.com/docs/en/agent-sdk/hooks",
-    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#payments-account-numbers-and-financial-records",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#user-defined-tools-client-executed",
+    "https://code.claude.com/docs/en/agent-sdk/hooks#add-context-and-block-a-tool",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#when-claude-uses-tools"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Агент извлечения должен вызывать `validate_totals` для каждого счёта перед `post_to_ledger`. Оба описания подробны, и в описании `post_to_ledger` этот порядок указан. Агент выбирает правильные инструменты, однако в 3% запусков он делает проводку без валидации, и в бухгалтерскую систему попадают неверные суммы. Какое изменение решает эту проблему наиболее эффективно?",
+   "updated": "2026-12-05",
+   "stem_ru": "Агент извлечения данных вызывает `validate_totals` для каждого счёта, а затем `post_to_ledger`. Оба описания подробны, и в них сказано, что счёт с несовпадающими итоговыми суммами проводить нельзя. Агент проверяет каждый счёт, однако в 3% запусков проводит счёт, в котором `validate_totals` отметил расхождение, и в бухгалтерскую систему попадают неверные суммы. Какое изменение решает эту проблему наиболее эффективно?",
    "options_ru": {
-    "A": "Добавить в код проверку, которая отклоняет `post_to_ledger`, пока `validate_totals` не пройдена для этого счёта",
-    "B": "Переписать описание `post_to_ledger` так, чтобы оно начиналось с требования сначала вызвать `validate_totals`",
-    "C": "Добавить в код проверку, которая задерживает `post_to_ledger` для рассмотрения, если предшествующий вызов `validate_totals` обнаружил расхождение",
+    "A": "Добавить в код проверку, которая отклоняет `post_to_ledger` для любого счёта, не прошедшего `validate_totals`",
+    "B": "Добавить в код проверку, которая отклоняет `post_to_ledger`, пока для счёта сначала не выполнится `validate_totals`",
+    "C": "Переписать описание `post_to_ledger` так, чтобы оно начиналось с шага: сначала запустить `validate_totals`",
     "D": "Расширить описание `validate_totals`, указав случаи, в которых итоговая сумма считается расхождением"
    },
    "why_ru": {
-    "A": "Этот порядок — бизнес-правило, нарушение которого стоит денег, поэтому он должен соблюдаться в каждом запуске. Вызовы инструментов выполняет ваш код, и он может отказывать в проводке, пока валидация не пройдёт успешно (programmatic prerequisite), — чего не может обещать никакая формулировка в определении.",
-    "B": "Описание уже указывает порядок, и в большинстве запусков агент ему следует. Описания направляют выбор инструмента, а соблюдение последовательности не обеспечивают, поэтому более жёсткая формулировка может уменьшить эти 3%, но оставляет ошибочные проводки возможными.",
-    "C": "Эта проверка срабатывает только тогда, когда валидация была выполнена и сообщила о проблеме. В сбойных запусках `validate_totals` вообще не вызывается, поэтому расхождения, на которое можно было бы отреагировать, нет, и проводка без валидации проходит точно так же, как раньше.",
-    "D": "Агент и так выбирает правильные инструменты, а в сбойных запусках `validate_totals` пропускается совсем. Более чёткое объяснение того, что считается расхождением, помогает Claude понять результат проверки, но не вспомнить, что её нужно запустить перед проводкой."
+    "A": "Описания уже запрещают такую проводку, а агент всё равно делает её в 3% запусков. Каждый вызов инструмента выполняет ваш код, поэтому проверка (programmatic enforcement), которая отклоняет `post_to_ledger` для счёта, не прошедшего валидацию, не пропускает неверную сумму ни в одном запуске.",
+    "B": "Такой шлюз (gate) закрывает брешь, когда валидацию пропускают, но здесь агент проверяет каждый счёт. К моменту, когда проводится счёт с отмеченным расхождением, условие уже выполнено, поэтому неверные суммы всё равно попадают в книгу учёта.",
+    "C": "Агент и так запускает `validate_totals` перед каждой проводкой, так что сбой не в порядке вызовов. Если повторить этот шаг в описании, у агента останется та же свобода, что и раньше: провести счёт, проверка которого показала расхождение.",
+    "D": "Более чёткое описание случаев расхождения помогает, когда Claude неверно понимает результат, но здесь о расхождении сообщает сам инструмент, а оба описания уже запрещают проводку. Очередная правка описания по-прежнему зависит от того, выполнит ли Claude указание, а в 3% запусков этого не происходит."
    }
   },
   {
@@ -437,56 +437,55 @@
   },
   {
    "id": "q0129",
-   "v": 1,
+   "v": 2,
    "domain": "D2",
    "ts": "2.1",
    "objective": "O8",
    "scenario": "extraction",
    "select": 1,
-   "difficulty": 2,
-   "stem": "A contract-extraction agent has `lookup_vendor`, which matches an exact tax ID, and `search_vendor`, which does fuzzy matching on company names. Their descriptions are \"Finds a vendor\" and \"Searches vendors\". The agent often passes a company name to `lookup_vendor`, gets no match, and records the vendor as unknown. Which change to the tool definitions addresses the cause?",
+   "difficulty": 3,
+   "stem": "A contract-extraction agent has `lookup_vendor`, which matches an exact tax ID, and `search_vendor`, which does fuzzy matching on company names. Their descriptions are \"Finds a vendor\" and \"Searches vendors\". The agent often passes a company name to `lookup_vendor`, gets no match, and records the vendor as unknown. Which change addresses the cause?",
    "options": {
-    "A": "Add to each description the identifier it accepts, with an example of a valid value",
-    "B": "Add to each description the fields it returns, with an example of a full result",
-    "C": "Mark every property as `required` in the `input_schema` of both vendor tools",
-    "D": "Set `strict: true` on both vendor tools and type every property as a string"
+    "A": "List in each description the fields the tool returns, with a sample record",
+    "B": "State in each description which identifier the tool takes, with a sample value",
+    "C": "Make `lookup_vendor` ignore spaces, dashes and letter case in its input",
+    "D": "Make `search_vendor` return at most five candidates, best match first"
    },
    "key": [
-    "A"
+    "B"
    ],
    "why": {
-    "A": "The agent cannot tell from two-word descriptions that one tool needs an exact tax ID and the other takes a company name. Stating the accepted identifier with a sample value tells it which tool fits the value it holds.",
-    "B": "Describing the returned data is good practice, but the agent's mistake is on the input side: it sends a name where a tax ID is expected. Output fields and a sample result do not say which identifier each tool takes.",
-    "C": "`required` makes Claude supply a property, which it already does. A company name still satisfies a required string property of `lookup_vendor`, so the call goes to the wrong tool exactly as before.",
-    "D": "Strict mode guarantees that inputs match the schema's types. A company name is a valid string, so the call to `lookup_vendor` still passes; schema conformance does not tell Claude which of two tools fits the document."
+    "A": "Describing returned fields is good practice, but the mistake is on the input side: a name goes where a tax ID is expected. Output fields and a sample record do not say which identifier each tool takes.",
+    "B": "Two-word descriptions give no hint that one tool needs an exact tax ID and the other takes a company name. Stating the identifier each takes, with a sample value, lets the agent match the value it holds to the right tool before the first call.",
+    "C": "Normalizing helps when valid tax IDs arrive with stray spaces, dashes or lowercase letters. Here the agent sends a company name, which no cleanup turns into a tax ID, so `lookup_vendor` still finds nothing and the vendor stays unknown.",
+    "D": "Ranking helps an agent pick among fuzzy-search candidates once it searches by name. In these runs the agent sends the name to `lookup_vendor` and never calls `search_vendor`, because the descriptions do not say which tool takes a name, so better-ranked results never reach it."
    },
    "traps": {
-    "B": "«не та часть описания (right field, wrong content)»: модель ошибается на входе, а поля ответа и пример результата говорят о выходе",
-    "C": "«решает другую проблему (solves a different problem)»: `required` — про наличие параметра, а не про выбор инструмента",
-    "D": "«схема проверяет форму, а не смысл (schema checks form, not meaning)»: название компании — тоже строка"
+    "A": "«не та часть описания (right field, wrong content)»: модель ошибается на входе, а поля ответа и пример результата говорят о выходе",
+    "C": "«решает другую проблему (solves a different problem)»: нормализация чинит запись налогового номера, а агент передаёт название компании",
+    "D": "«не тот этап (wrong stage)»: более удобный ответ `search_vendor` пригодился бы после вызова, а агент этот инструмент не вызывает"
    },
-   "rule_ru": "Чтобы модель не путала похожие инструменты, в описании (tool description) нужны: какой вход принимает инструмент (input format) с примером и когда брать соседний (explicit boundaries). `required` и `strict` проверяют форму входа, а не выбор инструмента.",
+   "rule_ru": "Чтобы модель не путала похожие инструменты, в описании (tool description) нужен принимаемый вход (input format) с примером значения: по нему агент выбирает инструмент ещё до вызова. Поля ответа (outputs), нормализация входа в коде и более удобный ответ соседнего инструмента не говорят, куда отправить название компании.",
    "trap": "«не та часть описания (right field, wrong content)»",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use#claude-calls-the-wrong-tool",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
     "https://www.anthropic.com/engineering/writing-tools-for-agents"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "У агента извлечения данных из договоров есть `lookup_vendor`, который ищет по точному совпадению налогового идентификатора (tax ID), и `search_vendor`, который выполняет нечёткий поиск (fuzzy matching) по названиям компаний. Их описания — «Находит поставщика» и «Ищет поставщиков». Агент часто передаёт в `lookup_vendor` название компании, не получает совпадения и записывает поставщика как неизвестного. Какое изменение в определениях инструментов устраняет причину?",
+   "updated": "2026-12-05",
+   "stem_ru": "У агента извлечения данных из договоров есть `lookup_vendor`, который ищет по точному совпадению налогового идентификатора (tax ID), и `search_vendor`, который выполняет нечёткий поиск (fuzzy matching) по названиям компаний. Их описания — «Находит поставщика» и «Ищет поставщиков». Агент часто передаёт в `lookup_vendor` название компании, не получает совпадения и записывает поставщика как неизвестного. Какое изменение устраняет причину?",
    "options_ru": {
-    "A": "Добавить в каждое описание идентификатор, который инструмент принимает, с примером допустимого значения",
-    "B": "Добавить в каждое описание поля, которые инструмент возвращает, с примером полного результата",
-    "C": "Пометить каждое свойство как `required` в `input_schema` обоих инструментов по поставщикам",
-    "D": "Задать `strict: true` у обоих инструментов по поставщикам и указать для каждого свойства строковый тип"
+    "A": "Перечислить в каждом описании поля, которые возвращает инструмент, с образцом записи",
+    "B": "Указать в каждом описании, какой идентификатор принимает инструмент, с образцом значения",
+    "C": "Сделать так, чтобы `lookup_vendor` игнорировал во входных данных пробелы, дефисы и регистр букв",
+    "D": "Сделать так, чтобы `search_vendor` возвращал не более пяти кандидатов, начиная с лучшего совпадения"
    },
    "why_ru": {
-    "A": "По описаниям из двух слов агент не может понять, что одному инструменту нужен точный налоговый идентификатор, а другой принимает название компании. Если указать принимаемый идентификатор с образцом значения (input format), агенту станет ясно, какой инструмент подходит к значению, которое у него есть.",
-    "B": "Описывать возвращаемые данные — хорошая практика, но ошибка агента на стороне входа: он отправляет название туда, где ожидается налоговый идентификатор. Поля вывода и образец результата не говорят, какой идентификатор принимает каждый инструмент.",
-    "C": "`required` заставляет Claude передать свойство, а он это и так делает. Название компании по-прежнему удовлетворяет обязательному строковому свойству `lookup_vendor`, поэтому вызов уходит не в тот инструмент точно так же, как раньше.",
-    "D": "Режим strict гарантирует, что входные данные соответствуют типам схемы. Название компании — допустимая строка, поэтому вызов `lookup_vendor` по-прежнему проходит; соответствие схеме (schema conformance) не говорит Claude, какой из двух инструментов подходит к документу."
+    "A": "Описывать возвращаемые поля — хорошая практика, но ошибка на стороне входа: название попадает туда, где ожидается налоговый идентификатор. Поля вывода (output fields) и образец записи не говорят, какой идентификатор принимает каждый инструмент.",
+    "B": "Описания из двух слов никак не подсказывают, что одному инструменту нужен точный налоговый идентификатор, а другой принимает название компании. Если указать, какой идентификатор принимает каждый, с образцом значения (input format), агент ещё до первого вызова сможет сопоставить имеющееся у него значение с подходящим инструментом.",
+    "C": "Нормализация помогает, когда корректные налоговые идентификаторы приходят с лишними пробелами, дефисами или строчными буквами. Здесь же агент отправляет название компании, которое никакая очистка не превратит в налоговый идентификатор, поэтому `lookup_vendor` по-прежнему ничего не находит и поставщик остаётся неизвестным.",
+    "D": "Ранжирование помогает агенту выбрать среди кандидатов нечёткого поиска, когда он уже ищет по названию. В этих запусках агент отправляет название в `lookup_vendor` и ни разу не вызывает `search_vendor`, потому что в описаниях не сказано, какой инструмент принимает название, так что лучше ранжированные результаты до него так и не доходят."
    }
   },
   {
