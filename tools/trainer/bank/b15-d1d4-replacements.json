@@ -1,0 +1,451 @@
+{
+ "batch": "b15",
+ "title": "D1/D4: замена вопросов на детали вне гайда",
+ "questions": [
+  {
+   "id": "q0327",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "support",
+   "select": 1,
+   "kind": "decision",
+   "side": "other",
+   "difficulty": 2,
+   "stem": "Closed support tickets are tagged for the quality team through the Message Batches API, and each ticket's tags are due within 28 hours of its closure. Today one batch goes out at midnight with the tickets closed that day, and tickets closed just after midnight sometimes miss the deadline. Which schedule meets the deadline even when a batch takes as long as the API allows?",
+   "options": {
+    "A": "Submit a batch every 3 hours, without waiting for the one before it to end",
+    "B": "Submit a batch every hour, each one only after the previous batch has ended",
+    "C": "Submit a batch at noon and at midnight with the tickets closed since the previous one",
+    "D": "Keep the midnight batch and split it into eight smaller batches sent together"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "A ticket closed right after a submission waits at most 3 hours for the next batch, and that batch may take up to 24 hours. The worst case is 27 hours, inside the 28-hour deadline.",
+    "B": "Most batches end within an hour, but one may take 24. The next submission then waits for it, so a ticket can wait about 24 hours for its batch and up to 24 more in processing.",
+    "C": "With two submissions a day, a ticket can wait almost 12 hours before its batch is sent, and processing may add up to 24 more. The worst case is 36 hours, past the 28-hour deadline.",
+    "D": "Batches submitted at the same moment share one submission time, and each may still take up to 24 hours. The wait of up to 24 hours before submission, which breaks the deadline, is unchanged."
+   },
+   "traps": {
+    "B": "«интервал без худшего случая (interval without the worst case)»: пакет, который идёт 24 часа, задерживает следующую отправку — до 24 часов ожидания и ещё до 24 часов обработки",
+    "C": "«интервал без худшего случая (interval without the worst case)»: 12 + 24 = 36 часов — больше срока в 28 часов",
+    "D": "«дробление вместо гарантии срока (splitting instead of a latency guarantee)»: мелкие пакеты уходят в ту же полночь и тоже обрабатываются до 24 часов"
+   },
+   "rule_ru": "Частоту отправки пакетов (batch submission frequency) считают по худшему случаю (worst case): ожидание до следующей отправки + до 24 часов обработки ≤ срок (SLA). Интервал ≤ SLA − 24 часа: при сроке 28 часов — не реже чем раз в 4 часа. Пакеты уходят по расписанию, не дожидаясь конца предыдущего; дробление пакета срок не сокращает.",
+   "trap": "«интервал без худшего случая (interval without the worst case)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#batch-limitations",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#faq"
+   ],
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "stem_ru": "Закрытые тикеты поддержки размечаются тегами для команды контроля качества через Message Batches API, и теги каждого тикета должны быть готовы в течение 28 часов после его закрытия. Сейчас один пакет уходит в полночь с тикетами, закрытыми за этот день, и тикеты, закрытые сразу после полуночи, иногда не укладываются в срок. Какое расписание укладывается в срок, даже если пакет обрабатывается так долго, как допускает API?",
+   "options_ru": {
+    "A": "Отправлять пакет каждые 3 часа, не дожидаясь, пока завершится предыдущий",
+    "B": "Отправлять пакет каждый час, причём каждый — только после того, как завершится предыдущий",
+    "C": "Отправлять пакет в полдень и в полночь с тикетами, закрытыми после предыдущего пакета",
+    "D": "Оставить полуночный пакет и разбить его на восемь пакетов поменьше, отправляемых одновременно"
+   },
+   "why_ru": {
+    "A": "Тикет, закрытый сразу после отправки, ждёт следующего пакета не больше 3 часов, а этот пакет может обрабатываться до 24 часов. В худшем случае (worst case) выходит 27 часов — в пределах срока в 28 часов.",
+    "B": "Большинство пакетов завершается в течение часа, но отдельный пакет может обрабатываться и 24 часа. Тогда следующая отправка ждёт его, поэтому тикет может около 24 часов ждать своего пакета и ещё до 24 часов — его обработки.",
+    "C": "При двух отправках в день тикет может почти 12 часов ждать, пока уйдёт его пакет, а обработка может добавить ещё до 24 часов. В худшем случае (worst case) выходит 36 часов — больше срока в 28 часов.",
+    "D": "У пакетов, отправленных в один и тот же момент, одно время отправки, и каждый из них по-прежнему может обрабатываться до 24 часов. Ожидание до 24 часов перед отправкой, из-за которого срок и срывается, остаётся прежним."
+   }
+  },
+  {
+   "id": "q0328",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "decision",
+   "side": "other",
+   "difficulty": 2,
+   "stem": "A contract-extraction pipeline sent 15,000 requests in one Message Batch, using each contract's number as `custom_id`. The batch has ended with 14,820 requests succeeded and 180 errored: the text of those contracts exceeded the model's context window. What should the pipeline do next?",
+   "options": {
+    "A": "Resubmit all 15,000 contracts as a new batch, with each one divided into parts",
+    "B": "Resubmit the 180 failed contracts as a new batch, each with a higher `max_tokens`",
+    "C": "Send the 180 failed contracts to the synchronous Messages API, one call per contract",
+    "D": "Split each of the 180 failed contracts into sections and submit them as a new batch"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "The 14,820 succeeded requests already have their results, and a failed request does not affect the others. Sending every contract again, divided or not, pays a second time for extractions that are already done.",
+    "B": "`max_tokens` limits the length of Claude's output. These requests failed on their input: a contract larger than the context window is rejected again, whatever output limit the request carries.",
+    "C": "The context window belongs to the model, not to the batch endpoint. The same oversized contract is rejected by a synchronous call as well, so changing the API without changing the request fixes nothing.",
+    "D": "The failed results carry the contract numbers as `custom_id`, so the pipeline knows which 180 documents to redo. Splitting them makes each request fit the context window, and only those sections, each with its own `custom_id`, are paid for."
+   },
+   "traps": {
+    "A": "«заплатить дважды за готовое (paying twice for finished work)»: переотправка всего пакета повторно оплачивает 14 820 уже успешных запросов",
+    "B": "«не тот лимит (output limit instead of context window)»: `max_tokens` ограничивает ответ, а не вход — слишком длинный договор отклонят снова",
+    "C": "«повтор без изменений (retry without change)»: контекстное окно (context window) задаёт модель, а не способ вызова — тот же запрос упадёт и в синхронном вызове"
+   },
+   "rule_ru": "После пакета (Message Batches) повторяют только неудачные запросы, найденные по `custom_id` (resubmit only failed requests). Если ошибка в самом запросе (`invalid_request_error`, например документ больше контекстного окна — context window), запрос сначала исправляют: режут документ на части (chunking), у каждой части свой `custom_id`; серверную ошибку или истёкший запрос (`expired`) можно отправить повторно без изменений. Весь пакет заново не отправляют: успешные результаты уже получены и оплачены.",
+   "trap": "«повтор без изменений (retry without change)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#retrieving-batch-results",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#best-practices-for-effective-batching",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#troubleshooting-common-issues",
+    "https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-overflow-behavior",
+    "https://platform.claude.com/docs/en/api/messages/batches/create",
+    "https://platform.claude.com/docs/en/api/messages/create"
+   ],
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "stem_ru": "Конвейер извлечения данных из договоров отправил 15 000 запросов в одном Message Batch, используя номер каждого договора как `custom_id`. Пакет завершился: 14 820 запросов выполнены успешно, а 180 завершились ошибкой — текст этих договоров превысил контекстное окно (context window) модели. Что конвейеру следует сделать дальше?",
+   "options_ru": {
+    "A": "Заново отправить все 15 000 договоров новым пакетом, разделив каждый на части",
+    "B": "Заново отправить 180 договоров с ошибкой новым пакетом, каждый с более высоким `max_tokens`",
+    "C": "Отправить 180 договоров с ошибкой в синхронный Messages API, по одному вызову на договор",
+    "D": "Разбить каждый из 180 договоров с ошибкой на разделы и отправить их новым пакетом"
+   },
+   "why_ru": {
+    "A": "У 14 820 успешных запросов результаты уже есть, а запрос, завершившийся ошибкой, не влияет на остальные. Если снова отправить все договоры — разделённые или нет, — придётся второй раз заплатить за уже выполненные извлечения.",
+    "B": "`max_tokens` ограничивает длину вывода Claude. Эти запросы не прошли из-за входных данных: договор больше контекстного окна (context window) снова будет отклонён, какой бы лимит вывода ни был указан в запросе.",
+    "C": "Контекстное окно (context window) — свойство модели, а не пакетного эндпоинта. Тот же слишком большой договор будет отклонён и синхронным вызовом, поэтому смена API без изменения самого запроса ничего не исправит.",
+    "D": "В результатах с ошибкой номера договоров указаны в `custom_id`, поэтому конвейер знает, какие 180 документов нужно переделать. После разбиения каждый запрос помещается в контекстное окно (context window), а оплачиваются только эти разделы, у каждого из которых свой `custom_id`."
+   }
+  },
+  {
+   "id": "q0329",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "research",
+   "select": 1,
+   "kind": "decision",
+   "side": "prompt",
+   "difficulty": 2,
+   "stem": "A research group plans to label 60,000 paper abstracts by study design through the Message Batches API, using a prompt written this week. On 50 abstracts that were checked by hand, the prompt mislabelled 12. What should the team do next?",
+   "options": {
+    "A": "Submit the full set, and rerun it with a revised prompt if the labels come back poor",
+    "B": "Refine the prompt on a hand-checked sample first, and then submit the full set",
+    "C": "Split the full set into six batches of 10,000 abstracts, and submit them together",
+    "D": "Add a second pass in which Claude reviews every label, and then submit the full set"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "The trial already shows about a quarter of the labels wrong. A full run with this prompt pays for 60,000 requests, and the rerun pays for them again; each round can also take up to 24 hours.",
+    "B": "A small sample shows the prompt's errors quickly and for the price of a few requests. Fixing them before the large run raises the share of abstracts labelled correctly on the first pass and avoids paying for repeated full runs.",
+    "C": "Six batches sent together carry the same weak prompt, so about the same share of labels comes back wrong. Splitting helps with managing a large job, not with the quality of its output.",
+    "D": "A review pass doubles the number of requests and still starts from labels produced by a prompt known to be weak. The cheaper fix is to correct the prompt before any large run."
+   },
+   "traps": {
+    "A": "«большой пакет раньше доработки промпта (large batch before the prompt is refined)»: ошибки промпта оплачиваются на всём объёме, а потом ещё раз при повторе",
+    "C": "«дробление вместо доработки промпта (splitting instead of refining the prompt)»: шесть пакетов с тем же слабым, не доработанным промптом дают ту же долю ошибок",
+    "D": "«инфраструктура раньше первого шага (over-engineering before the first step)»: второй проход удваивает расход, хотя сначала можно поправить сам промпт"
+   },
+   "rule_ru": "Перед большим пакетом (Message Batches) промпт доводят на небольшой выборке с известными ответами (prompt refinement on a sample set) и только потом отправляют весь объём: так выше доля верных ответов с первого прохода (first-pass success) и не приходится платить за повторные прогоны.",
+   "trap": "«большой пакет раньше доработки промпта (large batch before the prompt is refined)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#prepare-and-create-your-batch",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#best-practices-for-effective-batching",
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+   ],
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "stem_ru": "Исследовательская группа планирует через Message Batches API разметить 60 000 аннотаций статей по дизайну исследования, используя промпт, написанный на этой неделе. Из 50 аннотаций, проверенных вручную, промпт неверно разметил 12. Что команде следует сделать дальше?",
+   "options_ru": {
+    "A": "Отправить весь набор, а если метки окажутся плохими, прогнать его заново с исправленным промптом",
+    "B": "Сначала доработать промпт на выборке, проверенной вручную, а затем отправить весь набор",
+    "C": "Разбить весь набор на шесть пакетов по 10 000 аннотаций и отправить их одновременно",
+    "D": "Добавить второй проход, в котором Claude проверяет каждую метку, а затем отправить весь набор"
+   },
+   "why_ru": {
+    "A": "Пробный прогон уже показывает, что неверна примерно четверть меток. Полный прогон с этим промптом — это оплата 60 000 запросов, а повторный прогон оплачивает их ещё раз; к тому же каждый круг может занять до 24 часов.",
+    "B": "Небольшая выборка показывает ошибки промпта быстро и по цене нескольких запросов. Если исправить их до большого прогона, доля аннотаций, верно размеченных с первого прохода (first-pass success), вырастет, и платить за повторные полные прогоны не придётся.",
+    "C": "Шесть пакетов, отправленных одновременно, несут тот же слабый промпт, поэтому неверной окажется примерно та же доля меток. Разбиение облегчает управление большой задачей, но не улучшает качество её результата.",
+    "D": "Проверочный проход удваивает число запросов и всё равно отталкивается от меток, полученных заведомо слабым промптом. Дешевле исправить сам промпт до любого большого прогона."
+   }
+  },
+  {
+   "id": "q0330",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "ci",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 2,
+   "stem": "A nightly CI job reviews changed modules on the synchronous Messages API: Claude calls the job's `run_tests` tool, the job returns the output, and Claude writes a review. The job now sends each module's opening request unchanged in one Message Batch. What does the finished batch return for a module?",
+   "options": {
+    "A": "A message that ends with a `text` block holding Claude's review",
+    "B": "An `errored` result that carries an `invalid_request_error`",
+    "C": "A message that ends with a `tool_use` block holding Claude's call",
+    "D": "An `expired` result that carries no message from Claude"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "Nobody runs `run_tests` inside a batch: it is the job's own tool, and the batch service does not execute it. Without a `tool_result` Claude has no test output to review, so the result cannot end with the review.",
+    "B": "Tool use is among the request types that can be batched, and a batch request takes the standard Messages API parameters. The `tools` definition is valid there, so the request is processed, not rejected.",
+    "C": "Each batch request is one independent Messages call. Claude answers it with the `run_tests` call, which the job sees only in the results; a submitted batch cannot be modified, so the `tool_result` can go only into a new request.",
+    "D": "The batch does not wait for the job's answer: the request is complete once Claude has responded with its tool call. `expired` marks requests the batch could not send to the model within 24 hours."
+   },
+   "traps": {
+    "A": "«цикл инструментов внутри пакета (tool loop inside a batch)»: свой инструмент (client tool) пакет не выполняет, а без `tool_result` продолжения нет",
+    "B": "«запрет шире, чем он есть (reading the tool limit too broadly)»: объявить инструмент и получить `tool_use` в результате можно",
+    "D": "«пакет ждёт `tool_result` (batch waiting for a tool result)»: запрос завершается на вызове инструмента; `expired` — про запросы, которые пакет не успел отправить модели за 24 часа"
+   },
+   "rule_ru": "В пакете (Message Batches) каждый запрос — один независимый вызов: его результат заканчивается вызовом инструмента (`tool_use`), а вернуть `tool_result` своего инструмента (client tool) и получить продолжение в том же пакете нельзя (no multi-turn tool calling within a request). Историю диалога, объявления инструментов и `tool_choice` передавать можно; цикл из нескольких кругов «вызов — результат — продолжение» со своими инструментами ведут на синхронном Messages API.",
+   "trap": "«цикл инструментов внутри пакета (tool loop inside a batch)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#what-can-be-batched",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#how-the-message-batches-api-works",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#retrieving-batch-results",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#faq",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools"
+   ],
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "stem_ru": "Ночное CI-задание делает ревью изменённых модулей через синхронный Messages API: Claude вызывает инструмент задания `run_tests`, задание возвращает вывод, и Claude пишет ревью. Теперь задание отправляет первый запрос по каждому модулю без изменений в одном Message Batch. Что завершённый пакет возвращает для модуля?",
+   "options_ru": {
+    "A": "Сообщение, которое заканчивается блоком `text` с ревью Claude",
+    "B": "Результат `errored` с ошибкой `invalid_request_error`",
+    "C": "Сообщение, которое заканчивается блоком `tool_use` с вызовом, который сделал Claude",
+    "D": "Результат `expired`, в котором нет сообщения от Claude"
+   },
+   "why_ru": {
+    "A": "Внутри пакета `run_tests` никто не запускает: это собственный инструмент задания (client tool), а сервис пакетов его не выполняет. Без `tool_result` у Claude нет вывода тестов для ревью, поэтому результат не может заканчиваться ревью.",
+    "B": "Использование инструментов (tool use) входит в число типов запросов, которые можно отправлять пакетом, а запрос в пакете принимает стандартные параметры Messages API. Определение `tools` там допустимо, поэтому запрос обрабатывается, а не отклоняется.",
+    "C": "Каждый запрос в пакете — это один независимый вызов Messages. Claude отвечает на него вызовом `run_tests`, который задание видит только в результатах; отправленный пакет изменить нельзя, поэтому `tool_result` можно передать только в новом запросе.",
+    "D": "Пакет не ждёт ответа задания: запрос завершён, как только Claude ответил вызовом инструмента. `expired` помечает запросы, которые пакет не смог отправить модели в течение 24 часов."
+   }
+  },
+  {
+   "id": "q0331",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.1",
+   "objective": "O1",
+   "scenario": "support",
+   "select": 1,
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "Your support agent's loop on the Messages API runs tools while `stop_reason` is `tool_use` and replies to the customer on `end_turn`. As protection against runaway sessions it also exits after 20 iterations, and such sessions are closed like the rest. An audit shows that their issues were still open and nobody followed up. Which change should you make?",
+   "options": {
+    "A": "Raise the limit from 20 to 60 iterations and record each limit exit in a log",
+    "B": "Hand each session that exits at the limit to a human agent with its transcript",
+    "C": "Drop the iteration limit and exit the loop only when `stop_reason` is `end_turn`",
+    "D": "On a limit exit, ask Claude to summarise its progress and send that to the customer"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "A higher limit lets some long sessions finish, but a looping session reaches 60 iterations as surely as 20. A log entry assigns it to nobody, so it is still closed with the issue open.",
+    "B": "The limit is a safety net, so reaching it means the session did not finish. Treating that exit as a failure and passing the conversation to a person gives each of these sessions an owner instead of a silent close.",
+    "C": "Without the limit a session that keeps requesting tools has no stopping point: it runs up cost while the customer waits. The limit is right as a backstop; what is missing is the handling of its exit.",
+    "D": "A progress summary gives the customer a message, not a solution. The issue is still open, the session is still closed, and no person has been asked to take it over."
+   },
+   "traps": {
+    "A": "«лимит кругов как главный стоп (iteration cap as the primary stopping mechanism)»: подбор числа и запись в журнал не меняют того, что сработавший лимит закрывает сессию без решения",
+    "C": "«убрать страховку (removing the safety net)»: без лимита зациклившаяся сессия не остановится вовсе",
+    "D": "«частичный результат выдан за готовый (partial result passed off as final)»: клиент получил пересказ, а вопрос остался открытым и никому не передан"
+   },
+   "rule_ru": "Цикл агента останавливает `stop_reason` (`tool_use` — продолжать, `end_turn` — закончить); лимит кругов (iteration cap) — только страховка от зацикливания (safety net). Его срабатывание — сбой, а не завершение: такую сессию оркестратор передаёт человеку (human escalation) с историей, а не закрывает как решённую.",
+   "trap": "«частичный результат выдан за готовый (partial result passed off as final)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner",
+    "https://code.claude.com/docs/en/agent-sdk/agent-loop#turns-and-budget",
+    "https://code.claude.com/docs/en/agent-sdk/agent-loop#handle-the-result"
+   ],
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "stem_ru": "Цикл вашего агента поддержки на Messages API выполняет инструменты, пока `stop_reason` равен `tool_use`, и отвечает клиенту при `end_turn`. Для защиты от зациклившихся сессий он также завершается после 20 итераций, и такие сессии закрываются так же, как остальные. Аудит показывает, что вопросы в этих сессиях так и оставались открытыми, и никто ими дальше не занимался. Какое изменение вам следует внести?",
+   "options_ru": {
+    "A": "Поднять лимит с 20 до 60 итераций и записывать каждый выход по лимиту в журнал",
+    "B": "Передавать каждую сессию, завершившуюся по лимиту, оператору-человеку вместе с историей разговора",
+    "C": "Убрать лимит итераций и выходить из цикла только тогда, когда `stop_reason` равен `end_turn`",
+    "D": "При выходе по лимиту просить Claude составить сводку проделанной работы и отправлять её клиенту"
+   },
+   "why_ru": {
+    "A": "Более высокий лимит позволит части длинных сессий завершиться, но зациклившаяся сессия дойдёт до 60 итераций так же неизбежно, как до 20. Запись в журнале не назначает её никому, поэтому сессию по-прежнему закрывают с открытым вопросом.",
+    "B": "Лимит — это страховка (safety net), поэтому его срабатывание означает, что сессия не завершилась. Если считать такой выход сбоем и передавать разговор человеку, у каждой из этих сессий появляется ответственный вместо молчаливого закрытия.",
+    "C": "Без лимита у сессии, которая продолжает запрашивать инструменты, нет точки остановки: она наращивает расходы, пока клиент ждёт. В роли подстраховки (backstop) лимит уместен; не хватает обработки выхода по нему.",
+    "D": "Сводка проделанной работы даёт клиенту сообщение, а не решение. Вопрос по-прежнему открыт, сессия по-прежнему закрыта, и ни одного человека не попросили взять её на себя."
+   }
+  },
+  {
+   "id": "q0332",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.1",
+   "objective": "O1",
+   "scenario": "research",
+   "select": 1,
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "A research coordinator's loop on the Messages API runs its subagent tools while `stop_reason` is `tool_use` and, on any other value, saves the response text as the final report. Some long reports in the published archive break off mid-sentence. Which change to the loop keeps cut-off reports from being published as final?",
+   "options": {
+    "A": "Publish only on `end_turn`; on `max_tokens`, rerun the request with a higher limit",
+    "B": "Publish only when the text ends with its \"Sources\" section; otherwise rerun the request",
+    "C": "Add an instruction to the synthesis prompt to keep every report under 3,000 words",
+    "D": "Have a second Claude instance rate each report as complete before it is published"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "`max_tokens` means the output limit cut the response off, while `end_turn` means Claude finished it. Branching on the field separates the two cases exactly, and a rerun with a higher limit lets the report be completed.",
+    "B": "This infers truncation from the wording of generated text, which varies from report to report. A report cut off inside its last section still passes, and the API already states the cause in `stop_reason`.",
+    "C": "A length instruction makes long outputs less frequent but does not bound them, and research reports are meant to be long. A report that still reaches the limit is saved as final exactly as before.",
+    "D": "A reviewing model can only judge whether the text seems finished, at the price of an extra call for every report. The response itself already says with certainty whether it was cut off."
+   },
+   "traps": {
+    "B": "«признак в тексте вместо stop_reason (parsing the text instead of stop_reason)»: обрыв угадывают по формулировкам, хотя причину остановки API сообщает полем",
+    "C": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: длинных отчётов станет меньше, но оборванный по-прежнему сохранится как готовый",
+    "D": "«инфраструктура раньше первого шага (over-engineering before the first step)»: вторая модель оценивает то, что уже точно известно из `stop_reason`"
+   },
+   "rule_ru": "Выход из цикла не по `tool_use` ещё не значит «готово»: `end_turn` — ответ завершён, `max_tokens` — ответ обрезан (truncated). Оркестратор ветвится по `stop_reason`, а не по тексту ответа: обрезанный ответ не выдают за итог, а повторяют запрос с большим лимитом вывода или продолжают ответ.",
+   "trap": "«признак в тексте вместо stop_reason (parsing the text instead of stop_reason)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#quick-reference",
+    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#max-tokens",
+    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#ensuring-complete-responses",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools"
+   ],
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "stem_ru": "Цикл исследовательского координатора на Messages API выполняет свои инструменты-субагенты, пока `stop_reason` равен `tool_use`, а при любом другом значении сохраняет текст ответа как итоговый отчёт. Некоторые длинные отчёты в опубликованном архиве обрываются посреди предложения. Какое изменение цикла не позволит публиковать оборванные отчёты как итоговые?",
+   "options_ru": {
+    "A": "Публиковать только при `end_turn`, а при `max_tokens` повторять запрос с более высоким лимитом",
+    "B": "Публиковать, только если текст заканчивается своим разделом «Sources», а иначе повторять запрос",
+    "C": "Добавить в промпт для синтеза указание, чтобы каждый отчёт был короче 3000 слов",
+    "D": "Поручить второму экземпляру Claude оценивать перед публикацией, завершён ли каждый отчёт"
+   },
+   "why_ru": {
+    "A": "`max_tokens` означает, что ответ оборвал лимит вывода, а `end_turn` — что Claude его закончил. Ветвление по этому полю точно разделяет эти два случая, а повтор с более высоким лимитом позволяет довести отчёт до конца.",
+    "B": "Такая проверка определяет обрыв (truncation) по формулировкам сгенерированного текста, а они меняются от отчёта к отчёту. Отчёт, оборванный внутри своего последнего раздела, всё равно её пройдёт, а причину остановки API и так сообщает в `stop_reason`.",
+    "C": "Указание о длине делает длинные ответы реже, но не ограничивает их, а исследовательские отчёты и должны быть длинными. Отчёт, который всё же дойдёт до лимита, сохраняется как итоговый точно так же, как раньше.",
+    "D": "Проверяющая модель может лишь судить, выглядит ли текст законченным, — и ценой дополнительного вызова на каждый отчёт. Сам ответ уже достоверно сообщает, был ли он обрезан."
+   }
+  },
+  {
+   "id": "q0333",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.1",
+   "objective": "O1",
+   "scenario": "devprod",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 1,
+   "stem": "A developer-productivity agent's worker was restarted during a deployment. For one run, the last response stored before the restart has `stop_reason: \"tool_use\"`, and the recovery job must decide whether that run had reached its final answer. What does this value say about the run?",
+   "options": {
+    "A": "Claude had finished its final answer after using a tool",
+    "B": "Claude's output had been cut off at the output limit",
+    "C": "Claude had requested a tool and was waiting for its result",
+    "D": "Claude had paused a long turn that resumes once the response is resent"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "A finished answer is marked by `end_turn`. `tool_use` describes this response, not earlier ones: Claude is asking for a tool now, whatever tools it used before, so the run had not reached its final answer.",
+    "B": "A response cut off at the output limit carries `max_tokens`. `tool_use` reports a different reason for stopping: Claude stopped on purpose, in order to have a tool run.",
+    "C": "`tool_use` means the response contains a tool call that the application must run and answer with a `tool_result`. Until that result is sent back, the run is unfinished, so the recovery job cannot record it as completed.",
+    "D": "That describes `pause_turn`, which is returned when a server-side tool loop is paused. After `tool_use`, resending the response alone is not enough: the next request must carry a `tool_result` for the call."
+   },
+   "traps": {
+    "A": "«tool_use принят за завершение (tool_use read as completion)»: значение говорит, что Claude просит инструмент сейчас, а законченный ответ отмечает `end_turn`",
+    "B": "«соседнее значение (neighbouring value)»: обрезанный ответ — это `max_tokens`",
+    "D": "«соседнее значение (neighbouring value)»: так ведёт себя `pause_turn`; после `tool_use` нужен `tool_result`"
+   },
+   "rule_ru": "`stop_reason: \"tool_use\"` — Claude просит выполнить инструмент и ждёт `tool_result`: работа не закончена, цикл продолжается. Законченный ответ отмечает `end_turn`, обрезанный (truncated) — `max_tokens`. Сессию, оборвавшуюся на `tool_use`, нельзя записывать как завершённую.",
+   "trap": "«tool_use принят за завершение (tool_use read as completion)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#quick-reference",
+    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#tool-use",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-results-from-client-tools"
+   ],
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "stem_ru": "Рабочий процесс агента продуктивности разработчиков перезапустили во время деплоя. У одного прогона последний ответ, сохранённый до перезапуска, содержит `stop_reason: \"tool_use\"`, и задание восстановления должно решить, дошёл ли этот прогон до окончательного ответа. Что это значение говорит о прогоне?",
+   "options_ru": {
+    "A": "Claude закончил свой окончательный ответ после того, как воспользовался инструментом",
+    "B": "Вывод Claude был обрезан по лимиту вывода",
+    "C": "Claude запросил инструмент и ждал его результата",
+    "D": "Claude приостановил долгий ход, который возобновится, как только ответ отправят повторно"
+   },
+   "why_ru": {
+    "A": "Законченный ответ отмечается `end_turn`. `tool_use` описывает этот ответ, а не предыдущие: Claude просит инструмент сейчас, какие бы инструменты он ни использовал раньше, поэтому прогон не дошёл до окончательного ответа.",
+    "B": "Ответ, обрезанный по лимиту вывода, приходит с `max_tokens`. `tool_use` сообщает о другой причине остановки: Claude остановился намеренно, чтобы был выполнен инструмент.",
+    "C": "`tool_use` означает, что в ответе есть вызов инструмента: приложение должно выполнить его и ответить блоком `tool_result`. Пока этот результат не отправлен обратно, прогон не закончен, поэтому задание восстановления не может записать его как завершённый.",
+    "D": "Это описание `pause_turn`: он возвращается, когда приостановлен серверный цикл инструментов (server-side tool loop). После `tool_use` одной повторной отправки ответа недостаточно: следующий запрос должен содержать `tool_result` для этого вызова."
+   }
+  },
+  {
+   "id": "q0334",
+   "v": 1,
+   "domain": "D1",
+   "ts": "1.1",
+   "objective": "O6",
+   "scenario": "ci",
+   "select": 1,
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "A CI agent fixes lint failures in a hand-written loop on the Messages API. The system prompt asks Claude to write TASK COMPLETE when it is done, and the loop exits when a response's text contains that phrase. Some runs are recorded as finished although the last response still held a `tool_use` block; others keep looping after Claude words its sign-off differently. Which exit condition should replace this check?",
+   "options": {
+    "A": "Exit when a regular expression matches any sign-off phrase seen in past runs",
+    "B": "Set the phrase in `stop_sequences` and exit when `stop_reason` is `stop_sequence`",
+    "C": "Exit after a fixed number of iterations taken from the longest past run",
+    "D": "Exit when `stop_reason` is `end_turn`, and keep running tools while it is `tool_use`"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "More patterns still read the completion signal from wording, which Claude varies freely. A phrase can also appear in the text of a response that requests a tool, so both symptoms remain possible.",
+    "B": "Generation would halt at the phrase, so a tool call that follows it is never produced, and a differently worded sign-off still does not match. The exit keeps depending on a phrase in generated text.",
+    "C": "A counter knows nothing about the state of the work. It cuts off runs that need more rounds while Claude still requests tools, and it keeps sending requests after shorter runs are done.",
+    "D": "`stop_reason` is the structured signal for the loop: `tool_use` means a tool call is pending and the loop must continue, `end_turn` means Claude finished its turn. Neither depends on how the final message is worded."
+   },
+   "traps": {
+    "A": "«признак в тексте вместо stop_reason (parsing the text instead of stop_reason)»: больше шаблонов — тот же разбор формулировок",
+    "B": "«соседний механизм (neighbouring feature)»: стоп-строка (stop sequence) обрывает генерацию на фразе и так же зависит от того, напишет ли её Claude",
+    "C": "«лимит кругов как главный стоп (iteration cap as the primary stopping mechanism)»: счётчик не знает, закончена ли работа"
+   },
+   "rule_ru": "Цикл агента завершают по `stop_reason`, а не по тексту ответа: `tool_use` — выполнить инструменты и продолжить, `end_turn` — закончить. Фраза-маркер в тексте (natural language signal), регулярное выражение, стоп-строка (stop sequence) и счётчик кругов (iteration cap) — не сигналы завершения работы.",
+   "trap": "«признак в тексте вместо stop_reason (parsing the text instead of stop_reason)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#when-to-use-tools-and-when-not-to",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#model-responses-with-tools",
+    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#quick-reference"
+   ],
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "stem_ru": "CI-агент исправляет ошибки линтера в написанном вручную цикле на Messages API. Системный промпт просит Claude написать TASK COMPLETE, когда он закончит, и цикл завершается, когда текст ответа содержит эту фразу. Некоторые прогоны записываются как законченные, хотя в последнем ответе ещё был блок `tool_use`; другие продолжают крутиться в цикле, когда Claude формулирует свою завершающую фразу по-другому. Какое условие выхода должно заменить эту проверку?",
+   "options_ru": {
+    "A": "Выходить, когда регулярное выражение находит любую завершающую фразу, встречавшуюся в прошлых прогонах",
+    "B": "Задать фразу в `stop_sequences` и выходить, когда `stop_reason` равен `stop_sequence`",
+    "C": "Выходить после фиксированного числа итераций, взятого из самого длинного прошлого прогона",
+    "D": "Выходить, когда `stop_reason` равен `end_turn`, и продолжать выполнять инструменты, пока он равен `tool_use`"
+   },
+   "why_ru": {
+    "A": "С большим числом шаблонов сигнал завершения всё равно считывается по формулировкам, а их Claude свободно меняет. Кроме того, фраза может появиться и в тексте ответа, который запрашивает инструмент, поэтому оба симптома остаются возможными.",
+    "B": "Генерация остановилась бы на этой фразе, поэтому вызов инструмента, идущий после неё, так и не был бы сгенерирован, а иначе сформулированная завершающая фраза всё так же не совпадёт. Выход по-прежнему зависит от фразы в сгенерированном тексте.",
+    "C": "Счётчик ничего не знает о состоянии работы. Он обрывает прогоны, которым нужно больше кругов, пока Claude ещё запрашивает инструменты, и продолжает отправлять запросы, когда более короткие прогоны уже закончены.",
+    "D": "`stop_reason` — структурированный сигнал для цикла: `tool_use` означает, что вызов инструмента ожидает выполнения и цикл должен продолжаться, а `end_turn` — что Claude закончил свой ход. Ни то, ни другое не зависит от того, как сформулировано последнее сообщение."
+   }
+  }
+ ]
+}

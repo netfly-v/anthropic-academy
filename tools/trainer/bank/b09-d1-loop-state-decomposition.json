@@ -494,62 +494,6 @@
    }
   },
   {
-   "id": "q0230",
-   "v": 2,
-   "domain": "D1",
-   "ts": "1.1",
-   "objective": "O6",
-   "scenario": "devprod",
-   "select": 1,
-   "kind": "fact",
-   "difficulty": 2,
-   "stem": "A documentation agent on the Messages API uses Anthropic's server-side web fetch tool and no client tools. Its loop returns the response to the engineer whenever `stop_reason` is not `tool_use`. Some answers break off partway through the research; those responses carry `stop_reason: \"pause_turn\"`. Which change to the loop fixes this?",
-   "options": {
-    "A": "Retry the identical request with a higher `max_tokens` value",
-    "B": "Delete the request's custom `stop_sequences` and send it again",
-    "C": "Append the response as an `assistant` message and resend the request",
-    "D": "Run the requested tool and return its output in a `tool_result` block"
-   },
-   "key": [
-    "C"
-   ],
-   "why": {
-    "A": "A higher `max_tokens` helps when a response hits the output limit, for example a `tool_use` block cut off mid-input. `pause_turn` comes from the server-side loop's iteration limit, so a fresh request starts the research over and can pause again.",
-    "B": "A custom stop sequence ends a response with `stop_reason: \"stop_sequence\"` when Claude writes it. These responses carry `pause_turn`, so no stop sequence fired, and resending the request without the paused response starts the turn over.",
-    "C": "`pause_turn` means the server-side loop reached its iteration limit while running server tools, so the turn is unfinished. Adding the response's content unchanged as an `assistant` message, with no `user` message after it, and resending lets Claude continue where it stopped.",
-    "D": "Web fetch is a server tool: Anthropic runs it, and your code does not build a `tool_result` for it. When Claude stops for a tool your code must run, the stop reason is `tool_use`, not `pause_turn`."
-   },
-   "traps": {
-    "A": "«не тот лимит (wrong limit)»: `max_tokens` ограничивает длину ответа, а `pause_turn` — лимит итераций серверного цикла",
-    "B": "«не та причина остановки (wrong stop reason)»: стоп-последовательность дала бы `stop_reason: \"stop_sequence\"`, а здесь `pause_turn`",
-    "D": "«серверный инструмент выполнять самому (running a server tool yourself)»: веб-запросы выполняет Anthropic, `tool_result` для них не строят"
-   },
-   "rule_ru": "`pause_turn` приходит при серверных инструментах (server tools): серверный цикл упёрся в лимит итераций, ход не закончен. Ответ добавляют в историю как сообщение `assistant` без изменений и отправляют запрос снова, без нового сообщения `user`. Это не обрыв по `max_tokens` и не `stop_sequence`, а `tool_result` для серверного инструмента не строят.",
-   "trap": "«не тот лимит (wrong limit)»",
-   "sources": [
-    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#pause-turn",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-server-side-loop",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#server-executed-tools",
-    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#max-tokens",
-    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#stop-sequence"
-   ],
-   "created": "2026-12-04",
-   "updated": "2026-12-05",
-   "stem_ru": "Агент по документации на Messages API использует серверный инструмент web fetch от Anthropic и никаких клиентских инструментов. Его цикл возвращает ответ инженеру всякий раз, когда `stop_reason` не равен `tool_use`. Некоторые ответы обрываются посреди исследования; у таких ответов `stop_reason: \"pause_turn\"`. Какое изменение в цикле это исправляет?",
-   "options_ru": {
-    "A": "Повторить точно такой же запрос с более высоким значением `max_tokens`",
-    "B": "Удалить из запроса пользовательские `stop_sequences` и отправить его снова",
-    "C": "Добавить ответ как сообщение `assistant` и отправить запрос повторно",
-    "D": "Выполнить запрошенный инструмент и вернуть его вывод в блоке `tool_result`"
-   },
-   "why_ru": {
-    "A": "Больший `max_tokens` помогает, когда ответ упирается в лимит вывода, например когда блок `tool_use` обрывается посреди входных данных. `pause_turn` же вызван лимитом итераций серверного цикла (server-side loop), поэтому новый запрос начинает исследование заново и может снова встать на паузу.",
-    "B": "Пользовательская стоп-последовательность (stop sequence) завершает ответ с `stop_reason: \"stop_sequence\"`, когда Claude её выводит. У этих ответов `pause_turn`, значит, ни одна стоп-последовательность не срабатывала, а повторная отправка запроса без приостановленного ответа начинает ход заново.",
-    "C": "`pause_turn` означает, что серверный цикл (server-side loop) достиг лимита итераций при выполнении серверных инструментов, поэтому ход не закончен. Если добавить содержимое ответа без изменений как сообщение `assistant`, не добавляя после него сообщение `user`, и отправить запрос снова, Claude продолжит с того места, где остановился.",
-    "D": "Web fetch — серверный инструмент (server tool): его выполняет Anthropic, и ваш код не составляет для него `tool_result`. Когда Claude останавливается ради инструмента, который должен выполнить ваш код, причина остановки — `tool_use`, а не `pause_turn`."
-   }
-  },
-  {
    "id": "q0231",
    "v": 1,
    "domain": "D1",
