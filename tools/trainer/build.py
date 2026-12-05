@@ -33,7 +33,7 @@ SELF_EXPLAIN = re.compile(r",? (which|that) (is|are|apply|applies|load|loads|run
 SPREAD = 0.25
 KINDS = ("fact", "decision")
 SIDES = ("code", "prompt", "other")
-REQUIRE_KIND = False     # True, когда весь банк размечен kind/side
+REQUIRE_KIND = True      # весь банк размечен kind/side (05.12.2026)
 STOP = set("a an the and or of to in on for with is are be by as at it its this that these those so not no than "
            "from into which what when where who whom how why does do did can could should would will each both two one "
            "your you they their them team".split())

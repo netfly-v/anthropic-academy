@@ -10,6 +10,8 @@
    "objective": "O23",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "code",
    "difficulty": 1,
    "stem": "An extraction tool for equipment lease agreements defines `renewal_date` as a required string. About one lease in five has no renewal clause, and for those leases the output contains plausible dates that appear nowhere in the document. Which change addresses the cause?",
    "options": {
@@ -66,6 +68,8 @@
    "objective": "O23",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "code",
    "difficulty": 2,
    "stem": "A pipeline assigns each expense receipt a `category` from an enum of six values. A review shows that receipts for coworking passes and software subscriptions, which match none of the six, end up split between `travel` and `office_supplies`. Finance expects further kinds of expense to appear and wants the records to show what they are. Which schema change fits best?",
    "options": {
@@ -119,6 +123,8 @@
    "objective": "O23",
    "scenario": "research",
    "select": 1,
+   "kind": "decision",
+   "side": "code",
    "difficulty": 3,
    "stem": "A research pipeline records each paper's `study_design` from its abstract as one of `randomized_trial`, `cohort`, `case_control` or `other`. Some abstracts are worded so loosely that two listed designs fit equally well; the model picks one, and reviewers find about half of those picks wrong. Analysts count `other` records to decide which designs to add to the list. What should change?",
    "options": {
@@ -173,6 +179,8 @@
    "objective": "O23",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "code",
    "difficulty": 2,
    "stem": "A tool extracts `net_weight_kg` and `gross_weight_kg` from packing lists. Every response is valid JSON with both fields present and numeric, yet in 4% of records the net weight exceeds the gross weight, although the documents print both values correctly. What is the most effective fix?",
    "options": {
@@ -228,6 +236,8 @@
    "objective": "O23",
    "scenario": "support",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "A support pipeline extracts `product`, `serial_number` and `purchase_date` from customer messages to open warranty cases. The products are sold through independent retailers, and the company holds no purchase records. `purchase_date` is nullable in the schema, but a validator rejects `null` and triggers a retry with the message \"purchase_date is missing\". After the retries, a third of the cases carry purchase dates that the customers never wrote. What should change?",
    "options": {
@@ -282,6 +292,8 @@
    "objective": "O23",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "code",
    "difficulty": 3,
    "stem": "A pipeline extracts `delivery_date` from purchase orders into a single required field. In some orders the header and the terms section state different dates, both plausible and clearly printed. The model returns one of them without comment, and the warehouse plans against a date the supplier may not have meant. How should the extraction be redesigned?",
    "options": {
@@ -336,6 +348,8 @@
    "objective": "O27",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "A lender extracts fields from pay stubs, tax returns and bank statements, and reviewers check every extraction. On a labeled set of 2,000 documents overall field accuracy is 96.8%, above the 95% target. Operations propose to stop reviewing high-confidence extractions. What should be done first?",
    "options": {
@@ -391,6 +405,8 @@
    "objective": "O27",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "An insurance pipeline extracts twelve fields per claim form, and the model reports one confidence score for the whole document. Forms scoring 0.9 or more skip review. An audit of skipped forms finds `policy_number` misread in 7% of them, while the other fields are almost always right. Which change directs reviewer attention best?",
    "options": {
@@ -446,6 +462,8 @@
    "objective": "O27",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "An invoice pipeline accepts fields above confidence thresholds calibrated on a labeled set built at launch. Quality is tracked through the corrections reviewers make in the low-confidence queue. After one supplier changed its invoice layout, wrong `due_date` values were accepted with high confidence for six weeks before accounting noticed. Which control would have surfaced the problem early?",
    "options": {
@@ -500,6 +518,8 @@
    "objective": "O27",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "A customs pipeline sends fields below calibrated confidence thresholds to reviewers, who can check about 300 of the 5,000 declarations processed each day. An audit of accepted declarations finds most remaining errors where the invoice and the packing list state different values and the model chose one with high confidence. How should the review selection change?",
    "options": {
@@ -553,6 +573,8 @@
    "objective": "O27",
    "scenario": "research",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "A research system extracts numeric findings from journal articles (85% of volume), preprints (10%) and conference posters (5%). High-confidence findings enter the database unreviewed, and each week an analyst checks a simple random sample of 100 of them. Poster errors keep surfacing months later. How should the check change?",
    "options": {
@@ -606,6 +628,8 @@
    "objective": "O27",
    "scenario": "support",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "A support pipeline files a ticket automatically when the model's confidence in the extracted `issue_type` is 0.9 or higher; the team lead chose that number. An audit finds the wrong type on 14% of auto-filed tickets. What should the team do first?",
    "options": {

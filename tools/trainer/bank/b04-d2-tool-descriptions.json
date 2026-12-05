@@ -10,6 +10,7 @@
    "objective": "O8",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "Your service sends `tools` to the Messages API as hand-written JSON, and Claude rarely calls the `search_incidents` tool. A developer wants to rewrite some text so that Claude understands when the tool applies. Which of these texts never reaches the model, whatever he writes there?",
    "options": {
@@ -63,6 +64,8 @@
    "objective": "O8",
    "scenario": "research",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 2,
    "stem": "A research agent has `search_papers` and `search_news`. Their descriptions explain in detail what each index holds: peer-reviewed journal articles, and press articles from major outlets. Your team wants questions like \"What's the latest on the new sleep study?\" answered from press coverage, since papers lag by months, but the agent sends them to `search_papers`. Which change addresses the cause?",
    "options": {
@@ -118,6 +121,8 @@
    "objective": "O8",
    "scenario": "support",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "A support agent's tool list grew out of two integrations: `get_order` and `fetch_order_details` both take an order number and return the same record from the same order service. Each has a detailed, accurate description, and the two descriptions are almost identical. The agent alternates between the tools and sometimes calls both. What should you change?",
    "options": {
@@ -171,6 +176,7 @@
    "objective": "O8",
    "scenario": "extraction",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "An extraction agent calls `record_invoice` at the right moments but fills `invoice_date` with the date as printed in the document, such as \"3 March 2026\", while your ledger accepts only `2026-03-03`. The property is declared as a plain string with no description. What do you add to the tool definition?",
    "options": {
@@ -224,6 +230,8 @@
    "objective": "O8",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "code",
    "difficulty": 3,
    "stem": "An extraction agent calls `validate_totals` on each invoice and then `post_to_ledger`. Both descriptions are detailed and say that an invoice with mismatched totals must not be posted. The agent validates every invoice, yet in 3% of runs it posts one that `validate_totals` flagged as a mismatch, and wrong amounts reach the accounting system. Which change addresses this most effectively?",
    "options": {
@@ -278,6 +286,8 @@
    "objective": "O8",
    "scenario": "support",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 2,
    "stem": "A support agent has `search_policy_docs` and `process_refund`, each with a detailed description that names the other tool's cases. Last week this line was added to the system prompt: \"If the customer mentions a refund, use `process_refund`.\" Since then the agent starts refunds when customers only ask how the refund policy works. What should you change first?",
    "options": {
@@ -332,6 +342,7 @@
    "objective": "O8",
    "scenario": "research",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "A research coordinator can call `fetch_url` and `load_report`, and both accept a link. Which text is Claude's main basis for deciding which of two similar tools fits a request, and therefore the first place to state when each one applies?",
    "options": {
@@ -387,6 +398,8 @@
    "objective": "O8",
    "scenario": "codegen",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 2,
    "stem": "Your platform team maintains an MCP server whose `find_references` tool resolves symbol usages through a semantic index, including dynamic calls that text search misses. Its description is \"Finds references\". In the thirty repositories that use the server, Claude Code still searches file contents for usages and misses call sites. Where should the platform team make the fix?",
    "options": {
@@ -443,6 +456,8 @@
    "objective": "O8",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 3,
    "stem": "A contract-extraction agent has `lookup_vendor`, which matches an exact tax ID, and `search_vendor`, which does fuzzy matching on company names. Their descriptions are \"Finds a vendor\" and \"Searches vendors\". The agent often passes a company name to `lookup_vendor`, gets no match, and records the vendor as unknown. Which change addresses the cause?",
    "options": {
@@ -496,6 +511,8 @@
    "objective": "O8",
    "scenario": "devprod",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 2,
    "stem": "A developer-productivity agent has `search_wiki` and `create_ticket`; their detailed descriptions have not changed in months. Since yesterday's release it files a ticket whenever a developer merely asks whether a bug is already known. Where should you look first for the cause?",
    "options": {

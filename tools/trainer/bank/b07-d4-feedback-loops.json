@@ -10,6 +10,8 @@
    "objective": "O22",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "A validator finds that the line items of an extracted invoice sum to 940 while the stated total is 980. Your retry request contains only the failed JSON and this error message. The retries move amounts between fields but never add the skipped line. What should you change?",
    "options": {
@@ -64,6 +66,8 @@
    "objective": "O22",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "Your pipeline retries each rejected purchase-order extraction once, sending the order, the failed JSON and the validator's error. In the retry log, 88% of the retries that fail again concern `payment_terms` in orders from one supplier; those orders state the terms only as \"per framework contract\", a PDF your procurement system stores. What should you change for this supplier?",
    "options": {
@@ -117,6 +121,8 @@
    "objective": "O22",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "Reviewers fix wrong fields in extracted insurance claims on a review screen, and each fix overwrites the stored value. Field-level accuracy has stayed at 91% for three months, through two prompt rewrites. What should you add first?",
    "options": {
@@ -170,6 +176,8 @@
    "objective": "O22",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 2,
    "stem": "Your correction log for lab-report extraction records document source, field and error category. Last month 64% of all corrections were `unit` values in reports from one lab network, which prints the unit once in the column header instead of beside each result. Other sources are within target. What should you change?",
    "options": {
@@ -224,6 +232,8 @@
    "objective": "O22",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 3,
    "stem": "An extraction tool has the fields `issue_date` and `due_date`, each described in the schema only as \"Date\". The correction log, grouped by field and error category, shows that 58% of corrections are these two dates swapped, in documents from every source. What is the most effective change?",
    "options": {
@@ -278,6 +288,8 @@
    "objective": "O22",
    "scenario": "ci",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "Your CI review returns findings as JSON with `file`, `line`, `severity` and `message`. Developers dismiss about 40% of roughly 3,000 findings a month, and the prompt owner cannot tell which review criteria to rewrite. What should the pipeline add?",
    "options": {
@@ -332,6 +344,8 @@
    "objective": "O22",
    "scenario": "ci",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 3,
    "stem": "Every finding of your CI review carries a `detected_pattern`. Over six weeks, 71% of the dismissed findings have the pattern `unvalidated_input` and point at handlers whose request body a framework decorator has already validated; the same pattern in other handlers is usually fixed. What is the most effective change?",
    "options": {
@@ -386,6 +400,8 @@
    "objective": "O22",
    "scenario": "ci",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 3,
    "stem": "Your CI review logs each finding with its `detected_pattern`, file path and whether it was dismissed. Dismissals are spread evenly over a dozen patterns, but 68% of them are in files under `proto/gen/`, which a code generator rewrites on every build. What should you change?",
    "options": {
@@ -438,6 +454,8 @@
    "objective": "O22",
    "scenario": "support",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "Supervisors rate 94% of your support agent's resolutions as correct, above the 90% target, yet formal complaints have doubled this quarter. For every wrong resolution the supervisors record the customer intent and an error type. What should the team do first?",
    "options": {
@@ -492,6 +510,8 @@
    "objective": "O22",
    "scenario": "research",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 3,
    "stem": "A fact-checking step in a multi-agent research system logs each rejected claim with the agent where the defect arose and a category. Over a month, 80% of rejections are `date_dropped`: the web-search subagent returned a publication date with the statistic, and the draft report omitted it. What change addresses this pattern?",
    "options": {

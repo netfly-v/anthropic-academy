@@ -10,6 +10,7 @@
    "objective": "O18",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "You save a release-notes prompt as `.claude/commands/changelog.md` in your team's repository, commit the file and push it to the main branch. By the next morning your teammates have pulled the change. In which Claude Code sessions is `/changelog` now available?",
    "options": {
@@ -62,6 +63,7 @@
    "objective": "O18",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "Your team cuts a release about twice a month. Whoever is on duty pastes a 14-step checklist from the wiki into a Claude Code session and works through it with Claude. The team wants to stop pasting and have the checklist at hand in Claude Code for whoever is on duty next. Where should it go?",
    "options": {
@@ -117,6 +119,7 @@
    "objective": "O18",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "For four developers on your team, typing `/triage` in the team's repository starts a bug-triage workflow. An engineer who joined this week cloned the repository yesterday, and in her sessions Claude Code does not list `/triage`. Where does the command file most likely live?",
    "options": {
@@ -169,6 +172,8 @@
    "objective": "O19",
    "scenario": "codegen",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "A nightly test in your payments service fails. The stack trace ends in `applyDiscount` in `checkout/discount.ts`: a coupon without an expiry date is dereferenced with no null check. The failing test reproduces the error in two seconds. Your tech lead reminds you that checkout is the company's most critical code path; the fix will go through the usual pull-request review. How should it be run in Claude Code?",
    "options": {
@@ -225,6 +230,8 @@
    "objective": "O19",
    "scenario": "devprod",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "A report endpoint in your service takes nine seconds. Three caching designs are on the table: an in-process cache, Redis, or a materialized view in the database. They need different infrastructure, and the team has not chosen. Whichever wins, the code change will touch about two files. How should you run this task in Claude Code?",
    "options": {
@@ -280,6 +287,8 @@
    "objective": "O19",
    "scenario": "codegen",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "An internal admin tool, used by six employees, still calls a deprecated HTTP client in 52 files; several modules wrap it with their own retry and timeout settings. The team wants every call moved to the new client. Nobody treats the tool as critical, and a short outage would be tolerated. How should the migration be run in Claude Code?",
    "options": {
@@ -335,6 +344,8 @@
    "objective": "O25",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "code",
    "difficulty": 3,
    "stem": "An extraction service asks Claude to reply with a JSON object for each insurance claim; the prompt lists the keys, and every claim form prints its `claim_id` in the header. A loader inserts each reply into a database and rejects any reply that is not valid JSON or has no `claim_id` value. About 2% of replies fail that way: a code fence, a trailing comma, a missing `claim_id`. Which change is the most reliable?",
    "options": {
@@ -389,6 +400,8 @@
    "objective": "O25",
    "scenario": "devprod",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 3,
    "stem": "A developer-productivity bot posts a weekly digest of merged pull requests to a team channel. Engineers read it there; no program consumes it. Its prompt asks for \"a short digest with highlights, breaking changes and follow-ups\". The team wants exactly these three sections, in this order, under fixed headings. Last month two digests swapped the order and one renamed a heading. What should the team do first?",
    "options": {
@@ -442,6 +455,8 @@
    "objective": "O25",
    "scenario": "ci",
    "select": 1,
+   "kind": "decision",
+   "side": "code",
    "difficulty": 3,
    "stem": "A merge gate in CI sends each diff to the Messages API and compares Claude's reply with three labels: `safe`, `needs_review` and `blocked`. Replies such as `Safe.` or `This looks safe` fail the comparison and stop the pipeline. Which change most reliably limits the result to the three labels?",
    "options": {
@@ -496,6 +511,7 @@
    "objective": "O26",
    "scenario": "extraction",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "An extraction request defines one tool, `record_invoice`, whose `input_schema` describes the invoice record, and forces that tool through `tool_choice`. The response arrives with `stop_reason: \"tool_use\"`. From which field should the pipeline's code read the extracted record?",
    "options": {
@@ -549,6 +565,7 @@
    "objective": "O26",
    "scenario": "ci",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "A CI step forces the `post_review_comment` tool through `tool_choice`; every response contains the call and ends with `stop_reason: \"tool_use\"`. In 3% of runs the comment bot crashes: `line` arrives as the string `\"42\"` instead of an integer, or the required `path` is missing. Which change removes these failures?",
    "options": {
@@ -602,6 +619,7 @@
    "objective": "O26",
    "scenario": "extraction",
    "select": 1,
+   "kind": "fact",
    "difficulty": 3,
    "stem": "An extraction service sends the first request for each contract with `tool_choice` naming `record_contract`, and that response is a tool call every time. When validation rejects a record, another function builds the retry: the same `tools`, the document and the error message, but no `tool_choice` field. About 6% of retries come back as a prose apology with no tool call. What explains this?",
    "options": {

@@ -10,6 +10,7 @@
    "objective": "O11",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "Your team's repository has a committed `.mcp.json` with three servers. You want to try a community diagram server for one sprint while you work in this repository, and you may drop it afterwards. It must not show up in your teammates' sessions. Where should the server be defined?",
    "options": {
@@ -66,6 +67,7 @@
    "objective": "O11",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "A teammate runs `claude mcp add --transport http catalog https://catalog.example.com/mcp` in the team repository and announces that the server is ready for everyone. You pull the latest `main`, and your sessions do not list the server. Where did his command store it?",
    "options": {
@@ -120,6 +122,7 @@
    "objective": "O11",
    "scenario": "support",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "You wrote a small MCP server that searches the runbook notes in your home directory. You added it with `claude mcp add` in one repository; it is missing in your other repositories and in each new one you clone. Which option makes it available everywhere you work, for you only?",
    "options": {
@@ -174,6 +177,7 @@
    "objective": "O11",
    "scenario": "ci",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "Your repository's committed `.mcp.json` defines an issue-tracker server that every developer and a CI job use. A security review finds one developer's long-lived token in the entry's `headers`. The team will replace it with a `${TRACKER_TOKEN}` reference, and each developer and the CI job will set a token of their own. At which scope should the server be configured from now on?",
    "options": {
@@ -229,6 +233,7 @@
    "objective": "O11",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "In your team's repository a colleague answered \"Yes, and don't ask again\" when Claude asked to run `npm run test:unit`; everyone else is still prompted. The team has agreed that Claude may run this command freely in this repository. Where should the `Bash(npm run test:unit)` allow rule go?",
    "options": {
@@ -283,6 +288,7 @@
    "objective": "O11",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "Your team's committed `.claude/settings.json` sets no model. For one week you want your own sessions in this repository to use a different model, while your teammates' sessions and your other projects keep the model they use now. Where should you set the model?",
    "options": {
@@ -335,6 +341,7 @@
    "objective": "O11",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "Company policy says Claude Code must not read anything under a `secrets/` directory in any repository. Today each repository's `.claude/settings.json` carries a `Read` deny rule, but an audit found repositories without it and engineers who had deleted it from their working copy while debugging. Where should the deny rule live to close these gaps?",
    "options": {
@@ -389,6 +396,7 @@
    "objective": "O11",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "To try a formatter hook for a few days before proposing it to your team, you add a `PostToolUse` hook to `.claude/settings.local.json` in the team's repository and commit nothing. In which sessions does this hook run?",
    "options": {
@@ -442,6 +450,7 @@
    "objective": "O11",
    "scenario": "research",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "Your six-person team has agreed to evaluate a citation-lookup MCP server for one sprint in its shared repository before deciding whether to keep it. Two engineers have already added it on their own machines with different versions and arguments, and their sessions return different results. Where should the server be defined for the evaluation?",
    "options": {
@@ -496,6 +505,7 @@
    "objective": "O11",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "You are a consultant and use Claude Code in a dozen client repositories on one laptop; new ones are added every month. Claude Code must be blocked from reading files under `~/.aws` in all of them. Where should the `Read` deny rule go?",
    "options": {
@@ -549,6 +559,8 @@
    "objective": "O16",
    "scenario": "codegen",
    "select": 1,
+   "kind": "decision",
+   "side": "code",
    "difficulty": 2,
    "stem": "Two weeks ago your team committed a `PostToolUse` hook that runs Prettier on every file Claude edits; since then no unformatted file has reached review. In about a third of sessions Claude also runs Prettier itself through Bash on a file the hook has just formatted. Which of these lines of the project CLAUDE.md should the team delete?",
    "options": {
@@ -602,6 +614,7 @@
    "objective": "O16",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 3,
    "stem": "Last week nine pull requests from Claude Code sessions failed the ESLint job in CI. In most of them Claude wrote a forbidden cross-package import in one file early in the session and repeated it in the files it edited afterwards. The linter reads a file from disk in about two seconds. The team wants Claude to learn of a violation before it copies the pattern into other files. Which hook event should run the linter?",
    "options": {
@@ -656,6 +669,7 @@
    "objective": "O16",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "Your `PostToolUse` hook with matcher `Edit|Write` runs a linter and signals a blocking error when the edited file has violations. Claude edits a file, the linter finds a violation, and the hook signals the error. What is the state right after that?",
    "options": {
@@ -709,6 +723,7 @@
    "objective": "O16",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "You run a prose linter on comments after each file Claude edits. Your teammates declined the check for the team repository, and you want it in your own sessions everywhere, including side projects you start later. Where should the `PostToolUse` hook be configured?",
    "options": {
@@ -762,6 +777,7 @@
    "objective": "O16",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "Your `PostToolUse` hook runs a nine-minute test suite after every file edit, which stalls large refactorings. The team wants the suite to run once, when Claude is about to end its turn, and to keep Claude working while tests fail. Which hook event should run the suite?",
    "options": {
@@ -816,6 +832,7 @@
    "objective": "O16",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "Your `PreToolUse` hook with matcher `Edit|Write` checks the target path of each call and signals a blocking error when the call would change `package-lock.json`. Claude tries to edit that file, and the hook signals the error. What is the state right after that?",
    "options": {
@@ -869,6 +886,7 @@
    "objective": "O16",
    "scenario": "ci",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "Three CI jobs run `claude -p` in your repository and load its Claude Code configuration, as developers' local sessions do. Two of the job prompts say \"format every file you change\", yet commits from all three jobs and from local sessions keep failing the formatting check. The team writes a `PostToolUse` formatter hook. Where should it be configured?",
    "options": {
@@ -923,6 +941,7 @@
    "objective": "O16",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "A teammate commits a `PostToolUse` hook that runs a formatter script; the hook entry has no `matcher`. The debug log shows the script starting after every `Glob`, `Grep` and `Bash` call. Which `matcher` value starts the script after every file edit Claude makes and after no other tool call?",
    "options": {
@@ -975,6 +994,7 @@
    "objective": "O16",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "Your committed `PostToolUse` hook has the matcher `Edit|Write` and formats the edited file. API client files that Claude regenerates by running `npm run generate:client` through the Bash tool arrive unformatted. The team adds a second hook entry that formats the generated folder. Which `matcher` value starts that entry after Claude's shell commands and after no other tool call?",
    "options": {
@@ -1028,6 +1048,7 @@
    "objective": "O16",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "Your project CLAUDE.md says \"Run the formatter on every file you change.\" Last quarter one edited file in six still reached code review with an import order the formatter would have fixed. The team wants every changed file to be formatted. What should the team add to `.claude/settings.json`?",
    "options": {
@@ -1082,6 +1103,8 @@
    "objective": "O17",
    "scenario": "codegen",
    "select": 1,
+   "kind": "decision",
+   "side": "code",
    "difficulty": 2,
    "stem": "After the team's first hook worked well, your tech lead wants to move lines of the project CLAUDE.md into enforced configuration where that fits. Which of these four lines should become a rule in `permissions.deny` of `.claude/settings.json`?",
    "options": {
@@ -1136,6 +1159,7 @@
    "objective": "O17",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 3,
    "stem": "Your project CLAUDE.md says \"Do not commit when the unit tests fail,\" yet in unattended sessions Claude has twice committed code with failing tests. The tests take about twenty seconds. The team wants Claude's commits to go through when the tests pass and to be refused when they fail. What should the team add to `.claude/settings.json`?",
    "options": {
@@ -1190,6 +1214,7 @@
    "objective": "O17",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "Your team's rule \"do not run `git push`; developers push their own branches\" exists only as a sentence in the project CLAUDE.md, and last week Claude pushed a branch during a teammate's session. The rule has no exceptions and concerns everyone who works in the repository. What should the team add?",
    "options": {
@@ -1244,6 +1269,8 @@
    "objective": "O17",
    "scenario": "devprod",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 3,
    "stem": "Your project CLAUDE.md has a line describing the layered architecture. In addition, a `PreToolUse` hook tries to enforce it by matching text patterns in Claude's edits. Last sprint the hook blocked 14 legitimate changes and missed three violations, and the reviewers themselves disagreed about two of those. What should the team do?",
    "options": {

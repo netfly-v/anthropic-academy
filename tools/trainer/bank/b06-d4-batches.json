@@ -10,6 +10,8 @@
    "objective": "O21",
    "scenario": "ci",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "During an incident, a deployment pipeline step has Claude draft the rollback plan from the failed deploy's logs, and the rollback cannot start until the on-call engineer has the plan. To cut cost, finance has asked that every pipeline step move to the Message Batches API. How should this step call Claude?",
    "options": {
@@ -64,6 +66,7 @@
    "objective": "O21",
    "scenario": "extraction",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "A batch of 8,000 purchase-order extraction requests has ended. Each order has its own order number, and one invoice can cover several orders. The loader pairs result lines with submitted orders by position, and some totals land on the wrong orders. What should the loader match on instead?",
    "options": {
@@ -119,6 +122,8 @@
    "objective": "O21",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "Every night a retailer extracts line items from about 30,000 invoices of some 6,000 suppliers through the Message Batches API, and buyers review the output at the end of the week. A new check needs each supplier's agreed payment terms, which the ERP returns for the supplier number stored with every invoice record. Which change fits this pipeline?",
    "options": {
@@ -175,6 +180,8 @@
    "objective": "O21",
    "scenario": "research",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "A research assistant answers analysts' questions over a corpus of company filings by calling two tools your backend executes, `search_filings` and `read_filing`. A question takes five to eight tool rounds, and each call depends on what the previous one returned. Forty questions are queued every evening for the next morning. How should the nightly run call Claude?",
    "options": {
@@ -229,6 +236,8 @@
    "objective": "O21",
    "scenario": "devprod",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "A Claude-written digest of the previous day's build failures must be on engineers' dashboards by 08:00, when the daily triage starts. The build system finishes its daily log export at 05:00, and the digest needs about 2,000 requests, one per failure. Because the job is nightly and unattended, the lead suggests the Message Batches API. Which design fits?",
    "options": {
@@ -282,6 +291,8 @@
    "objective": "O21",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "An insurer extracts fields from 50,000 claim forms every night, and analysts open the results two days later. Each synchronous request defines one tool, `record_claim`; the code reads the fields from the returned `tool_use` block and sends nothing back. Finance asks for lower cost, but a colleague objects that tool use rules out the Message Batches API. What should you do?",
    "options": {
@@ -337,6 +348,7 @@
    "objective": "O21",
    "scenario": "extraction",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "Scanned delivery notes arrive around the clock, and their extracted fields must reach the warehouse system within 34 hours of each note's arrival. Extraction runs through the Message Batches API on a fixed schedule. Which of these submission intervals is the longest that still meets the deadline?",
    "options": {
@@ -390,6 +402,7 @@
    "objective": "O21",
    "scenario": "ci",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "A nightly CI job generates unit tests for changed functions through the Message Batches API. After a large refactoring it must submit 250,000 requests of about 1 KB each, with tests needed by the end of the week. What is the smallest number of batches it can use?",
    "options": {
@@ -443,6 +456,7 @@
    "objective": "O21",
    "scenario": "research",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "A research group created three batches to summarize papers through the Message Batches API: soil on 5 January, water on 20 February and air on 2 March. Each ended within a day. On 12 March a loader starts importing the summaries. For which batches can it still download the results?",
    "options": {
@@ -497,6 +511,7 @@
    "objective": "O21",
    "scenario": "support",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "A support team re-tags 40,000 closed tickets every weekend with synchronous Messages API calls; a run costs $400 in input tokens and $200 in output tokens. Team leads read the tags on Monday, so the job moves to the Message Batches API. What should the same run cost now?",
    "options": {

@@ -10,6 +10,7 @@
    "objective": "O13",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "An Agent SDK agent with the `Glob` and `Grep` tools is preparing a Jest-to-Vitest migration in a monorepo. It first needs the paths of all test files, each kept in a `__tests__` folder and named after its module, such as `packages/checkout/src/cart/__tests__/price.ts`. Which tool call should it make?",
    "options": {
@@ -64,6 +65,7 @@
    "objective": "O13",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "Your team is moving the `auth_tokens` package out of a Django monolith with about 900 Python files into a separate service. Before planning the move in Claude Code, you want to see which other internal packages `auth_tokens` itself depends on. Which tool call shows that?",
    "options": {
@@ -118,6 +120,7 @@
    "objective": "O13",
    "scenario": "ci",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "A CI job runs Claude Code with `-p` to diagnose a failed nightly build of a billing service with about 2,000 TypeScript files. The log passed to it ends with `TypeError: rate is undefined at applyProration (src/proration.ts:212)`. Which tool call should Claude make first?",
    "options": {
@@ -172,6 +175,8 @@
    "objective": "O13",
    "scenario": "devprod",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "An engineer new to a 4,000-file logistics codebase asks your Agent SDK agent how a `POST /refunds` request ends up as an entry in the ledger. Dozens of features post entries to the ledger, and the repository has no architecture documentation. The agent works with the built-in file and search tools. How should it approach the question?",
    "options": {
@@ -227,6 +232,8 @@
    "objective": "O13",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "Your extraction service routes all parsing through `parsing/fields.ts`, a wrapper module around `parsing/money.ts`. Before changing the return type of `parseAmount` in `money.ts`, Claude Code runs Grep for `parseAmount` and reports 3 call sites. Production traces show the function running for nearly every document type. What should Claude do next to find the remaining callers?",
    "options": {
@@ -280,6 +287,7 @@
    "objective": "O13",
    "scenario": "extraction",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "Your extraction pipeline validates every field in one generated file, `schema/rules.ts`, which is about 30,000 lines long. In a Claude Code session you ask how the `tax_id` field is validated. Which tool call should Claude make first?",
    "options": {
@@ -334,6 +342,8 @@
    "objective": "O20",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 2,
    "stem": "You ask Claude Code to write a normaliser for dates in scanned contracts, with the instruction \"convert every date to one consistent ISO format\". In three attempts the script turned `03/04/26` into `2026-03-04`, `2026-04-03` and `1926-04-03`. Rewording the instruction has not settled it. What should you do next?",
    "options": {
@@ -388,6 +398,8 @@
    "objective": "O20",
    "scenario": "codegen",
    "select": 1,
+   "kind": "decision",
+   "side": "code",
    "difficulty": 2,
    "stem": "Your team will have Claude Code implement a parcel shipping-fee calculator. The pricing rules are fixed but full of special cases: surcharges apply in a set order, and weight is rounded up to the next half kilogram. A similar feature last quarter took nine rounds of corrections. How should the team organise the work this time?",
    "options": {
@@ -443,6 +455,8 @@
    "objective": "O20",
    "scenario": "codegen",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "A ticket asks you to add retries to an outbound webhook sender with Claude Code and says only \"retry failed deliveries\". Nobody on the team has built delivery retries before, and the receiving systems belong to customers. What should you do first?",
    "options": {
@@ -497,6 +511,8 @@
    "objective": "O20",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 2,
    "stem": "Claude Code wrote a migration script that moves supplier records into a new schema. Rows whose `discount` is null come out with `discount: 0`, which downstream systems read as an agreed zero discount. You asked Claude to \"handle null values correctly\", and the output did not change. What should your next message contain?",
    "options": {
@@ -551,6 +567,8 @@
    "objective": "O20",
    "scenario": "ci",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "After Claude Code committed a refactoring of an order-pricing module, CI reports three failing tests: tax is applied before the coupon instead of after it, the coupon is rounded per line instead of on the total, and the grand total is off by a cent. Each of them runs through the same `computeTotal` function, and a fix for one changes the totals that the other two tests check. How should you report the failures to Claude?",
    "options": {
@@ -604,6 +622,8 @@
    "objective": "O20",
    "scenario": "ci",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "A nightly CI run reports three failing tests after a large cleanup commit by Claude Code: a date parser rejects 29 February, a pagination helper returns one item too many, and an email template uses a wrong header name. The failures sit in separate modules with no code in common. How should you report the failures to Claude?",
    "options": {

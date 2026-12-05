@@ -10,6 +10,8 @@
    "objective": "O14",
    "scenario": "codegen",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 3,
    "stem": "Your repository moved from npm to pnpm, but Claude Code still runs `npm install` and `npm run` in every developer's sessions, during all kinds of tasks. One npm command has to keep working: the release workflow, which Claude also runs, publishes with `npm publish`. Which change fits best?",
    "options": {
@@ -64,6 +66,7 @@
    "objective": "O14",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 3,
    "stem": "In your monorepo each team may change files only inside its own package; everything else belongs to the platform team. The payments team wants Claude Code to follow its ledger conventions whenever it works on code under `packages/payments/`, and to maintain them itself. Where should the conventions live?",
    "options": {
@@ -117,6 +120,7 @@
    "objective": "O14",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "Your team's `/release` skill lives in `.claude/skills/release/SKILL.md`. You want a variant with extra dry-run steps that you can invoke as `/release-dry-run` in any repository on your machine, and teammates should not receive it. Where should you create the variant?",
    "options": {
@@ -169,6 +173,7 @@
    "objective": "O14",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "You start Claude Code at the root of a monorepo. Besides the root `CLAUDE.md`, the repository contains `packages/api/CLAUDE.md` with the conventions of the API package; nothing imports it. When does `packages/api/CLAUDE.md` first enter the session's context?",
    "options": {
@@ -221,6 +226,7 @@
    "objective": "O14",
    "scenario": "ci",
    "select": 1,
+   "kind": "fact",
    "difficulty": 3,
    "stem": "Your repository's `secrets/` directory holds customer encryption keys, and the project `CLAUDE.md` says not to read it. Last night a CI job that runs Claude Code with `--dangerously-skip-permissions` opened a key file while searching for a setting; two developers' sessions did the same last month. Which change stops these reads?",
    "options": {
@@ -275,6 +281,7 @@
    "objective": "O14",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 3,
    "stem": "Your project `CLAUDE.md` has reached 480 lines: testing, API and deployment conventions are interleaved, three teams edit the file, and merge conflicts are frequent. Every session should keep loading all of these conventions; the goal is only to make them easier to maintain. Which reorganization fits?",
    "options": {
@@ -327,6 +334,7 @@
    "objective": "O14",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 3,
    "stem": "Your project `CLAUDE.md` has grown to 640 lines. About 180 of them are conventions for Terraform files, which sit in `infra/` and in each service's `deploy/` folder. Sessions that touch no Terraform file should stop loading these conventions. Where should the 180 lines move?",
    "options": {
@@ -379,6 +387,7 @@
    "objective": "O14",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "A project skill, `/flag-audit`, runs dozens of searches across a large codebase. After each run, the search output has pushed earlier decisions out of the conversation. Which line in the frontmatter of its `SKILL.md` keeps that output out of the main conversation?",
    "options": {
@@ -431,6 +440,8 @@
    "objective": "O14",
    "scenario": "codegen",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 3,
    "stem": "Your project `CLAUDE.md` says: \"Prefer composition over inheritance in new services.\" In the last 40 pull requests written with Claude Code, inheritance was introduced six times; reviewers accepted five of them, where a framework requires a base class, and rejected one. The tech lead asks what to do about the line. What should you recommend?",
    "options": {
@@ -484,6 +495,7 @@
    "objective": "O14",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "After Claude Code edits a `.proto` file, the client stubs must be regenerated from the changed file with `make stubs`. The project `CLAUDE.md` asks for this, yet stale stubs reached code review four times last month. On which hook event should the team run `make stubs`?",
    "options": {
@@ -537,6 +549,7 @@
    "objective": "O15",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "You ask Claude Code to find out why an integration test fails today. One fact is in no file of the repository: this morning operations restored the staging database from last week's snapshot, and tonight's sync will bring it up to date. How should you give Claude this fact?",
    "options": {
@@ -590,6 +603,7 @@
    "objective": "O15",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 3,
    "stem": "You need one new class, `InvoiceExporter`, built on a streaming interface that no existing code implements: all six classes in `src/exporters/`, `OrderExporter` among them, buffer their output. The interface was agreed in a meeting and is written down nowhere, and no further exporters are planned. How should you give Claude Code the design?",
    "options": {
@@ -643,6 +657,7 @@
    "objective": "O15",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "A new engineer reports that Claude Code runs the full 25-minute test suite in your team's repository. For the five longer-serving developers it runs single test files, as the team agreed last year. Her clone is up to date, and she uses the same Claude Code version. Where do the instructions her teammates rely on most likely live?",
    "options": {
@@ -695,6 +710,7 @@
    "objective": "O15",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "A teammate adds the line `@docs/gateway.md` to the project `CLAUDE.md` so that Claude Code can consult the 700-line payment gateway reference when a ticket needs it. When does the content of `docs/gateway.md` first enter a session's context?",
    "options": {
@@ -746,6 +762,7 @@
    "objective": "O15",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "You contribute to six repositories owned by different teams. In all of them, and in any repository you clone later, Claude Code should use `rg` instead of `grep` and write commit messages in the imperative mood. The teams should not receive these preferences. Which file should hold them?",
    "options": {
@@ -798,6 +815,7 @@
    "objective": "O15",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 3,
    "stem": "Your team's branching rules live in `docs/branching.md`, which human contributors also read and update. Last month Claude Code named branches by an outdated scheme: someone had pasted the rules into `CLAUDE.md` a year ago, and only the document was kept current. Every session should work from the current rules. What should replace the pasted copy?",
    "options": {
@@ -851,6 +869,7 @@
    "objective": "O15",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 3,
    "stem": "A tax-rounding standard lives in `docs/tax-rounding.md`, which auditors also read. Claude Code should have it whenever anyone, from any team, changes code anywhere under `packages/billing/`; work on the other packages of the monorepo should not carry it. How should the standard be provided?",
    "options": {
@@ -904,6 +923,7 @@
    "objective": "O15",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "Claude Code ran your repository's test suite without the `--runInBand` flag, and the run failed. After you corrected it once, Claude used the flag for the rest of that session. The flag is documented nowhere, and teammates report the same failure in their own sessions. Which change fits?",
    "options": {
@@ -957,6 +977,7 @@
    "objective": "O15",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "In one repository you use your own sandbox URL and a test account. Claude Code should know them in your sessions in that repository; teammates must not receive them, and your other projects should not load them. Which file should hold them?",
    "options": {
@@ -1009,6 +1030,7 @@
    "objective": "O15",
    "scenario": "ci",
    "select": 1,
+   "kind": "fact",
    "difficulty": 3,
    "stem": "Your team runs `claude -p`, without `--bare`, in a CI job that reviews pull requests in your repository; developers ask Claude Code for the same review locally before pushing. The review criteria are pasted into sessions from memory, so CI and local reviews disagree. Where should the criteria be recorded?",
    "options": {
@@ -1062,6 +1084,7 @@
    "objective": "O14",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 3,
    "stem": "For the services you are on call for, you keep your own 300-line runbook for diagnosing incidents. It applies in all five of their repositories, the teams that own them do not use it, and you follow it only a few times a quarter. Where should the runbook live?",
    "options": {
@@ -1115,6 +1138,7 @@
    "objective": "O14",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "GraphQL resolver files named `*.resolver.ts` are spread over the whole repository: under `src/`, under `tools/` and in several package folders, at different depths, next to other TypeScript code. A rule file in `.claude/rules/` should load for every resolver file and for nothing else. Which `paths` value fits?",
    "options": {
@@ -1166,6 +1190,7 @@
    "objective": "O15",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "This afternoon you will port a log parser to a new file format, which is specified in `docs/format-v3.md`. No other work in the repository, yours included, uses this document. How should the specification reach Claude Code?",
    "options": {

@@ -10,6 +10,8 @@
    "objective": "O4",
    "scenario": "research",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "Your research coordinator splits every topic into six subtopics before any search runs and assigns them in order. For a question about why regional airline delays rose last year, the first two search results both trace most of the increase to one air-traffic staffing shortage. The four remaining subtopics still run as planned, and the report gives all six equal depth. Which change addresses the root cause?",
    "options": {
@@ -63,6 +65,8 @@
    "objective": "O4",
    "scenario": "codegen",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "You ask Claude Code to add comprehensive tests to a legacy payments service that nobody on the team knows well. No test plan exists and the module dependencies are undocumented. What should the first subtask be?",
    "options": {
@@ -118,6 +122,8 @@
    "objective": "O4",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "Your pipeline processes supplier invoices. Every invoice needs the same four operations: extract the fields, check that line items sum to the total, normalize dates and currency, and match the supplier against the vendor list. None may be skipped, and auditors require a record of each one per invoice. A teammate proposes replacing the pipeline with an agent that decides per invoice what to do. Which design fits this workload?",
    "options": {
@@ -170,6 +176,8 @@
    "objective": "O4",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "A five-step chain extracts payment terms from supplier contracts, one request per step, with the same steps for every contract. About a third of the contracts cite amendments, each overriding some of those terms. The amendments are separate files in the supplier's archive, from none to nine per contract, and which ones apply is known only after reading the contract. The chain reports the superseded terms as current. Which change lets the pipeline produce the current terms?",
    "options": {
@@ -222,6 +230,8 @@
    "objective": "O4",
    "scenario": "support",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "Your support agent handles 'device not syncing' tickets by running seven device and network checks in a fixed order, then replying. Logs show tickets where an early check returns something that makes the rest pointless, such as 'account suspended: payment failed' or 'device reported lost'. The agent still runs every remaining check and never calls the tools that the finding points to, such as `get_billing_status`. Which change addresses the root cause?",
    "options": {
@@ -275,6 +285,8 @@
    "objective": "O4",
    "scenario": "devprod",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "An agent is upgrading a service to a new major version of an HTTP library. It mapped twelve call sites, ranked the modules by traffic, and has converted two modules. In the third it discovers that the nine remaining call sites all go through an internal wrapper inside the same service, built on the old API. What should the agent do next?",
    "options": {
@@ -328,6 +340,7 @@
    "objective": "O6",
    "scenario": "support",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "On its first iteration, your support agent's loop returned Claude's response to the customer without running any tool. The response had `stop_reason: \"tool_use\"` and contained a text block, 'Let me check your order,' followed by a `tool_use` block. Which exit check explains this?",
    "options": {
@@ -381,6 +394,7 @@
    "objective": "O6",
    "scenario": "research",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "Your research agent's loop continues whenever a response asks for a tool. After several rounds, Claude finishes on its own: the response holds the final answer, requests no tool, and is not cut off. Which `stop_reason` value marks this outcome and tells the loop to return the answer?",
    "options": {
@@ -434,6 +448,7 @@
    "objective": "O6",
    "scenario": "extraction",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "Your extraction pipeline asks Claude to call `record_invoice` with the extracted fields. A forty-page invoice produces a response whose `stop_reason` is `max_tokens` and whose last content block is a `tool_use` block with incomplete `input`. What should your loop do with this response?",
    "options": {
@@ -486,6 +501,7 @@
    "objective": "O6",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "A documentation agent on the Messages API uses Anthropic's server-side web fetch tool and no client tools. Its loop returns the response to the engineer whenever `stop_reason` is not `tool_use`. Some answers break off partway through the research; those responses carry `stop_reason: \"pause_turn\"`. Which change to the loop fixes this?",
    "options": {
@@ -541,6 +557,7 @@
    "objective": "O6",
    "scenario": "support",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "A customer writes about a late delivery and a double charge in one message. Claude's response has `stop_reason: \"tool_use\"` and three `tool_use` blocks for independent lookups. Your loop was written for one tool call per response, and the API rejects its next request: `tool_use` ids were found without `tool_result` blocks immediately after. Which behaviour of the loop explains the rejection?",
    "options": {
@@ -594,6 +611,7 @@
    "objective": "O6",
    "scenario": "ci",
    "select": 1,
+   "kind": "fact",
    "difficulty": 3,
    "stem": "A CI agent triages failed nightly builds: it reads logs, searches past incidents, and files a ticket. On complex failures the run ends, marked as triaged, while Claude's last response still requests a tool and no ticket exists. On simple ones the loop keeps sending requests after the ticket is filed, and Claude answers each with a one-line text and `stop_reason: \"end_turn\"`. Which exit condition explains both symptoms?",
    "options": {
@@ -648,6 +666,7 @@
    "objective": "O7",
    "scenario": "extraction",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "Your extraction service validates Claude's JSON in code. When validation fails, it sends a new Messages API request containing only the error text, such as 'line items do not sum to the total', and asks for a corrected record. The corrected records contain values found nowhere in the source invoice. Which change fixes the retry?",
    "options": {
@@ -700,6 +719,7 @@
    "objective": "O7",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 3,
    "stem": "A codebase-exploration agent runs on the Messages API with a hand-written loop that executes each requested `Grep` call. Logs show that every request's `messages` array holds the engineer's question, the text of Claude's earlier responses, and 'Continue' user messages. Claude keeps requesting the identical `Grep` call. Which change fixes this?",
    "options": {
@@ -754,6 +774,7 @@
    "objective": "O7",
    "scenario": "ci",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "Your CI agent calls the Messages API directly. Claude's response contains a text block and a `tool_use` block for `run_tests`, and your code has executed the test suite. In the next request, where does Claude's response with that `tool_use` block go?",
    "options": {
@@ -807,6 +828,8 @@
    "objective": "O7",
    "scenario": "ci",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "A CI agent diagnoses a broken pipeline through a `get_build_log` tool that returns one job's complete log, about 3,000 lines per call. Every request resends the whole conversation, and by the tenth call the requests approach the context window limit, although the diagnosis draws on a few dozen of those lines, scattered through each log. Which change addresses this?",
    "options": {
@@ -861,6 +884,7 @@
    "objective": "O7",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "You are building a multi-turn chat for engineers on the Messages API, using standard requests without beta features. On the fifth turn, Claude must reuse a shell command it wrote in the second exchange, character for character. What makes that possible in your code?",
    "options": {
@@ -915,6 +939,8 @@
    "objective": "O7",
    "scenario": "support",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "A support conversation about two orders runs past sixty turns. Because the full history is resent with every request, your code now replaces older turns with a summary. Afterwards the agent quotes a refund of 'about $200', although earlier in the chat the customer was promised $184.50 by March 3. Which change addresses this while keeping requests small?",
    "options": {

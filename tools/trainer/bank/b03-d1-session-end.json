@@ -10,6 +10,7 @@
    "objective": "O1",
    "scenario": "research",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "A research agent's loop calls the Messages API with the web search server tool enabled. One response comes back with `stop_reason: \"pause_turn\"` and no `tool_use` blocks for client tools. What should the loop's code do next with this response?",
    "options": {
@@ -63,6 +64,7 @@
    "objective": "O1",
    "scenario": "extraction",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "An extraction pipeline sends each contract to Claude with a JSON schema for structured output and parses the reply into a record. For one long contract, the response arrives with `stop_reason: \"max_tokens\"`. What should the pipeline's code do first with this response?",
    "options": {
@@ -117,6 +119,8 @@
    "objective": "O1",
    "scenario": "support",
    "select": 1,
+   "kind": "decision",
+   "side": "code",
    "difficulty": 3,
    "stem": "Your support agent runs on the Claude Agent SDK with `max_turns=20`, the most the support budget allows per conversation. About 3% of sessions end with the result subtype `error_max_turns`: the customer receives no further message and nobody follows up. Policy says each conversation must finish with a resolution or a transfer to a human agent. Which change meets the policy within the budget?",
    "options": {
@@ -171,6 +175,8 @@
    "objective": "O1",
    "scenario": "support",
    "select": 1,
+   "kind": "decision",
+   "side": "code",
    "difficulty": 3,
    "stem": "A support agent built on the Claude Agent SDK issues refunds that are already approved; they reach the payments ledger only in the nightly settlement. The orchestrator closes each ticket as resolved when the session ends. An audit finds closed tickets in which `process_refund` returned an error and the agent's last reply apologised. Which check should the orchestrator require before closing a ticket, handing it to a human otherwise?",
    "options": {
@@ -225,6 +231,7 @@
    "objective": "O1",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "A developer-productivity agent built on the Claude Agent SDK must leave either a finished change summary or a ticket for an engineer after each run, including runs cut short by the turn limit. Where should the check on how a run ended be implemented?",
    "options": {
@@ -281,6 +288,8 @@
    "objective": "O1",
    "scenario": "ci",
    "select": 1,
+   "kind": "decision",
+   "side": "code",
    "difficulty": 2,
    "stem": "A CI job runs `claude -p` to review each pull request and posts the findings as a comment. On the largest pull requests, the job's 10-minute timeout kills the process, no comment is posted, and the merge gate reads the missing comment as a clean review. Which change closes this gap?",
    "options": {
@@ -333,6 +342,8 @@
    "objective": "O1",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "An invoice extraction service checks each model output against a JSON schema and a rule that the line items add up to the total. On a failure it re-prompts with the errors, up to three attempts. When the third attempt also fails, the loop exits and the invoice is silently missing from the nightly export, which the payment system loads automatically. Which change addresses this?",
    "options": {
@@ -387,6 +398,8 @@
    "objective": "O1",
    "scenario": "research",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "In a multi-agent research system, each request runs under the spending cap of the customer's plan. A coordinator session stops with the result subtype `error_max_budget_usd` after two of its four subagents have returned findings; the user sees an error page, and the findings are discarded. The service agreement promises a full report for each accepted request. What should the orchestration code do with such a session?",
    "options": {
@@ -440,6 +453,8 @@
    "objective": "O1",
    "scenario": "support",
    "select": 1,
+   "kind": "decision",
+   "side": "code",
    "difficulty": 3,
    "stem": "To keep sessions from ending unresolved, your support orchestrator transfers the conversation to a human the moment any tool call fails. First-contact resolution has dropped: `lookup_order` often fails on a transient timeout and would succeed seconds later. Sessions must still end with a resolution or a human taking over. How should tool failures be handled?",
    "options": {
@@ -492,6 +507,7 @@
    "objective": "O1",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "A developer-productivity agent runs maintenance tasks unattended. Its loop exits on any `stop_reason` other than `tool_use` and files the response text as the task's result. One task's last response has `stop_reason: \"refusal\"`. How should the orchestrator classify this task?",
    "options": {

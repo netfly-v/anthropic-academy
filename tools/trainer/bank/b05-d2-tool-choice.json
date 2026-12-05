@@ -10,6 +10,7 @@
    "objective": "O9",
    "scenario": "extraction",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "An intake pipeline receives invoices, receipts and purchase orders unsorted in one stream and defines a separate extraction tool for each type. In about 4% of responses Claude describes the document in prose and returns no `tool_use` block, which breaks the loader. Which `tool_choice` should each request send?",
    "options": {
@@ -61,6 +62,7 @@
    "objective": "O9",
    "scenario": "support",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "A support agent has finished its lookups, and the application sends one more request to get the written reply for the customer. The `tools` array stays in that request unchanged, and twice this week the model called `issue_credit` again at this step. Which `tool_choice` should this request send?",
    "options": {
@@ -112,6 +114,7 @@
    "objective": "O9",
    "scenario": "ci",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "A CI step sends each diff to the Messages API with one tool definition, `report_findings`, whose input schema is the format the PR-comment bot consumes. The system prompt tells Claude to answer only through the tool, yet in 7% of runs the response is a Markdown review with `stop_reason: \"end_turn\"` and no tool call. Which change removes these failures?",
    "options": {
@@ -166,6 +169,7 @@
    "objective": "O9",
    "scenario": "extraction",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "A contract pipeline defines `extract_core_fields` and two enrichment tools, `lookup_counterparty` and `convert_currency`, which take their inputs from the extracted fields; after enrichment Claude writes a short summary. In 9% of documents Claude opens with an enrichment call, using values guessed from the filename. Which change fixes this?",
    "options": {
@@ -220,6 +224,8 @@
    "objective": "O9",
    "scenario": "ci",
    "select": 1,
+   "kind": "decision",
+   "side": "code",
    "difficulty": 3,
    "stem": "A release agent runs its own loop on the Messages API with three tools: `edit_config`, `run_integration_tests` and `deploy_to_staging`. It edits over several turns, and an audit shows that in 4% of runs it deployed after its last edit without a passing test run. Which fix closes this gap?",
    "options": {
@@ -275,6 +281,7 @@
    "objective": "O9",
    "scenario": "research",
    "select": 1,
+   "kind": "fact",
    "difficulty": 3,
    "stem": "A literature-review subagent searches with `search_papers` or `search_lab_notes`, whichever fits the question, and saves findings with `record_finding`. To stop it from answering from memory, the orchestrator sends `tool_choice: {\"type\": \"any\"}` on every request. Now each run ends at the 25-iteration cap with no written summary. Which change should you make?",
    "options": {
@@ -328,6 +335,8 @@
    "objective": "O9",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 3,
    "stem": "An invoice pipeline defines `record_invoice` and leaves `tool_choice` at its default. Every response calls the tool with schema-valid input, yet in 5% of records the line items do not add up to the total. All of them come from multi-page invoices, where the model records each page's carried-forward subtotal as a line item. Which change addresses the cause?",
    "options": {
@@ -381,6 +390,7 @@
    "objective": "O9",
    "scenario": "support",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "A support assistant used to write a short status line before each tool call, and the UI showed it to the customer. Since the team began forcing `lookup_order` through `tool_choice` on the first request, that response has no status line, although the system prompt still asks for one. The team wants the line back in the same response as the call. Which change achieves this?",
    "options": {
@@ -433,6 +443,7 @@
    "objective": "O9",
    "scenario": "research",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "A fact-checking step sends one claim per request and defines `search_web`, `fetch_document` and `record_verdict`. The source text is already in the prompt and the code expects a `record_verdict` call, but in some runs Claude starts another web search. Which `tool_choice` should the request send?",
    "options": {
@@ -484,6 +495,7 @@
    "objective": "O9",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 2,
    "stem": "An internal docs assistant has one tool, `search_docs`. Product questions need a search; greetings, thanks, clarifying questions back to the user and follow-ups about an answer already on screen do not. Which `tool_choice` should its requests send?",
    "options": {

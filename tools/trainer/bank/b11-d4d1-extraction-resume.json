@@ -10,6 +10,8 @@
    "objective": "O24",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 2,
    "stem": "A pipeline extracts `total_due` from supplier invoices into a nullable field. Invoices with a totals table are handled correctly. When the amount appears only inside a paragraph of payment terms, the field comes back `null` in about 30% of cases. The prompt consists of detailed written rules, and one of them says the amount can be stated in running text. What should you change first?",
    "options": {
@@ -65,6 +67,8 @@
    "objective": "O24",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 2,
    "stem": "An extraction tool with a strict schema processes invoices from European suppliers. Every `invoice_date` is a valid `YYYY-MM-DD` string, but `03/04/2025` comes out as 3 April in some records and as 4 March in others. Which change addresses the cause?",
    "options": {
@@ -119,6 +123,8 @@
    "objective": "O24",
    "scenario": "research",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 2,
    "stem": "A research pipeline extracts `sample_size` from study reports into a nullable integer. Reports often state it informally: \"roughly two dozen volunteers\", \"just under 300 households\", \"several hundred respondents\". The same phrase yields 24 in one run and `null` in another, and \"several hundred\" once became 500. The instructions say to extract the stated number. The analysis can use approximate counts but not invented ones. Which change is the most effective?",
    "options": {
@@ -172,6 +178,8 @@
    "objective": "O24",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "code",
    "difficulty": 2,
    "stem": "One strict extraction schema serves invoices and credit notes, and `po_number` is a required string. Credit notes almost never carry a purchase order number, and for them the output contains order numbers that are printed nowhere in the document. Invoices are extracted correctly. What should change?",
    "options": {
@@ -226,6 +234,8 @@
    "objective": "O24",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 3,
    "stem": "A strict tool schema extracts `interest_rate` as a number from loan agreements; a risk model downstream expects one value per loan, written as 4.5 for a rate of 4.5%. The documents write the rate as \"4.5%\", \"0.045\" or \"450 basis points\", and the records contain 4.5, 0.045 and 450 for the same rate. Every record passes schema validation. What should you add?",
    "options": {
@@ -279,6 +289,8 @@
    "objective": "O24",
    "scenario": "extraction",
    "select": 1,
+   "kind": "decision",
+   "side": "prompt",
    "difficulty": 2,
    "stem": "An extraction prompt has three few-shot examples, and in each of them the email contains an order number. In production the model invents `order_id` values for emails that mention no order, although the field is nullable. Which change addresses the cause?",
    "options": {
@@ -333,6 +345,7 @@
    "objective": "O3",
    "scenario": "codegen",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "Last week you named a Claude Code session `billing-audit` with `/rename` while tracing a rounding bug. Since then you have run several other sessions in the same repository. Which command reopens that session itself, so that your next prompts continue it?",
    "options": {
@@ -387,6 +400,7 @@
    "objective": "O3",
    "scenario": "devprod",
    "select": 1,
+   "kind": "fact",
    "difficulty": 1,
    "stem": "A Python agent on the Claude Agent SDK analysed a legacy module in a session whose ID your application stored; other sessions have since run in the same directory. A second line of work must start from that analysis without adding to that session's history. Which options do you set?",
    "options": {
@@ -440,6 +454,8 @@
    "objective": "O3",
    "scenario": "codegen",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "On Monday, in a Claude Code session named `checkout-trace`, Claude read about forty files and mapped how the checkout flow computes discounts. Overnight a teammate's pull request changed `discount_rules.py` and `cart_totals.py`; nothing else was touched. On Tuesday you want Claude to plan a fix on top of Monday's analysis. What is the most effective way to continue?",
    "options": {
@@ -494,6 +510,8 @@
    "objective": "O3",
    "scenario": "devprod",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "An engineer used a developer-productivity agent (Claude Agent SDK) for two days to explore a legacy billing service; the session read most of its modules and recorded conclusions about its data flow. Since then a migration has rewritten or moved most of those modules. The engineer now needs the agent to continue the investigation. Which approach is the most reliable?",
    "options": {
@@ -548,6 +566,8 @@
    "objective": "O3",
    "scenario": "codegen",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 3,
    "stem": "In one Claude Code session, Claude has analysed a large reporting module and you have agreed on what must change. Two refactoring strategies look viable: extracting a service layer or introducing a query builder. You want each strategy planned in depth from that same analysis, without one plan's reasoning leaking into the other. What is the most effective way to proceed?",
    "options": {
@@ -603,6 +623,8 @@
    "objective": "O3",
    "scenario": "research",
    "select": 1,
+   "kind": "decision",
+   "side": "other",
    "difficulty": 2,
    "stem": "A coordinator session in a multi-agent research system spent a week on a market report. Most of the sources it read have since been re-published with revised figures, so the team is starting a new coordinator session instead of resuming the old one. What should the new session's first prompt contain?",
    "options": {
