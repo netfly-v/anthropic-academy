@@ -4,7 +4,7 @@
  "questions": [
   {
    "id": "q0321",
-   "v": 1,
+   "v": 2,
    "domain": "D5",
    "ts": "5.4",
    "objective": "O28",
@@ -15,8 +15,8 @@
    "options": {
     "A": "Ask Claude to run its next searches in the Explore subagent",
     "B": "Run `/compact` with focus instructions for the summary",
-    "C": "Run `/clear` and restate the task in a new prompt",
-    "D": "Exit and reopen the session with `claude --resume`"
+    "C": "Run `/clear` before Claude starts on the next task",
+    "D": "Switch to plan mode before Claude edits any file"
    },
    "key": [
     "B"
@@ -24,42 +24,42 @@
    "why": {
     "A": "The Explore subagent keeps the output of future searches in its own context window. It does nothing about the 140 file reads and Grep results already in the main conversation, so the refactoring starts with the window still close to full.",
     "B": "`/compact` replaces the conversation so far with a summary, and the focus instruction tells it what to keep. The verbose discovery output shrinks while the scheduler findings remain available to the refactoring in the same session.",
-    "C": "`/clear` starts a new conversation with empty context. The discovery findings disappear together with the raw output, and a prompt restating only the task leaves Claude to rediscover the scheduler before refactoring it.",
-    "D": "A resumed session restores its conversation history, including the tool calls and their results. The reopened session carries the same file reads and Grep output, so the window is as full as it was before the restart."
+    "C": "`/clear` starts a new conversation with empty context, the move for switching to unrelated work. This refactoring builds on the discovery pass, and clearing drops the scheduler findings together with the raw output, leaving Claude to rediscover them first.",
+    "D": "Plan mode holds back edits until you approve a plan, and its research runs in the Plan subagent. Neither removes the 140 file reads already in the conversation, so the plan is drafted in a window that is still close to full."
    },
    "traps": {
     "A": "«верный приём не на той стадии (right technique at the wrong stage)»: Explore не пускает в контекст будущий шум, но уже накопленный не убирает",
-    "C": "«начать заново и потерять находки (starting over, findings lost)»: `/clear` стирает разговор вместе с результатами разведки",
-    "D": "«повтор без изменений (retry without change)»: `--resume` возвращает ту же историю с теми же результатами инструментов"
+    "C": "«начать заново и потерять находки (starting over, findings lost)»: `/clear` — для перехода к несвязанной задаче, а рефакторинг опирается на результаты разведки",
+    "D": "«решает другую проблему (solves a different problem)»: plan mode откладывает правки до утверждённого плана, но уже накопленные чтения файлов из окна не убирает"
    },
-   "rule_ru": "Шум разведки уже лежит в контексте, а работа продолжается в той же сессии → `/compact` с указанием, что сохранить (compact with a focus). Explore-субагент (subagent isolation) — профилактика до поиска; `/clear` — для новой, не связанной задачи; `--resume` возвращает ту же историю.",
+   "rule_ru": "Шум разведки уже лежит в контексте, а работа продолжается в той же сессии → `/compact` с указанием, что сохранить (compact with a focus). Explore-субагент (subagent isolation) — профилактика до поиска; `/clear` — для новой, не связанной задачи; режим планирования (plan mode) меняет порядок работы, но окно не освобождает.",
    "trap": "«верный приём не на той стадии (right technique at the wrong stage)»",
    "sources": [
     "https://code.claude.com/docs/en/context-window#when-your-context-fills-up",
     "https://code.claude.com/docs/en/sessions#manage-context-within-a-session",
-    "https://code.claude.com/docs/en/sessions#what-a-resumed-session-restores",
     "https://code.claude.com/docs/en/sub-agents#built-in-subagents",
+    "https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode",
     "https://code.claude.com/docs/en/how-claude-code-works#when-context-fills-up"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "stem_ru": "Claude Code только что закончил разведочный проход по унаследованному планировщику: в основном разговоре теперь лежат около 140 чтений файлов и десятки результатов Grep, а `/context` показывает, что контекстное окно (context window) почти заполнено. Следом, в той же сессии, начинается рефакторинг. Что следует сделать в первую очередь?",
    "options_ru": {
     "A": "Попросить Claude выполнять следующие поиски в субагенте Explore",
     "B": "Выполнить `/compact` с указаниями, на чём сосредоточить сводку",
-    "C": "Выполнить `/clear` и заново сформулировать задачу в новом промпте",
-    "D": "Выйти и снова открыть сессию через `claude --resume`"
+    "C": "Выполнить `/clear`, прежде чем Claude возьмётся за следующую задачу",
+    "D": "Переключиться в режим планирования (plan mode), прежде чем Claude изменит хоть один файл"
    },
    "why_ru": {
-    "A": "Субагент Explore оставляет вывод будущих поисков в собственном контекстном окне (context window). С 140 чтениями файлов и результатами Grep, которые уже лежат в основном разговоре, он ничего не делает, поэтому рефакторинг начнётся с по-прежнему почти заполненным окном.",
+    "A": "Субагент Explore оставляет вывод будущих поисков в собственном контекстном окне (context window). С 140 чтениями файлов и результатами Grep, которые уже лежат в основном разговоре, он ничего не делает, поэтому рефакторинг начнётся при всё ещё почти заполненном окне.",
     "B": "`/compact` заменяет накопленный разговор сводкой, а указание о фокусе (focus instruction) говорит, что в ней сохранить. Объёмный вывод разведки сжимается, а находки о планировщике остаются доступными для рефакторинга в той же сессии.",
-    "C": "`/clear` начинает новый разговор с пустым контекстом. Находки разведки исчезают вместе с сырым выводом, а промпт, в котором повторена только задача, вынуждает Claude заново изучать планировщик перед рефакторингом.",
-    "D": "Возобновлённая (resumed) сессия восстанавливает историю разговора, включая вызовы инструментов и их результаты. В заново открытой сессии лежат те же чтения файлов и тот же вывод Grep, поэтому окно заполнено так же, как до перезапуска."
+    "C": "`/clear` начинает новый разговор с пустым контекстом — это приём для перехода к работе, не связанной с текущей. А этот рефакторинг опирается на разведочный проход, и очистка отбрасывает находки о планировщике вместе с сырым выводом, так что Claude придётся сначала находить их заново.",
+    "D": "Режим планирования (plan mode) откладывает правки, пока вы не одобрите план, а исследование в нём выполняет субагент Plan. Ни то ни другое не убирает 140 чтений файлов, которые уже лежат в разговоре, поэтому план составляется в окне, которое по-прежнему почти заполнено."
    }
   },
   {
    "id": "q0322",
-   "v": 1,
+   "v": 2,
    "domain": "D5",
    "ts": "5.4",
    "objective": "O28",
@@ -68,48 +68,49 @@
    "difficulty": 2,
    "stem": "Your Agent SDK assistant must plan a change to how account-deletion requests are handled. First it needs to learn how such a request travels from the API gateway to the last data store, a trace through about 60 files in four services. For the plan it needs only the path and the classes involved. How should the trace be run?",
    "options": {
-    "A": "In the main conversation, with each hop written to a scratchpad file as it is found",
-    "B": "In the main conversation, followed by compaction before the planning begins",
-    "C": "In a subagent, with the relevant code from each file quoted in its final message",
-    "D": "In a subagent, with its findings on the flow reported back in its final message"
+    "A": "Log each hop's file and class to a scratchpad and plan from it",
+    "B": "Fork the session with `fork_session` and run the trace in the fork",
+    "C": "Grep for the entry point, then Read along the call path from there",
+    "D": "Delegate the trace to a subagent and work from its final report"
    },
    "key": [
     "D"
    ],
    "why": {
-    "A": "The scratchpad preserves the hops, but every Read and Grep result from the 60 files still enters the main agent's context and stays there during planning. The file records findings; it does not keep discovery output out of the conversation.",
-    "B": "Compaction runs after the raw output has already filled the main context, and its summary may drop hops of the path. The trace is condensed late and with losses, when it need not have entered the conversation at all.",
-    "C": "The subagent's tool calls stay in its own context, but its final message lands in the main conversation in full. Code quoted from 60 files returns the bulk the delegation was meant to keep out, when the plan needs the path and the classes only.",
-    "D": "A subagent works in its own conversation, and only its final message returns to the parent. With the findings as that message, the main agent's context grows by the path and the classes involved, which is all the plan requires."
+    "A": "The file keeps the hops, but the assistant still reads the 60 files itself, so every Read and Grep result enters its context and stays there during planning. A scratchpad preserves findings; it does not keep discovery output out of the conversation.",
+    "B": "`fork_session` copies the history into a new session that continues on its own, for trying another direction; nothing flows back. The plan is then made either in the fork, amid all the trace output, or in the original, without the path.",
+    "C": "Grep-first reading avoids opening files blindly, but a path through 60 files in four services still piles dozens of reads into the main context. It suits a short lookup, not a trace whose details the plan does not need.",
+    "D": "A subagent works in its own conversation, and only its final message returns to the parent. The Read and Grep output from 60 files stays there, and the main agent's context grows by a report on the path and the classes, all the plan needs."
    },
    "traps": {
-    "A": "«решает другую проблему (solves a different problem)»: scratchpad сохраняет находки, но сырой вывод 60 файлов всё равно ложится в основной контекст",
-    "B": "«запоздалое лечение (late cure)»: сжатие приходит, когда шум уже занял контекст, и пересказ может потерять звенья цепочки",
-    "C": "«сырьё вместо находок (raw material instead of findings)»: вызовы инструментов остались у субагента, но код из 60 файлов в итоговом сообщении возвращает шум в главный контекст"
+    "A": "«запись вместо изоляции (notes instead of isolation)»: scratchpad сохраняет звенья пути, но сырой вывод 60 файлов всё равно ложится в основной контекст",
+    "B": "«решает другую проблему (solves a different problem)»: `fork_session` — ветка для другого направления; из форка в исходную сессию ничего не возвращается, а план в самом форке строится среди всего вывода трассировки",
+    "C": "«точечное чтение вместо изоляции (targeted reading instead of isolation)»: даже пошаговое чтение от точки входа по 60 файлам копится в основном контексте — это приём для короткого поиска, а не для трассировки через четыре сервиса"
    },
-   "rule_ru": "Объёмную разведку под конкретный вопрос отдают субагенту (subagent isolation): его вызовы инструментов остаются в его контексте, главному агенту возвращается только итоговое сообщение — и в нём должны быть выводы (путь, классы), а не код и не журнал поиска. Scratchpad и сжатие (compaction) не мешают сырому выводу попасть в основной контекст.",
-   "trap": "«решает другую проблему (solves a different problem)»",
+   "rule_ru": "Объёмную разведку под конкретный вопрос отдают субагенту (subagent isolation): его вызовы инструментов остаются в его контексте, главному агенту возвращается только итоговый отчёт (final report). Пошаговое чтение от Grep (targeted reading) и scratchpad в основном цикле не мешают выводу десятков файлов попасть в контекст, а форк сессии (`fork_session`) — ветка для другого направления: из форка в исходную сессию ничего не возвращается.",
+   "trap": "«точечное чтение вместо изоляции (targeted reading instead of isolation)»",
    "sources": [
     "https://code.claude.com/docs/en/agent-sdk/subagents#benefits-of-using-subagents",
     "https://code.claude.com/docs/en/agent-sdk/agent-loop#keep-context-efficient",
     "https://code.claude.com/docs/en/sub-agents#isolate-high-volume-operations",
-    "https://code.claude.com/docs/en/sub-agents#run-parallel-research",
+    "https://code.claude.com/docs/en/sub-agents#choose-between-subagents-and-main-conversation",
+    "https://code.claude.com/docs/en/agent-sdk/sessions#fork-to-explore-alternatives",
     "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Ваш ассистент на Agent SDK должен спланировать изменение в том, как обрабатываются запросы на удаление аккаунта. Сначала ему нужно выяснить, как такой запрос проходит от API-шлюза до последнего хранилища данных, — это трассировка примерно по 60 файлам в четырёх сервисах. Для плана ему нужны только путь и задействованные классы. Как следует выполнить эту трассировку?",
+   "updated": "2026-12-05",
+   "stem_ru": "Ваш ассистент на Agent SDK должен спланировать изменение в обработке запросов на удаление аккаунта. Сначала ему нужно выяснить, как такой запрос проходит от API-шлюза до последнего хранилища данных, — это трассировка примерно по 60 файлам в четырёх сервисах. Для плана ему нужны только путь и задействованные классы. Как следует выполнить эту трассировку?",
    "options_ru": {
-    "A": "В основном разговоре, записывая каждое звено пути в scratchpad-файл по мере обнаружения",
-    "B": "В основном разговоре, с последующим сжатием (compaction) до начала планирования",
-    "C": "В субагенте, который в итоговом сообщении цитирует относящийся к делу код из каждого файла",
-    "D": "В субагенте, который в итоговом сообщении возвращает свои находки о прохождении запроса"
+    "A": "Записывать файл и класс каждого звена пути в scratchpad и составлять план по нему",
+    "B": "Сделать форк сессии через `fork_session` и выполнить трассировку в форке",
+    "C": "Найти точку входа через Grep, затем идти от неё по цепочке вызовов с помощью Read",
+    "D": "Поручить трассировку субагенту и работать по его итоговому отчёту"
    },
    "why_ru": {
-    "A": "Scratchpad сохраняет звенья пути, но каждый результат Read и Grep по 60 файлам всё равно попадает в контекст основного агента и остаётся там на время планирования. Файл фиксирует находки, но не мешает выводу разведки попасть в разговор.",
-    "B": "Сжатие (compaction) выполняется после того, как сырой вывод уже заполнил основной контекст, а его сводка может потерять звенья пути. Трассировка сжимается поздно и с потерями, хотя ей вообще незачем было попадать в разговор.",
-    "C": "Вызовы инструментов субагента остаются в его собственном контексте, но его итоговое сообщение попадает в основной разговор целиком. Код, процитированный из 60 файлов, возвращает тот объём, от которого делегирование должно было избавить, хотя для плана нужны только путь и классы.",
-    "D": "Субагент работает в собственном разговоре, и родительскому агенту возвращается только его итоговое сообщение. Если это сообщение — находки, контекст основного агента вырастает лишь на путь и задействованные классы, а больше для плана ничего не требуется."
+    "A": "Файл сохраняет звенья пути, но ассистент всё равно сам читает эти 60 файлов, поэтому каждый результат Read и Grep попадает в его контекст и остаётся там на время планирования. Scratchpad сохраняет находки, но не мешает выводу разведки попасть в разговор.",
+    "B": "`fork_session` копирует историю в новую сессию, которая продолжается сама по себе: так пробуют другое направление, и обратно ничего не возвращается. Тогда план составляется либо в форке, среди всего вывода трассировки, либо в исходной сессии, где найденного пути нет.",
+    "C": "Чтение, начатое с Grep, избавляет от необходимости открывать файлы вслепую, но путь через 60 файлов в четырёх сервисах всё равно накапливает в основном контексте десятки чтений. Такой приём подходит для короткого поиска, а не для трассировки, подробности которой плану не нужны.",
+    "D": "Субагент работает в собственном разговоре, и родительскому агенту возвращается только его итоговое сообщение. Вывод Read и Grep по 60 файлам остаётся там, а контекст основного агента вырастает на отчёт о пути и классах — всё, что нужно для плана."
    }
   },
   {
@@ -169,7 +170,7 @@
   },
   {
    "id": "q0324",
-   "v": 1,
+   "v": 2,
    "domain": "D5",
    "ts": "5.2",
    "objective": "O29",
@@ -178,26 +179,26 @@
    "difficulty": 2,
    "stem": "A customer opens a chat with your support agent: \"You sent me the wrong size boots. I don't want a bot, put me through to a person.\" Size exchanges are routine, and the agent has the tools to arrange one. What should the agent do?",
    "options": {
-    "A": "Arrange the exchange right away and tell the customer a person can take over on request",
-    "B": "Acknowledge the frustration, offer the exchange, and transfer if the customer declines",
-    "C": "Transfer the conversation to a human agent now, with a short note of what the customer reported",
-    "D": "Look up the order and confirm the size mismatch, then transfer with the verified details"
+    "A": "Arrange the size exchange and mention a human agent is available",
+    "B": "Apologize for the trouble and offer to arrange the size exchange",
+    "C": "Apologize for the trouble and hand the chat over to a human agent",
+    "D": "Ask for the order number to confirm which pair was sent in error"
    },
    "key": [
     "C"
    ],
    "why": {
-    "A": "The customer explicitly asked for a person. Completing the exchange first overrides that request, however quick the fix is: an explicit request for a human is itself a reason to hand over, apart from how simple the issue is.",
-    "B": "Offering to resolve and transferring only when the offer is declined fits a customer who is merely frustrated. This customer has already stated the preference in plain words, so the agent would be making them ask twice.",
-    "C": "An explicit request for a human is honored immediately, without the agent first investigating or resolving. A short note of what the customer reported spares them repeating it and takes no extra steps to gather.",
-    "D": "Investigating before the transfer delays a handover the customer asked for outright. The human agent can look up the order; the agent's part at this point is to pass on what was said and connect them."
+    "A": "The exchange is routine and within the agent's tools, but the customer asked for a person in plain words. Arranging it first and only mentioning a human overrides that request: an explicit request is itself a reason to hand over, however simple the issue.",
+    "B": "Apologizing and offering the fix is the move for an upset customer who has not asked for a human. This customer already stated the preference in plain words, so offering the exchange instead of transferring makes them ask twice.",
+    "C": "An explicit request for a human is honored at once, without the agent first investigating or resolving the issue, however routine it is. A brief apology costs no time; the handover itself is what the customer asked for.",
+    "D": "Asking for the order number starts an investigation before a handover the customer asked for outright. The human agent can identify the order; the agent's part at this point is to pass on what was said and connect them."
    },
    "traps": {
-    "A": "«сначала решить самому (resolving first despite the request)»: простота вопроса не отменяет прямую просьбу позвать человека",
-    "B": "«сценарий для раздражения вместо прямой просьбы (frustration playbook for an explicit request)»: предложить решение и ждать отказа — ход для клиента, который человека не просил",
-    "D": "«расследование перед передачей (investigating before the handoff)»: прямую просьбу выполняют сразу, без предварительной проверки"
+    "A": "«сначала решить самому (resolving first despite the request)»: простота вопроса не отменяет прямую просьбу позвать человека, а упоминание оператора её не выполняет",
+    "B": "«сценарий для раздражения вместо прямой просьбы (frustration playbook for an explicit request)»: извиниться и предложить решение — ход для клиента, который человека не просил",
+    "D": "«расследование перед передачей (investigating before the handoff)»: прямую просьбу выполняют сразу, без уточнений и проверок"
    },
-   "rule_ru": "Клиент прямо просит человека (explicit request for a human) — передать сразу, без попытки решить и без расследования, даже если вопрос простой. «Посочувствовать и предложить решение» — ход для раздражения без такой просьбы.",
+   "rule_ru": "Клиент прямо просит человека (explicit request for a human) — передать сразу, без попытки решить и без расследования (даже номер заказа не уточнять), даже если вопрос простой. «Извиниться и предложить решение» — ход для раздражённого клиента, который человека не просил.",
    "trap": "«сценарий для раздражения вместо прямой просьбы (frustration playbook for an explicit request)»",
    "sources": [
     "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat#establish-success-criteria",
@@ -205,24 +206,24 @@
     "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#account-specifically-for-expected-edge-cases"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "stem_ru": "Клиент начинает чат с вашим агентом поддержки: «Вы прислали мне ботинки не того размера. Бот мне не нужен, соедините меня с человеком». Обмен по размеру — рутинная операция, и у агента есть инструменты, чтобы его оформить. Что следует сделать агенту?",
    "options_ru": {
-    "A": "Сразу оформить обмен и сообщить клиенту, что по его просьбе разговор может взять на себя человек",
-    "B": "Признать досаду клиента, предложить обмен и передать разговор, если клиент откажется",
-    "C": "Сейчас же передать разговор оператору-человеку с короткой заметкой о том, что сообщил клиент",
-    "D": "Найти заказ и подтвердить несоответствие размера, затем передать разговор с проверенными сведениями"
+    "A": "Оформить обмен по размеру и упомянуть, что доступен оператор-человек",
+    "B": "Извиниться за неудобства и предложить оформить обмен по размеру",
+    "C": "Извиниться за неудобства и передать чат оператору-человеку",
+    "D": "Запросить номер заказа, чтобы проверить, какую пару отправили по ошибке"
    },
    "why_ru": {
-    "A": "Клиент прямо попросил соединить его с человеком. Если сначала оформить обмен, агент поступает вопреки этой просьбе, каким бы быстрым ни было решение: прямая просьба позвать человека (explicit request for a human) — сама по себе причина передать разговор, независимо от того, насколько прост вопрос.",
-    "B": "Предложить решение и передавать разговор только после отказа — подход для клиента, который всего лишь раздражён. Этот клиент уже прямо сказал, чего хочет, так что агент заставил бы его просить дважды.",
-    "C": "Прямую просьбу позвать человека (explicit request for a human) выполняют сразу: агент не начинает ни с расследования, ни с решения вопроса. Короткая заметка о том, что сообщил клиент, избавляет его от необходимости это повторять, а чтобы её составить, дополнительные шаги не нужны.",
-    "D": "Расследование перед передачей откладывает то, о чём клиент попросил прямо. Найти заказ может и оператор-человек; задача агента на этом этапе — передать сказанное и соединить клиента с оператором."
+    "A": "Обмен — рутинная операция, и инструменты агента позволяют его оформить, но клиент прямым текстом попросил соединить его с человеком. Сначала оформить обмен и лишь упомянуть о человеке — значит пойти вопреки этой просьбе: прямая просьба (explicit request) сама по себе служит причиной передать разговор, каким бы простым ни был вопрос.",
+    "B": "Извиниться и предложить решение — ход для расстроенного клиента, который не просил позвать человека. Этот клиент уже прямым текстом сказал, чего хочет, поэтому предложение обмена вместо передачи разговора заставляет его просить дважды.",
+    "C": "Прямую просьбу позвать человека (explicit request for a human) выполняют сразу, и агент не берётся сначала ни расследовать, ни решать вопрос, каким бы рутинным он ни был. Короткое извинение не отнимает времени, а сама передача разговора — именно то, о чём просил клиент.",
+    "D": "Запрос номера заказа начинает расследование до передачи разговора, о которой клиент попросил прямо. Определить заказ может и оператор-человек; задача агента на этом этапе — передать сказанное и соединить клиента с оператором."
    }
   },
   {
    "id": "q0325",
-   "v": 1,
+   "v": 2,
    "domain": "D5",
    "ts": "5.2",
    "objective": "O29",
@@ -231,51 +232,50 @@
    "difficulty": 3,
    "stem": "A customer writes to your support agent: \"I've been charged twice for the same order. This is ridiculous, sort it out.\" The agent's tools confirm a duplicate payment of $42, and the refund policy lets the agent reverse duplicate charges. What should the agent do?",
    "options": {
-    "A": "Acknowledge the frustration, reverse the charge, and transfer only if the customer asks for it",
-    "B": "Transfer the conversation to a human agent now, with a short note about the duplicate charge",
-    "C": "Reverse the duplicate charge and reply with the refunded amount and when it will reach the card",
-    "D": "Ask the customer whether they would rather continue with a human agent, then act on the answer"
+    "A": "Apologize for the double charge and reverse the extra payment on the card",
+    "B": "Express regret for the error and transfer the chat to a human agent",
+    "C": "Apologize, confirm the order number with the customer, then reverse the charge",
+    "D": "Refund the second charge and email the customer a refund receipt"
    },
    "key": [
     "A"
    ],
    "why": {
-    "A": "The customer is frustrated but has asked for a fix, and the fix is within the agent's tools and policy. Acknowledging the frustration and reversing the charge resolves the contact; a transfer follows only if the customer requests one.",
-    "B": "Frustration by itself is a poor signal for escalation: tone reflects emotion, while the case is a routine duplicate charge. A transfer makes an upset customer wait for something the agent can do immediately.",
-    "C": "The refund is right, but a reply limited to the amount and the timing passes over the frustration the customer expressed. The expected handling has two parts, acknowledgement and resolution, and this response delivers only the second.",
-    "D": "The customer asked for the charge to be sorted out and did not mention a human. Asking about a transfer first puts a question between the customer and a fix the agent is able to make right now."
+    "A": "The customer is upset but asked for a fix, not a person, and the reversal is within the agent's tools and policy. Acknowledging the frustration and reversing the charge resolves the contact; a transfer stays available if the customer asks.",
+    "B": "Frustration by itself is a poor signal for escalation: the tone reflects emotion, while the case is a routine duplicate charge. Transferring makes an upset customer wait for something the agent can do immediately, and the expression of regret does not change that.",
+    "C": "The tools have already confirmed the duplicate $42 payment on this order, so the customer has nothing left to identify. Asking for the order number fits a lookup that returns several matches; here it puts a question between an upset customer and the fix.",
+    "D": "The refund is the right action, but a bare receipt ignores the frustration the customer voiced. The expected handling has two parts, acknowledging the frustration and resolving the issue, and this reply delivers only the second."
    },
    "traps": {
-    "B": "«эскалация по тону (sentiment-based escalation)»: раздражение — не повод, случай решается по правилам",
-    "C": "«сделать молча (resolution without acknowledgement)»: возврат верный, но досада клиента осталась без ответа — выполнена половина правила",
-    "D": "«лишний вопрос вместо действия (asking instead of acting)»: человека не просили, а решение откладывается"
+    "B": "«эскалация по тону (sentiment-based escalation)»: раздражение — не повод, случай решается по правилам; сожаление в ответе этого не меняет",
+    "C": "«лишний вопрос вместо действия (asking instead of acting)»: инструменты уже нашли повторный платёж по этому заказу — уточнять нечего",
+    "D": "«сделать молча (fixing without acknowledging)»: возврат верный, но досаду клиента ответ не замечает — выполнена только половина ожидаемого"
    },
-   "rule_ru": "Раздражение без просьбы позвать человека — не повод для эскалации (frustration alone is not an escalation trigger). Вопрос по силам агенту → признать досаду и решить; человеку передать, только если клиент сам об этом попросит.",
+   "rule_ru": "Раздражение без просьбы позвать человека — не повод для эскалации (frustration alone is not an escalation trigger). Вопрос по силам агенту и разрешён политикой → признать досаду (acknowledge) и сразу решить: не передавать человеку по тону, не решать молча и не спрашивать данные, которые инструменты уже нашли; человек — если клиент сам попросит.",
    "trap": "«эскалация по тону (sentiment-based escalation)»",
    "sources": [
     "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#account-specifically-for-expected-edge-cases",
-    "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat#establish-success-criteria",
-    "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat#build-a-strong-prompt"
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat#establish-success-criteria"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "stem_ru": "Клиент пишет вашему агенту поддержки: «С меня дважды списали деньги за один и тот же заказ. Это безобразие, разберитесь». Инструменты агента подтверждают повторный платёж на $42, а политика возврата средств разрешает агенту отменять повторные списания. Что следует сделать агенту?",
    "options_ru": {
-    "A": "Признать досаду клиента, отменить списание и передать разговор, только если клиент об этом попросит",
-    "B": "Сейчас же передать разговор оператору-человеку с короткой заметкой о повторном списании",
-    "C": "Отменить повторное списание и сообщить в ответе сумму возврата и срок, когда она поступит на карту",
-    "D": "Спросить клиента, не предпочёл бы он продолжить с оператором-человеком, и действовать по его ответу"
+    "A": "Извиниться за двойное списание и отменить лишний платёж по карте",
+    "B": "Выразить сожаление об ошибке и передать чат оператору-человеку",
+    "C": "Извиниться, уточнить у клиента номер заказа, затем отменить списание",
+    "D": "Вернуть средства за второе списание и отправить клиенту квитанцию о возврате по электронной почте"
    },
    "why_ru": {
-    "A": "Клиент раздражён, но просит исправить ошибку, а исправление укладывается в инструменты агента и в политику. Признать досаду и отменить списание — значит закрыть обращение; передача последует, только если клиент сам о ней попросит.",
-    "B": "Раздражение (frustration) само по себе — плохой сигнал для эскалации: тон отражает эмоции, а сам случай — рядовое повторное списание. Передача заставляет расстроенного клиента ждать того, что агент может сделать немедленно.",
-    "C": "Возврат — верное действие, но ответ, в котором только сумма и срок, оставляет без внимания досаду, которую выразил клиент. Ожидаемая обработка состоит из двух частей — признания (acknowledgement) и решения, а этот ответ даёт только вторую.",
-    "D": "Клиент попросил разобраться со списанием и о человеке не упоминал. Если сначала спрашивать о передаче, между клиентом и исправлением, которое агент может сделать прямо сейчас, встаёт ещё один вопрос."
+    "A": "Клиент расстроен, но попросил исправить ошибку, а не позвать человека, и отменить списание агенту позволяют и инструменты, и политика. Признать досаду (acknowledge) и отменить списание — значит закрыть обращение; передача человеку остаётся доступной, если клиент о ней попросит.",
+    "B": "Раздражение (frustration) само по себе — плохой сигнал для эскалации: тон отражает эмоции, а сам случай — рядовое повторное списание. Передача заставляет расстроенного клиента ждать того, что агент может сделать немедленно, и выраженное сожаление этого не меняет.",
+    "C": "Инструменты уже подтвердили повторный платёж на $42 по этому заказу, так что клиенту больше нечего уточнять. Запрос номера заказа уместен, когда поиск возвращает несколько совпадений, а здесь этот вопрос встаёт между расстроенным клиентом и исправлением.",
+    "D": "Возврат средств — верное действие, но одна лишь квитанция оставляет без внимания досаду, которую выразил клиент. Ожидаемая реакция состоит из двух частей — признать досаду (acknowledge) и решить проблему, — а этот ответ даёт только вторую."
    }
   },
   {
    "id": "q0326",
-   "v": 1,
+   "v": 2,
    "domain": "D5",
    "ts": "5.2",
    "objective": "O29",
@@ -284,26 +284,26 @@
    "difficulty": 3,
    "stem": "Your support agent for an electronics retailer can look up orders and catalog pages and call `process_refund`. The return policy covers unopened items within 30 days and defective items within a year, and says nothing about incorrect product descriptions. A customer calmly asks to return an opened, working router because its product page listed a feature it lacks; the agent confirms the listing error. What should the agent do?",
    "options": {
-    "A": "Process the refund with `process_refund` and confirm the amount to the customer",
-    "B": "Decline the return under the written policy and offer to escalate if the customer objects",
-    "C": "Escalate to a human agent now, with the order details and a summary of the request",
-    "D": "Offer store credit for the purchase price as an alternative to the return"
+    "A": "Refund the purchase with `process_refund` and confirm the amount",
+    "B": "Decline the return under the policy and escalate if the customer objects",
+    "C": "Escalate to a human agent with the order details and the request",
+    "D": "Offer store credit for the purchase price instead of a refund"
    },
    "key": [
     "C"
    ],
    "why": {
-    "A": "The policy is silent on wrongly described items, so the agent has no authority for this refund. A confirmed listing error and an available tool do not supply it, and the refund would settle the case before a human sees it.",
-    "B": "The written policy is silent on incorrect descriptions; it does not exclude them. Declining settles a question the policy leaves open, and the customer reaches a human only by objecting to a refusal the agent had no basis for.",
-    "C": "When the policy does not address the customer's specific request, the decision belongs to a human. Escalating with the order details and a summary of the request, the confirmed listing error included, hands over everything needed, with no outcome promised.",
-    "D": "The policy is as silent on store credit for a wrongly described item as it is on a refund. Offering it commits the company to a remedy nobody authorized, and it replaces the return the customer asked for with the agent's own idea."
+    "A": "The policy is silent on wrongly described items, so the agent has no authority for this refund. A confirmed listing error and an available tool do not supply it, and refunding settles the case before a human sees it.",
+    "B": "The written policy is silent on incorrect descriptions; it does not exclude them. Declining settles a question the policy leaves open, and a human sees the case only if the customer objects to a refusal the agent had no grounds for.",
+    "C": "When the policy does not address the customer's specific request, the decision belongs to a human. Escalating with the order details and the request, the confirmed listing error included, hands over everything needed and promises no outcome.",
+    "D": "The policy is as silent on store credit for a wrongly described item as it is on a refund. Offering it commits the company to a remedy nobody authorized, and if the customer accepts, a case the policy leaves open never reaches a human."
    },
    "traps": {
     "A": "«необратимое действие раньше проверок (irreversible action first)»: возврат проведён раньше, чем случай увидел человек; подтверждённый факт и доступный инструмент полномочий не дают",
-    "B": "«достроить правило самому (filling a policy gap on its own)»: политика молчит, а не запрещает; отказ — тоже самостоятельное решение",
-    "D": "«обещание без полномочий (unauthorized promise)»: о store credit политика молчит так же, как о возврате, — агент предлагает то, чего не вправе обещать"
+    "B": "«достроить правило самому (filling a policy gap on its own)»: политика молчит, а не запрещает; отказ — тоже самостоятельное решение, а эскалация «если клиент возразит» оставляет его за агентом",
+    "D": "«обещание без полномочий (unauthorized promise)»: о store credit политика молчит так же, как о возврате; если клиент согласится, человек случай так и не увидит"
    },
-   "rule_ru": "Политика молчит о конкретной просьбе (policy gap) → эскалация к человеку с фактами и без обещаний. Агент не достраивает правило сам — ни возвратом, ни отказом, ни встречным предложением (store credit). Проверенный факт и доступный инструмент полномочий не дают.",
+   "rule_ru": "Политика молчит о конкретной просьбе (policy gap) → сразу эскалация к человеку с фактами и без обещаний. Агент не достраивает правило сам — ни возвратом, ни отказом, ни встречным предложением (store credit) — и не делает эскалацию условной: «передам человеку, если клиент возразит» оставляет решение за агентом. Такой порядок (сначала решить, человек — по просьбе клиента) годится, только когда вопрос по силам агенту.",
    "trap": "«достроить правило самому (filling a policy gap on its own)»",
    "sources": [
     "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat#build-a-strong-prompt",
@@ -312,19 +312,19 @@
     "https://www.anthropic.com/engineering/building-effective-agents"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "stem_ru": "Ваш агент поддержки магазина электроники может находить заказы и страницы каталога и вызывать `process_refund`. Политика возврата распространяется на невскрытые товары в течение 30 дней и на бракованные товары в течение года и ничего не говорит о неверных описаниях товаров. Клиент спокойно просит принять возврат вскрытого исправного роутера, потому что на странице товара была указана функция, которой у него нет; агент подтверждает ошибку на странице товара. Что следует сделать агенту?",
    "options_ru": {
-    "A": "Оформить возврат средств через `process_refund` и подтвердить клиенту сумму",
-    "B": "Отказать в возврате по письменной политике и предложить эскалацию, если клиент возразит",
-    "C": "Сейчас же эскалировать обращение оператору-человеку, приложив сведения о заказе и краткое изложение просьбы",
-    "D": "Предложить кредит магазина (store credit) на сумму покупки как альтернативу возврату"
+    "A": "Вернуть средства за покупку через `process_refund` и подтвердить сумму",
+    "B": "Отказать в возврате согласно политике и эскалировать обращение, если клиент возразит",
+    "C": "Эскалировать обращение оператору-человеку со сведениями о заказе и просьбой клиента",
+    "D": "Предложить кредит магазина (store credit) на сумму покупки вместо возврата средств"
    },
    "why_ru": {
-    "A": "Политика молчит о неверно описанных товарах, поэтому полномочий на такой возврат средств у агента нет. Подтверждённая ошибка на странице товара и доступный инструмент их не дают, а возврат закрыл бы вопрос раньше, чем его увидит человек.",
-    "B": "Письменная политика молчит о неверных описаниях, а не исключает их. Отказ решает вопрос, который политика оставляет открытым, а к человеку клиент попадёт, только если возразит против отказа, для которого у агента не было оснований.",
-    "C": "Когда политика не описывает конкретную просьбу клиента (policy gap), решение принимает человек. Эскалация со сведениями о заказе и кратким изложением просьбы, включая подтверждённую ошибку на странице товара, передаёт всё необходимое и не обещает никакого исхода.",
-    "D": "О кредите магазина (store credit) за неверно описанный товар политика молчит так же, как и о возврате средств. Такое предложение обязывает компанию к компенсации, которую никто не разрешал, и подменяет возврат, о котором просил клиент, собственной идеей агента."
+    "A": "Политика молчит о неверно описанных товарах, поэтому полномочий на такой возврат средств у агента нет. Подтверждённая ошибка на странице товара и доступный инструмент их не дают, а возврат средств закрывает вопрос раньше, чем его увидит человек.",
+    "B": "Письменная политика молчит о неверных описаниях, а не исключает их. Отказ решает вопрос, который политика оставляет открытым, и человек увидит случай, только если клиент возразит против отказа, для которого у агента не было оснований.",
+    "C": "Когда политика не касается конкретной просьбы клиента (policy gap), решение остаётся за человеком. Эскалация со сведениями о заказе и просьбой клиента, включая подтверждённую ошибку на странице товара, передаёт всё необходимое и не обещает никакого исхода.",
+    "D": "О кредите магазина (store credit) за неверно описанный товар политика молчит так же, как и о возврате средств. Такое предложение обязывает компанию к компенсации, которую никто не разрешал, а если клиент согласится, случай, который политика оставляет открытым, так и не дойдёт до человека."
    }
   }
  ]
