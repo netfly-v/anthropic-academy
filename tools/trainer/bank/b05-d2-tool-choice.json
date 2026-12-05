@@ -218,7 +218,7 @@
   },
   {
    "id": "q0145",
-   "v": 2,
+   "v": 3,
    "domain": "D2",
    "ts": "2.3",
    "objective": "O9",
@@ -229,7 +229,7 @@
    "difficulty": 3,
    "stem": "A release agent runs its own loop on the Messages API with three tools: `edit_config`, `run_integration_tests` and `deploy_to_staging`. It edits over several turns, and an audit shows that in 4% of runs it deployed after its last edit without a passing test run. Which fix closes this gap?",
    "options": {
-    "A": "Check test results in a `PreToolUse` hook on `deploy_to_staging` in `.claude/settings.json`",
+    "A": "Gate `deploy_to_staging` on passing tests with an Agent SDK `PreToolUse` hook",
     "B": "Check test results in code before executing each `deploy_to_staging` call",
     "C": "Run the integration tests automatically after each `edit_config` result",
     "D": "Require a `passing_run_id` property in the `deploy_to_staging` input schema"
@@ -238,36 +238,36 @@
     "B"
    ],
    "why": {
-    "A": "Hooks in `.claude/settings.json` fire inside Claude Code, and in the Agent SDK when it loads that file. This agent runs its own loop on the Messages API, which has no hook events, so the check would never run.",
+    "A": "Agent SDK hooks are callbacks that the SDK fires from its own agent loop, for example before each tool call. This agent runs its own loop on the Messages API, which has no hook events, so a registered `PreToolUse` callback would never be called.",
     "B": "The loop's code executes every tool call, so before running `deploy_to_staging` it can look for a passing run newer than the last edit and otherwise return an `is_error` result. That covers every deploy attempt, at whatever turn it comes.",
     "C": "An automatic run after each edit guarantees a fresh result in front of Claude, but not that the run passed. After a failing run Claude can still call `deploy_to_staging`, and the loop executes it.",
     "D": "A required property makes Claude supply a value, and Claude chooses it: the ID of a run from before the last edit, or of a failing run, fits the schema just as well. Nothing checks it, so the deploy still goes through."
    },
    "traps": {
-    "A": "«механизм, которого нет в условии (mechanism the scenario does not have)»: хуки из `.claude/settings.json` срабатывают в Claude Code, а в собственном цикле на Messages API событий хуков нет",
+    "A": "«механизм, которого нет в условии (mechanism the scenario does not have)»: хуки `PreToolUse` вызывает цикл Agent SDK или Claude Code, а в собственном цикле на Messages API событий хуков нет",
     "C": "«прогон вместо результата (a test run, not its outcome)»: тесты запускаются после каждой правки, но деплой после упавшего прогона ничто не останавливает",
     "D": "«поле вместо проверки (a required field instead of a check)»: `passing_run_id` заполняет сама модель, и его никто не сверяет"
    },
-   "rule_ru": "Условие перед действием, которое может случиться на любом ходу, проверяют там, где действие исполняется: в собственном цикле на Messages API это код, который выполняет вызовы, — он отвечает `is_error`, пока условие не выполнено (programmatic prerequisite). Хуков (`PreToolUse`) в таком цикле нет — их запускают Claude Code и Agent SDK; запуск тестов гарантирует прогон, но не успех, а поле, которое заполняет модель, ничего не доказывает.",
+   "rule_ru": "Условие перед действием, которое может случиться на любом ходу, проверяют там, где действие исполняется: в собственном цикле на Messages API это код, который выполняет вызовы, — он отвечает `is_error`, пока условие не выполнено (programmatic prerequisite). Хуков (`PreToolUse`) в таком цикле нет — их вызывают циклы Claude Code и Agent SDK; запуск тестов гарантирует прогон, но не успех, а поле, которое заполняет модель, ничего не доказывает.",
    "trap": "«механизм, которого нет в условии (mechanism the scenario does not have)»",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-tool-use-contract",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error",
-    "https://code.claude.com/docs/en/hooks#hook-locations",
-    "https://code.claude.com/docs/en/agent-sdk/hooks#how-hooks-work"
+    "https://code.claude.com/docs/en/agent-sdk/hooks#how-hooks-work",
+    "https://code.claude.com/docs/en/hooks#hook-locations"
    ],
    "created": "2026-12-04",
    "updated": "2026-12-05",
    "stem_ru": "Релизный агент выполняет собственный цикл на Messages API с тремя инструментами: `edit_config`, `run_integration_tests` и `deploy_to_staging`. Он вносит правки на протяжении нескольких ходов, и аудит показывает, что в 4% запусков он выполнил деплой после своей последней правки без успешного прогона тестов. Какое исправление закрывает этот пробел?",
    "options_ru": {
-    "A": "Проверять результаты тестов в хуке `PreToolUse` для `deploy_to_staging` в `.claude/settings.json`",
+    "A": "Разрешать `deploy_to_staging` только при успешных тестах с помощью хука `PreToolUse` из Agent SDK",
     "B": "Проверять результаты тестов в коде перед выполнением каждого вызова `deploy_to_staging`",
     "C": "Автоматически запускать интеграционные тесты после каждого результата `edit_config`",
     "D": "Сделать свойство `passing_run_id` обязательным во входной схеме `deploy_to_staging`"
    },
    "why_ru": {
-    "A": "Хуки из `.claude/settings.json` срабатывают внутри Claude Code, а также в Agent SDK, когда он загружает этот файл. Этот же агент работает в собственном цикле на Messages API, а в Messages API событий хуков (hook events) нет, поэтому проверка не запустилась бы ни разу.",
+    "A": "Хуки Agent SDK — это функции обратного вызова (callbacks), которые SDK запускает из своего цикла агента, например перед каждым вызовом инструмента. Этот же агент работает в собственном цикле на Messages API, а в Messages API событий хуков (hook events) нет, поэтому зарегистрированная функция обратного вызова для `PreToolUse` не была бы вызвана ни разу.",
     "B": "Код цикла исполняет каждый вызов инструмента, поэтому перед запуском `deploy_to_staging` он может поискать успешный прогон новее последней правки, а если такого нет — вернуть результат с `is_error`. Это охватывает каждую попытку деплоя, на каком бы ходу она ни случилась.",
     "C": "Автоматический прогон после каждой правки гарантирует, что перед Claude окажется свежий результат, но не то, что прогон прошёл успешно. После упавшего прогона Claude по-прежнему может вызвать `deploy_to_staging`, и цикл этот вызов выполнит.",
     "D": "Обязательное свойство заставляет Claude указать значение, и выбирает его сам Claude: ID прогона, сделанного до последней правки, или ID упавшего прогона соответствует схеме ничуть не хуже. Ничто это значение не проверяет, поэтому деплой всё равно проходит."

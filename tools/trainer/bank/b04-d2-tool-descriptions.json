@@ -336,7 +336,7 @@
   },
   {
    "id": "q0127",
-   "v": 1,
+   "v": 2,
    "domain": "D2",
    "ts": "2.1",
    "objective": "O8",
@@ -344,55 +344,57 @@
    "select": 1,
    "kind": "fact",
    "difficulty": 1,
-   "stem": "A research coordinator can call `fetch_url` and `load_report`, and both accept a link. Which text is Claude's main basis for deciding which of two similar tools fits a request, and therefore the first place to state when each one applies?",
+   "stem": "A research coordinator can call `fetch_url` and `load_report`, and both accept a link. Which part of the Messages API request is Claude's main basis for choosing between two similar tools, and so the first place to state when each one applies?",
    "options": {
-    "A": "The `system` prompt of the same request",
-    "B": "The handler code behind each of the tools",
-    "C": "The property descriptions in each `input_schema`",
-    "D": "The `description` of each tool in `tools`"
+    "A": "The `system` prompt of the request",
+    "B": "The `tool_choice` setting of the request",
+    "C": "The link parameter in each tool's `input_schema`",
+    "D": "The `description` in each tool definition"
    },
    "key": [
     "D"
    ],
    "why": {
     "A": "The system prompt does influence tool choice, because the API combines it with the tool definitions. But the documentation names the tool's description as what Claude matches a request against, so boundaries between tools belong there first.",
-    "B": "Claude never receives the implementation of a client tool; your application runs it. Whatever the handlers do differently, the model can learn about it only from the definitions and from the results that come back.",
-    "C": "Property descriptions explain what each parameter means and how to fill it once a tool is chosen. Both tools take a link, so parameter text alone cannot tell Claude which tool a request calls for.",
+    "B": "With the default `auto`, Claude itself decides whether to call a tool and which one. `tool_choice` can require a call or force one named tool, but it holds no text about when each applies, and forcing one would route every request to it.",
+    "C": "Parameter text says what to pass once a tool is chosen and adds to Claude's picture of the tool. The docs, though, name the tool's description as what a request is matched against and the place to separate similar tools by when to use them.",
     "D": "Claude determines when to call a tool from the request and the tool's `description`, the field meant to say what the tool does and when it should and should not be used. That makes it the primary selection signal."
    },
    "traps": {
     "A": "«промпт вместо описания инструмента (system prompt instead of the tool description)»: промпт влияет на выбор, но границы инструментов пишут в их описаниях",
-    "B": "«код обработчика модель не видит (implementation is invisible to the model)»: различия в коде модель узнаёт только из определений и результатов",
-    "C": "«описание параметра вместо описания инструмента (parameter description instead of tool description)»: описание параметра говорит, как заполнить вход, а не какой инструмент выбрать"
+    "B": "«принудительный вызов вместо описания (forcing a call instead of describing the tool)»: `tool_choice` может потребовать вызов или навязать один инструмент, но не говорит, когда какой подходит",
+    "C": "«описание параметра вместо описания инструмента (parameter description instead of tool description)»: параметр говорит, что передать, а запрос сопоставляют с описанием инструмента"
    },
-   "rule_ru": "Главное, по чему модель выбирает инструмент, — его описание (tool description) в `tools`: что делает, когда вызывать и когда нет. Описания параметров говорят, как заполнить вход; системный промпт влияет, но границы между похожими инструментами пишут в описаниях.",
+   "rule_ru": "Главное, по чему модель выбирает инструмент, — его описание (tool description): что делает, когда вызывать и когда нет. Описания параметров говорят, что передать; системный промпт влияет на выбор, но границы между похожими инструментами пишут в описаниях; `tool_choice` может потребовать вызов, но не объясняет, когда какой инструмент нужен.",
    "trap": "«описание параметра вместо описания инструмента (parameter description instead of tool description)»",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#when-claude-uses-tools",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#specifying-client-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#tool-use-system-prompt",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use#claude-calls-the-wrong-tool",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#user-defined-tools-client-executed"
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use#claude-calls-the-wrong-tool"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Исследовательский координатор может вызывать `fetch_url` и `load_report`, и оба принимают ссылку. Какой текст служит Claude главным основанием для решения, какой из двух похожих инструментов подходит к запросу, и потому является первым местом, где следует указать, когда применим каждый из них?",
+   "updated": "2026-12-05",
+   "stem_ru": "Исследовательский координатор может вызывать `fetch_url` и `load_report`, и оба принимают ссылку. Какая часть запроса к Messages API служит Claude главным основанием для выбора между двумя похожими инструментами, а значит, и первым местом, где следует указать, когда применяется каждый из них?",
    "options_ru": {
-    "A": "Промпт `system` того же запроса",
-    "B": "Код обработчика, стоящий за каждым из инструментов",
-    "C": "Описания свойств в каждой `input_schema`",
-    "D": "`description` каждого инструмента в `tools`"
+    "A": "Промпт `system` в запросе",
+    "B": "Настройка `tool_choice` в запросе",
+    "C": "Параметр для ссылки в `input_schema` каждого инструмента",
+    "D": "`description` в определении каждого инструмента"
    },
    "why_ru": {
     "A": "Системный промпт действительно влияет на выбор инструмента (tool selection), потому что API объединяет его с определениями инструментов. Но документация называет именно описание инструмента тем, с чем Claude сопоставляет запрос, поэтому границы между инструментами в первую очередь должны быть там.",
-    "B": "Claude никогда не получает реализацию (implementation) клиентского инструмента: его выполняет ваше приложение. В чём бы ни различалась работа обработчиков, модель может узнать об этом только из определений и из возвращаемых результатов.",
-    "C": "Описания свойств (property descriptions) объясняют, что означает каждый параметр и как его заполнить, когда инструмент уже выбран. Оба инструмента принимают ссылку, поэтому один лишь текст о параметрах не может подсказать Claude, какого инструмента требует запрос.",
-    "D": "Claude определяет, когда вызывать инструмент, по запросу и по `description` инструмента — полю, которое предназначено для того, чтобы сказать, что делает инструмент и когда его следует и не следует использовать. Поэтому оно и есть основной сигнал для выбора (primary selection signal)."
+    "B": "При значении по умолчанию `auto` Claude сам решает, вызывать ли инструмент и какой именно. `tool_choice` может потребовать вызова или принудительно задать один инструмент по имени, но текста о том, когда применяется каждый из них, в нём нет, а принудительный выбор одного инструмента направлял бы к нему каждый запрос.",
+    "C": "Текст параметров говорит, что передавать, когда инструмент уже выбран, и дополняет представление Claude об инструменте. Однако документация называет описание инструмента (tool description) тем, с чем сопоставляется запрос, и местом, где похожие инструменты разграничивают по тому, когда их использовать.",
+    "D": "Claude определяет, когда вызывать инструмент, по запросу и по `description` инструмента — полю, где должно быть сказано, что делает инструмент и когда его следует и не следует использовать. Поэтому оно и есть основной сигнал для выбора (primary selection signal)."
    }
   },
   {
    "id": "q0128",
-   "v": 1,
+   "v": 2,
    "domain": "D2",
    "ts": "2.1",
    "objective": "O8",
@@ -404,48 +406,49 @@
    "stem": "Your platform team maintains an MCP server whose `find_references` tool resolves symbol usages through a semantic index, including dynamic calls that text search misses. Its description is \"Finds references\". In the thirty repositories that use the server, Claude Code still searches file contents for usages and misses call sites. Where should the platform team make the fix?",
    "options": {
     "A": "In the server's entry in the project `.mcp.json`",
-    "B": "In the tool's definition inside the MCP server's code",
+    "B": "In the `find_references` definition on the server",
     "C": "In the project `CLAUDE.md` at the repository root",
-    "D": "In a `PreToolUse` hook in `.claude/settings.json`"
+    "D": "In the output of the `find_references` tool on the server"
    },
    "key": [
     "B"
    ],
    "why": {
-    "A": "A server's entry in `.mcp.json` says how to launch or reach it: a command or URL, arguments, environment variables. Tool names, descriptions and schemas come from the server itself when the client lists its tools, so the entry has no place for this.",
+    "A": "A `.mcp.json` entry tells Claude Code how to start or reach the server and how to load it. Tool names, descriptions and schemas come from the server itself when the client lists its tools, so the entry has no place for a better description.",
     "B": "Claude decides when to call a tool from its description, and the server supplies that text to every client. Two words give no reason to prefer the tool over text search; describing there what it resolves and returns fixes all thirty repositories at once.",
     "C": "A CLAUDE.md note can nudge Claude in one repository, but it would have to be copied into each of the thirty repositories, and new ones start without it. The tool's own definition stays uninformative.",
-    "D": "A hook that blocks content searches would have to guess which patterns are symbol names, and text search stays necessary for strings, logs and config keys. It punishes the fallback while the better tool keeps its two-word description."
+    "D": "Compact, high-signal results help once the tool runs. Claude picks between `find_references` and a text search before any result exists, so reshaping the output leaves that choice to the same two-word description."
    },
    "traps": {
-    "A": "«настройка подключения вместо определения инструмента (connection config instead of the tool definition)»: в `.mcp.json` — только способ подключения, описания инструментов отдаёт сам сервер",
+    "A": "«настройка подключения вместо определения инструмента (connection config instead of the tool definition)»: в `.mcp.json` — как запустить сервер и загружать его, а описания инструментов отдаёт сам сервер",
     "C": "«не то место правки (fix at the wrong place)»: заметка в CLAUDE.md действует в одном репозитории, а описание приходит из сервера всем",
-    "D": "«механизм вместо описания (programmatic gate instead of a better description)»: хук блокирует запасной путь, а описание сильного инструмента остаётся пустым"
+    "D": "«не тот этап (wrong stage)»: результат появляется после вызова, а инструмент выбирают до него — по описанию"
    },
-   "rule_ru": "Описание MCP-инструмента (MCP tool description) задаёт сервер и отдаёт клиенту вместе с именем и схемой; в `.mcp.json` — только способ подключения. Claude предпочитает встроенный поиск более сильному MCP-инструменту — расширить описание в сервере: что умеет, что возвращает, когда он лучше.",
+   "rule_ru": "Описание MCP-инструмента (MCP tool description) задаёт сам сервер и отдаёт всем клиентам вместе с именем и схемой; запись в `.mcp.json` говорит, как запустить сервер или подключиться к нему и как загружать его инструменты, но описаний инструментов в ней нет. Если Claude предпочитает встроенный поиск более сильному MCP-инструменту, расширяют описание на сервере: что умеет, что возвращает, когда он лучше. Формат результата действует уже после вызова, а заметка в CLAUDE.md — только в своём репозитории.",
    "trap": "«не то место правки (fix at the wrong place)»",
    "sources": [
     "https://modelcontextprotocol.io/specification/2026-07-28/server/tools#listing-tools",
     "https://code.claude.com/docs/en/mcp#project-scope",
+    "https://code.claude.com/docs/en/mcp#exempt-a-server-from-deferral",
     "https://code.claude.com/docs/en/mcp#scale-with-mcp-tool-search",
     "https://code.claude.com/docs/en/agent-sdk/custom-tools#create-a-custom-tool",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
-    "https://code.claude.com/docs/en/hooks#pretooluse"
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Ваша платформенная команда поддерживает MCP-сервер, чей инструмент `find_references` находит использования символов через семантический индекс, включая динамические вызовы, которые текстовый поиск пропускает. Его описание — «Находит ссылки». В тридцати репозиториях, которые используют этот сервер, Claude Code по-прежнему ищет использования по содержимому файлов и пропускает места вызовов. Где платформенной команде следует внести исправление?",
+   "updated": "2026-12-05",
+   "stem_ru": "Ваша платформенная команда поддерживает MCP-сервер, чей инструмент `find_references` находит использования символов через семантический индекс, включая динамические вызовы, которые текстовый поиск пропускает. Описание инструмента — «Находит ссылки». В тридцати репозиториях, которые используют этот сервер, Claude Code по-прежнему ищет использования по содержимому файлов и пропускает места вызовов. Где платформенной команде следует внести исправление?",
    "options_ru": {
     "A": "В записи сервера в проектном `.mcp.json`",
-    "B": "В определении инструмента в коде MCP-сервера",
+    "B": "В определении `find_references` на сервере",
     "C": "В проектном `CLAUDE.md` в корне репозитория",
-    "D": "В хуке `PreToolUse` в `.claude/settings.json`"
+    "D": "В выводе инструмента `find_references` на сервере"
    },
    "why_ru": {
-    "A": "Запись сервера в `.mcp.json` говорит, как его запустить или как к нему подключиться: команда или URL, аргументы, переменные окружения. Имена, описания и схемы инструментов приходят от самого сервера, когда клиент запрашивает список его инструментов, поэтому в этой записи для такого исправления нет места.",
+    "A": "Запись в `.mcp.json` говорит Claude Code, как запустить сервер или подключиться к нему и как его загружать. Имена, описания и схемы инструментов приходят от самого сервера, когда клиент запрашивает список его инструментов, поэтому в записи нет места для более удачного описания.",
     "B": "Claude решает, когда вызывать инструмент, по его описанию (tool description), а этот текст сервер отдаёт каждому клиенту. Два слова не дают причины предпочесть инструмент текстовому поиску; если описать там, что он находит и что возвращает, исправление сработает сразу во всех тридцати репозиториях.",
     "C": "Заметка в CLAUDE.md может подтолкнуть Claude в одном репозитории, но её пришлось бы копировать в каждый из тридцати репозиториев, а новые начинают без неё. Собственное определение инструмента остаётся неинформативным.",
-    "D": "Хуку, который блокирует поиск по содержимому, пришлось бы угадывать, какие из шаблонов поиска являются именами символов, а текстовый поиск остаётся необходимым для строк, логов и ключей конфигурации. Он наказывает запасной путь (fallback), а у более сильного инструмента остаётся описание из двух слов."
+    "D": "Компактные и информативные (high-signal) результаты помогают, когда инструмент уже вызван. Выбор между `find_references` и текстовым поиском Claude делает до того, как появится хоть какой-то результат, поэтому переделка вывода оставляет этот выбор за тем же описанием из двух слов."
    }
   },
   {

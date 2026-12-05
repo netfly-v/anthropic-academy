@@ -115,7 +115,7 @@
   },
   {
    "id": "q0106",
-   "v": 2,
+   "v": 3,
    "domain": "D1",
    "ts": "1.4",
    "objective": "O1",
@@ -126,8 +126,8 @@
    "difficulty": 2,
    "stem": "A CI job runs `claude -p` to review each pull request and posts the findings as a comment. On the largest pull requests, the job's 10-minute timeout kills the process, no comment is posted, and the merge gate reads the missing comment as a clean review. Which change closes this gap?",
    "options": {
-    "A": "Block the merge and request a human review whenever a finding is rated high severity",
-    "B": "Block the merge and request a human review whenever the review run ends without a result",
+    "A": "Make the merge gate wait up to 20 minutes for the review comment",
+    "B": "Block the merge and request a human review whenever the run ends without a result",
     "C": "Have Claude write findings to a file as it goes, and post that file when the job is done",
     "D": "Split the review into separate `claude -p` runs, one for each changed directory"
    },
@@ -135,17 +135,17 @@
     "B"
    ],
    "why": {
-    "A": "A severity rule escalates pull requests whose findings look risky. A run killed by the timeout posts no findings at all, so nothing is rated high, the rule never fires, and the gate still reads the silence as a clean review.",
+    "A": "Waiting helps when a comment arrives late. A run killed at ten minutes never posts one, so after the wait the gate meets the same silence and still reads it as a clean review.",
     "B": "A `claude -p` run stopped from outside leaves its turn unfinished, records no result and exits with a non-zero status. A pipeline step that requires a result, and otherwise blocks the merge and asks a human, makes silence an explicit outcome.",
     "C": "Posting what was found keeps the comment from going missing, but the comment then covers only the files the run reached before the timeout. The gate reads it as a complete review, so the rest of the diff merges unreviewed.",
     "D": "Smaller runs time out less often, but any run the timeout kills still posts nothing for its part of the diff, and the gate still reads that silence as a clean review. The change lowers the failure rate without giving a failed run an outcome."
    },
    "traps": {
-    "A": "«не тот сигнал (wrong trigger)»: правило срабатывает на серьёзность находок, а у убитого прогона находок нет вовсе",
+    "A": "«не та причина (wrong cause)»: шлюз ждёт опоздавший комментарий, а убитый прогон не пришлёт его никогда, и молчание снова читается как чистый отчёт",
     "C": "«частичный результат выдан за готовый (partial result passed off as final)»: шлюз читает неполный отчёт как полный, и непросмотренная часть диффа проходит",
     "D": "«решает другую проблему (solves a different problem)»: таймаутов меньше, но убитый прогон по-прежнему молчит, и шлюз считает это чистым отчётом"
    },
-   "rule_ru": "Отсутствие результата — не «замечаний нет». Шаг пайплайна (код, а не промпт) проверяет, что прогон `claude -p` дал результат; прогон, убитый по таймауту, блокирует слияние и уходит на проверку человеку (human review). Меньшие прогоны лишь сокращают число сбоев; находки, выложенные после таймаута, шлюз примет за полный отчёт; правило по серьёзности находок молчит, когда находок нет. После сигнала остановки модель хода не получает (выполняются только хуки `SessionEnd`), поэтому молчание агента — сбой, а не чистый отчёт.",
+   "rule_ru": "Отсутствие результата — не «замечаний нет». Шаг пайплайна (код, а не промпт) проверяет, что прогон `claude -p` дал результат; прогон, убитый по таймауту, блокирует слияние и уходит на проверку человеку (human review). Меньшие прогоны лишь сокращают число сбоев; находки, выложенные после таймаута, шлюз примет за полный отчёт; ожидание комментария не поможет — убитый прогон его не пришлёт. После сигнала остановки модель хода не получает (выполняются только хуки `SessionEnd`), поэтому молчание агента — сбой, а не чистый отчёт.",
    "trap": "«решает другую проблему (solves a different problem)»",
    "sources": [
     "https://code.claude.com/docs/en/headless#stop-a-run-with-sigterm",
@@ -155,13 +155,13 @@
    "updated": "2026-12-05",
    "stem_ru": "Задание CI запускает `claude -p`, чтобы проводить ревью каждого пул-реквеста, и публикует находки в виде комментария. На самых больших пул-реквестах 10-минутный таймаут задания убивает процесс, комментарий не публикуется, а проверка перед слиянием (merge gate) воспринимает отсутствие комментария как ревью без замечаний. Какое изменение закрывает этот пробел?",
    "options_ru": {
-    "A": "Блокировать слияние и запрашивать ревью у человека всякий раз, когда находке присвоена высокая серьёзность",
-    "B": "Блокировать слияние и запрашивать ревью у человека всякий раз, когда прогон ревью заканчивается без результата",
+    "A": "Сделать так, чтобы проверка перед слиянием до 20 минут ждала комментарий с ревью",
+    "B": "Блокировать слияние и запрашивать ревью у человека всякий раз, когда прогон заканчивается без результата",
     "C": "Поручить Claude записывать находки в файл по ходу работы и публиковать этот файл, когда задание завершится",
     "D": "Разбить ревью на отдельные прогоны `claude -p`, по одному на каждый изменённый каталог"
    },
    "why_ru": {
-    "A": "Правило по серьёзности эскалирует пул-реквесты, находки в которых выглядят рискованными. Прогон, убитый таймаутом, вообще не публикует находок, поэтому ничто не получает высокой оценки, правило так и не срабатывает, а проверка перед слиянием по-прежнему воспринимает молчание как ревью без замечаний.",
+    "A": "Ожидание помогает, когда комментарий приходит с опозданием. Прогон, убитый через десять минут, никогда не опубликует комментарий, поэтому после ожидания проверка перед слиянием встретит то же молчание и по-прежнему воспримет его как ревью без замечаний.",
     "B": "Прогон `claude -p`, остановленный извне, оставляет свой ход незавершённым, не записывает результат и завершается с ненулевым кодом. Шаг пайплайна, который требует результата, а иначе блокирует слияние и обращается к человеку, превращает молчание в явный исход.",
     "C": "Публикация найденного не даёт комментарию пропасть, но тогда комментарий охватывает только те файлы, до которых прогон добрался прежде, чем сработал таймаут. Проверка перед слиянием воспринимает его как полное ревью, поэтому остальная часть диффа сливается без ревью.",
     "D": "Прогоны поменьше реже упираются в таймаут, но любой прогон, убитый таймаутом, по-прежнему ничего не публикует по своей части диффа, а проверка перед слиянием по-прежнему воспринимает это молчание как ревью без замечаний. Изменение снижает частоту сбоев, но не даёт неудавшемуся прогону исхода."

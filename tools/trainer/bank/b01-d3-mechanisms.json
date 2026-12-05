@@ -434,7 +434,7 @@
   },
   {
    "id": "q0009",
-   "v": 2,
+   "v": 3,
    "domain": "D3",
    "ts": "3.1",
    "objective": "O14",
@@ -445,7 +445,7 @@
    "difficulty": 3,
    "stem": "Your project `CLAUDE.md` says: \"Prefer composition over inheritance in new services.\" In the last 40 pull requests written with Claude Code, inheritance was introduced six times; reviewers accepted five of them, where a framework requires a base class, and rejected one. The tech lead asks what to do about the line. What should you recommend?",
    "options": {
-    "A": "Keep the rule in `CLAUDE.md` and prefix the line with IMPORTANT",
+    "A": "Put the `CLAUDE.md` rule in a `.claude/rules/` file with a `paths` glob",
     "B": "Keep the rule in `CLAUDE.md` and reword the line more specifically",
     "C": "Move the rule to a `PreToolUse` hook with matcher `Edit|Write`",
     "D": "Move the rule to a `prompt`-type hook on `PostToolUse`"
@@ -454,34 +454,36 @@
     "B"
    ],
    "why": {
-    "A": "Emphasis does not turn `CLAUDE.md` into enforcement, and here it pushes the wrong way: five of the six deviations were required by a framework, so a stronger line would steer Claude away from correct code.",
+    "A": "A `paths` glob changes when the rule loads, not what it says. In service code it would load with the same wording, which still leaves out the framework cases reviewers accepted, so the line stays as unspecific as before.",
     "B": "Five of six deviations were correct and review caught the sixth, so the line works as a guideline that Claude may weigh. Rewording it to name the accepted framework cases makes it more specific without taking that judgement away.",
     "C": "A blocking hook suits a rule with no exceptions. Five of the six cases were legitimate and required by a framework, so the hook would reject correct code far more often than it prevents a mistake.",
     "D": "A `prompt` hook asks another model to judge each write, so it could weigh exceptions. But it is not deterministic either, and it adds a model call to every edit for one case that review already catches."
    },
    "traps": {
-    "A": "«усиление формулировки вместо уточнения (stronger wording instead of a more specific rule)»",
+    "A": "«решает другую проблему (solves a different problem)»: `paths` меняет, когда правило загружается, а формулировка без исключения для фреймворка остаётся прежней",
     "C": "«жёсткий запрет для правила с исключениями (hard enforcement for a guideline with exceptions)»",
     "D": "«инфраструктура раньше первого шага (over-engineering before the first step)»"
    },
-   "rule_ru": "Hook и deny — для правил без исключений (deterministic enforcement). Если отклонения в основном законны и требуют суждения, правило остаётся указанием в CLAUDE.md (guidance), а улучшают его формулировку: называют допустимые исключения.",
+   "rule_ru": "Hook и deny — для правил без исключений (deterministic enforcement). Если отклонения в основном законны и требуют суждения, правило остаётся указанием в CLAUDE.md (guidance), а улучшают его формулировку: называют допустимые исключения. Перенос в `.claude/rules/` с `paths` (path-scoped rule) меняет только то, когда правило загружается, но не то, что в нём сказано.",
    "trap": "«жёсткий запрет для правила с исключениями (hard enforcement for a guideline with exceptions)»",
    "sources": [
-    "https://code.claude.com/docs/en/best-practices",
-    "https://code.claude.com/docs/en/memory",
+    "https://code.claude.com/docs/en/best-practices#enforce-the-rules-that-cant-have-exceptions",
+    "https://code.claude.com/docs/en/best-practices#scope-rules-to-one-part-of-the-codebase",
+    "https://code.claude.com/docs/en/memory#write-effective-instructions",
+    "https://code.claude.com/docs/en/memory#path-specific-rules",
     "https://code.claude.com/docs/en/hooks-guide"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "В `CLAUDE.md` вашего проекта сказано: «В новых сервисах предпочитай композицию наследованию». В последних 40 пул-реквестах, написанных с Claude Code, наследование вводилось шесть раз; пять из этих случаев ревьюеры приняли — там базового класса требует фреймворк, — а один отклонили. Техлид спрашивает, что делать с этой строкой. Что следует порекомендовать?",
+   "updated": "2026-12-05",
+   "stem_ru": "В `CLAUDE.md` вашего проекта сказано: «В новых сервисах предпочитай композицию наследованию». В последних 40 пул-реквестах, написанных с Claude Code, наследование вводилось шесть раз; пять из этих случаев ревьюеры приняли — там, где фреймворк требует базового класса, — а один отклонили. Техлид спрашивает, что делать с этой строкой. Что следует порекомендовать?",
    "options_ru": {
-    "A": "Оставить правило в `CLAUDE.md` и добавить в начало строки IMPORTANT",
+    "A": "Поместить правило из `CLAUDE.md` в файл `.claude/rules/` с glob-шаблоном в `paths`",
     "B": "Оставить правило в `CLAUDE.md` и переформулировать строку конкретнее",
     "C": "Перенести правило в хук `PreToolUse` с matcher `Edit|Write`",
     "D": "Перенести правило в хук типа `prompt` на `PostToolUse`"
    },
    "why_ru": {
-    "A": "Выделение не делает `CLAUDE.md` механизмом принудительного применения (enforcement), а здесь оно ещё и толкает не в ту сторону: пять из шести отступлений были вызваны требованием фреймворка, поэтому усиленная строка уводила бы Claude от правильного кода.",
+    "A": "Glob-шаблон в `paths` меняет то, когда правило загружается, а не то, что в нём сказано. В коде сервисов правило загрузилось бы с той же формулировкой, в которой по-прежнему не упомянуты случаи с фреймворком, принятые ревьюерами, так что строка осталась бы такой же неконкретной, как и раньше.",
     "B": "Пять из шести отступлений были правильными, а шестое поймало ревью, значит, строка работает как рекомендация (guideline), которую Claude вправе взвешивать. Если переформулировать её, назвав принятые случаи с фреймворком, она станет конкретнее, но права на это суждение у Claude не отнимет.",
     "C": "Блокирующий хук подходит для правила без исключений. Пять из шести случаев были обоснованными и требовались фреймворком, поэтому хук отклонял бы правильный код гораздо чаще, чем предотвращал бы ошибку.",
     "D": "Хук `prompt` просит другую модель оценить каждую запись, так что взвешивать исключения он мог бы. Но он тоже не детерминирован (deterministic) и добавляет вызов модели к каждой правке ради одного случая, который ревью и так ловит."
