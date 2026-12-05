@@ -4,7 +4,7 @@
  "questions": [
   {
    "id": "q0327",
-   "v": 1,
+   "v": 2,
    "domain": "D4",
    "ts": "4.5",
    "objective": "O21",
@@ -15,26 +15,26 @@
    "difficulty": 2,
    "stem": "Closed support tickets are tagged for the quality team through the Message Batches API, and each ticket's tags are due within 28 hours of its closure. Today one batch goes out at midnight with the tickets closed that day, and tickets closed just after midnight sometimes miss the deadline. Which schedule meets the deadline even when a batch takes as long as the API allows?",
    "options": {
-    "A": "Submit a batch every 3 hours, without waiting for the one before it to end",
-    "B": "Submit a batch every hour, each one only after the previous batch has ended",
-    "C": "Submit a batch at noon and at midnight with the tickets closed since the previous one",
-    "D": "Keep the midnight batch and split it into eight smaller batches sent together"
+    "A": "Submit a batch every 3 hours with the tickets closed since the previous submission",
+    "B": "Send tickets closed before 4 a.m. to the synchronous API and batch the rest at midnight",
+    "C": "Move to two batches a day, each with the twelve hours of closures before it",
+    "D": "Keep the midnight batch and split it into five smaller batches sent together"
    },
    "key": [
     "A"
    ],
    "why": {
-    "A": "A ticket closed right after a submission waits at most 3 hours for the next batch, and that batch may take up to 24 hours. The worst case is 27 hours, inside the 28-hour deadline.",
-    "B": "Most batches end within an hour, but one may take 24. The next submission then waits for it, so a ticket can wait about 24 hours for its batch and up to 24 more in processing.",
+    "A": "A ticket waits at most 3 hours for the next submission, and that batch may take up to 24 hours: 27 hours at worst, inside the 28-hour deadline. Submissions go out on the clock, so a slow batch never delays the next one.",
+    "B": "Tickets closed before 4 a.m. are tagged at once, but one closed at 4 a.m. still waits 20 hours for the midnight batch, and that batch may take up to 24 more: 44 hours, past the 28-hour deadline.",
     "C": "With two submissions a day, a ticket can wait almost 12 hours before its batch is sent, and processing may add up to 24 more. The worst case is 36 hours, past the 28-hour deadline.",
     "D": "Batches submitted at the same moment share one submission time, and each may still take up to 24 hours. The wait of up to 24 hours before submission, which breaks the deadline, is unchanged."
    },
    "traps": {
-    "B": "«интервал без худшего случая (interval without the worst case)»: пакет, который идёт 24 часа, задерживает следующую отправку — до 24 часов ожидания и ещё до 24 часов обработки",
+    "B": "«чинит замеченный случай, а не худший (patching the observed case instead of the worst case)»: синхронный API спасает только тикеты до 4 утра, а тикет, закрытый в 4 утра, ждёт полуночного пакета 20 часов и ещё до 24 часов обработки",
     "C": "«интервал без худшего случая (interval without the worst case)»: 12 + 24 = 36 часов — больше срока в 28 часов",
     "D": "«дробление вместо гарантии срока (splitting instead of a latency guarantee)»: мелкие пакеты уходят в ту же полночь и тоже обрабатываются до 24 часов"
    },
-   "rule_ru": "Частоту отправки пакетов (batch submission frequency) считают по худшему случаю (worst case): ожидание до следующей отправки + до 24 часов обработки ≤ срок (SLA). Интервал ≤ SLA − 24 часа: при сроке 28 часов — не реже чем раз в 4 часа. Пакеты уходят по расписанию, не дожидаясь конца предыдущего; дробление пакета срок не сокращает.",
+   "rule_ru": "Частоту отправки пакетов (batch submission frequency) считают по худшему случаю (worst case) для каждого элемента: ожидание до следующей отправки + до 24 часов обработки ≤ срок (SLA). Интервал ≤ SLA − 24 часа: при сроке 28 часов — не реже чем раз в 4 часа, по часам, не дожидаясь конца предыдущего пакета. Синхронный API только для тех, кто уже опаздывал, и дробление пакета худший случай не меняют.",
    "trap": "«интервал без худшего случая (interval without the worst case)»",
    "sources": [
     "https://platform.claude.com/docs/en/build-with-claude/batch-processing#batch-limitations",
@@ -42,16 +42,16 @@
    ],
    "created": "2026-12-05",
    "updated": "2026-12-05",
-   "stem_ru": "Закрытые тикеты поддержки размечаются тегами для команды контроля качества через Message Batches API, и теги каждого тикета должны быть готовы в течение 28 часов после его закрытия. Сейчас один пакет уходит в полночь с тикетами, закрытыми за этот день, и тикеты, закрытые сразу после полуночи, иногда не укладываются в срок. Какое расписание укладывается в срок, даже если пакет обрабатывается так долго, как допускает API?",
+   "stem_ru": "Закрытые тикеты поддержки размечаются тегами для команды контроля качества через Message Batches API, и теги каждого тикета должны быть готовы в течение 28 часов после его закрытия. Сейчас один пакет уходит в полночь с тикетами, закрытыми за этот день, и тикеты, закрытые сразу после полуночи, иногда не укладываются в срок. Какое расписание позволяет уложиться в срок, даже если пакет обрабатывается так долго, как допускает API?",
    "options_ru": {
-    "A": "Отправлять пакет каждые 3 часа, не дожидаясь, пока завершится предыдущий",
-    "B": "Отправлять пакет каждый час, причём каждый — только после того, как завершится предыдущий",
-    "C": "Отправлять пакет в полдень и в полночь с тикетами, закрытыми после предыдущего пакета",
-    "D": "Оставить полуночный пакет и разбить его на восемь пакетов поменьше, отправляемых одновременно"
+    "A": "Отправлять пакет каждые 3 часа с тикетами, закрытыми с момента предыдущей отправки",
+    "B": "Отправлять тикеты, закрытые до 4 утра, в синхронный API, а остальные — пакетом в полночь",
+    "C": "Перейти на два пакета в день, каждый — с тикетами, закрытыми за предшествующие ему двенадцать часов",
+    "D": "Оставить полуночный пакет и разбить его на пять пакетов поменьше, отправляемых одновременно"
    },
    "why_ru": {
-    "A": "Тикет, закрытый сразу после отправки, ждёт следующего пакета не больше 3 часов, а этот пакет может обрабатываться до 24 часов. В худшем случае (worst case) выходит 27 часов — в пределах срока в 28 часов.",
-    "B": "Большинство пакетов завершается в течение часа, но отдельный пакет может обрабатываться и 24 часа. Тогда следующая отправка ждёт его, поэтому тикет может около 24 часов ждать своего пакета и ещё до 24 часов — его обработки.",
+    "A": "Тикет ждёт следующей отправки не больше 3 часов, а этот пакет может обрабатываться до 24 часов: в худшем случае (worst case) выходит 27 часов — в пределах срока в 28 часов. Отправки уходят по расписанию, поэтому медленный пакет никогда не задерживает следующий.",
+    "B": "Тикеты, закрытые до 4 утра, размечаются сразу, но тикет, закрытый в 4 утра, всё равно ждёт полуночного пакета 20 часов, а этот пакет может обрабатываться ещё до 24 часов: 44 часа — больше срока в 28 часов.",
     "C": "При двух отправках в день тикет может почти 12 часов ждать, пока уйдёт его пакет, а обработка может добавить ещё до 24 часов. В худшем случае (worst case) выходит 36 часов — больше срока в 28 часов.",
     "D": "У пакетов, отправленных в один и тот же момент, одно время отправки, и каждый из них по-прежнему может обрабатываться до 24 часов. Ожидание до 24 часов перед отправкой, из-за которого срок и срывается, остаётся прежним."
    }
@@ -171,7 +171,7 @@
   },
   {
    "id": "q0330",
-   "v": 1,
+   "v": 2,
    "domain": "D4",
    "ts": "4.5",
    "objective": "O21",
@@ -181,48 +181,51 @@
    "difficulty": 2,
    "stem": "A nightly CI job reviews changed modules on the synchronous Messages API: Claude calls the job's `run_tests` tool, the job returns the output, and Claude writes a review. The job now sends each module's opening request unchanged in one Message Batch. What does the finished batch return for a module?",
    "options": {
-    "A": "A message that ends with a `text` block holding Claude's review",
+    "A": "A `succeeded` result whose message stops with `end_turn`",
     "B": "An `errored` result that carries an `invalid_request_error`",
-    "C": "A message that ends with a `tool_use` block holding Claude's call",
-    "D": "An `expired` result that carries no message from Claude"
+    "C": "A `succeeded` result whose message stops with `tool_use`",
+    "D": "A `succeeded` result whose message stops with `pause_turn`"
    },
    "key": [
     "C"
    ],
    "why": {
-    "A": "Nobody runs `run_tests` inside a batch: it is the job's own tool, and the batch service does not execute it. Without a `tool_result` Claude has no test output to review, so the result cannot end with the review.",
+    "A": "`end_turn` would mean Claude had finished its turn with the review. The batch runs a tool loop only for server tools such as web search; nothing executes `run_tests` inside it, and without a `tool_result` Claude has no test output to review.",
     "B": "Tool use is among the request types that can be batched, and a batch request takes the standard Messages API parameters. The `tools` definition is valid there, so the request is processed, not rejected.",
-    "C": "Each batch request is one independent Messages call. Claude answers it with the `run_tests` call, which the job sees only in the results; a submitted batch cannot be modified, so the `tool_result` can go only into a new request.",
-    "D": "The batch does not wait for the job's answer: the request is complete once Claude has responded with its tool call. `expired` marks requests the batch could not send to the model within 24 hours."
+    "C": "Each batch request is one independent Messages call. Claude answers it with the `run_tests` call, so the message stops with `tool_use`; a submitted batch cannot be modified, so the `tool_result` can go only into a new request.",
+    "D": "`pause_turn` comes from server tools such as web search, whose loop the batch runs itself and can pause at its iteration limit. `run_tests` is the job's own tool: when Claude calls a tool that you run, the stop reason is `tool_use`, never `pause_turn`."
    },
    "traps": {
     "A": "«цикл инструментов внутри пакета (tool loop inside a batch)»: свой инструмент (client tool) пакет не выполняет, а без `tool_result` продолжения нет",
     "B": "«запрет шире, чем он есть (reading the tool limit too broadly)»: объявить инструмент и получить `tool_use` в результате можно",
-    "D": "«пакет ждёт `tool_result` (batch waiting for a tool result)»: запрос завершается на вызове инструмента; `expired` — про запросы, которые пакет не успел отправить модели за 24 часа"
+    "D": "«пауза ради `tool_result` (batch pausing for a tool result)»: `pause_turn` бывает у цикла серверных инструментов (server tools) на пределе итераций; когда Claude вызывает инструмент, который выполняете вы (client tool), причина остановки — `tool_use`"
    },
-   "rule_ru": "В пакете (Message Batches) каждый запрос — один независимый вызов: его результат заканчивается вызовом инструмента (`tool_use`), а вернуть `tool_result` своего инструмента (client tool) и получить продолжение в том же пакете нельзя (no multi-turn tool calling within a request). Историю диалога, объявления инструментов и `tool_choice` передавать можно; цикл из нескольких кругов «вызов — результат — продолжение» со своими инструментами ведут на синхронном Messages API.",
+   "rule_ru": "В пакете (Message Batches) каждый запрос — один независимый вызов. Если Claude вызывает ваш инструмент (client tool), результат запроса заканчивается этим вызовом (`stop_reason: \"tool_use\"`), а вернуть `tool_result` и получить продолжение в том же запросе нельзя (no multi-turn tool calling within a request): продолжение — только новым запросом, синхронным или в следующем пакете. Цикл внутри запроса пакет ведёт лишь для серверных инструментов (server tools), и только у них бывает `pause_turn`. Историю диалога, объявления инструментов и `tool_choice` передавать можно.",
    "trap": "«цикл инструментов внутри пакета (tool loop inside a batch)»",
    "sources": [
     "https://platform.claude.com/docs/en/build-with-claude/batch-processing#what-can-be-batched",
     "https://platform.claude.com/docs/en/build-with-claude/batch-processing#how-the-message-batches-api-works",
     "https://platform.claude.com/docs/en/build-with-claude/batch-processing#retrieving-batch-results",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#server-tools-and-the-agentic-loop",
     "https://platform.claude.com/docs/en/build-with-claude/batch-processing#faq",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools"
+    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#pause-turn",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-server-side-loop"
    ],
    "created": "2026-12-05",
    "updated": "2026-12-05",
-   "stem_ru": "Ночное CI-задание делает ревью изменённых модулей через синхронный Messages API: Claude вызывает инструмент задания `run_tests`, задание возвращает вывод, и Claude пишет ревью. Теперь задание отправляет первый запрос по каждому модулю без изменений в одном Message Batch. Что завершённый пакет возвращает для модуля?",
+   "stem_ru": "Ночное CI-задание делает ревью изменённых модулей через синхронный Messages API: Claude вызывает инструмент задания `run_tests`, задание возвращает вывод, и Claude пишет ревью. Теперь задание отправляет первый запрос по каждому модулю, ничего в нём не меняя, — все в одном Message Batch. Что завершённый пакет возвращает для модуля?",
    "options_ru": {
-    "A": "Сообщение, которое заканчивается блоком `text` с ревью Claude",
+    "A": "Результат `succeeded` с сообщением, у которого причина остановки — `end_turn`",
     "B": "Результат `errored` с ошибкой `invalid_request_error`",
-    "C": "Сообщение, которое заканчивается блоком `tool_use` с вызовом, который сделал Claude",
-    "D": "Результат `expired`, в котором нет сообщения от Claude"
+    "C": "Результат `succeeded` с сообщением, у которого причина остановки — `tool_use`",
+    "D": "Результат `succeeded` с сообщением, у которого причина остановки — `pause_turn`"
    },
    "why_ru": {
-    "A": "Внутри пакета `run_tests` никто не запускает: это собственный инструмент задания (client tool), а сервис пакетов его не выполняет. Без `tool_result` у Claude нет вывода тестов для ревью, поэтому результат не может заканчиваться ревью.",
+    "A": "`end_turn` означал бы, что Claude закончил свой ход, написав ревью. Цикл инструментов пакет выполняет только для серверных инструментов (server tools), таких как веб-поиск; `run_tests` внутри пакета никто не выполняет, а без `tool_result` у Claude нет вывода тестов для ревью.",
     "B": "Использование инструментов (tool use) входит в число типов запросов, которые можно отправлять пакетом, а запрос в пакете принимает стандартные параметры Messages API. Определение `tools` там допустимо, поэтому запрос обрабатывается, а не отклоняется.",
-    "C": "Каждый запрос в пакете — это один независимый вызов Messages. Claude отвечает на него вызовом `run_tests`, который задание видит только в результатах; отправленный пакет изменить нельзя, поэтому `tool_result` можно передать только в новом запросе.",
-    "D": "Пакет не ждёт ответа задания: запрос завершён, как только Claude ответил вызовом инструмента. `expired` помечает запросы, которые пакет не смог отправить модели в течение 24 часов."
+    "C": "Каждый запрос в пакете — это один независимый вызов Messages. Claude отвечает на него вызовом `run_tests`, поэтому причина остановки сообщения — `tool_use`; отправленный пакет изменить нельзя, так что `tool_result` можно передать только в новом запросе.",
+    "D": "`pause_turn` бывает у серверных инструментов (server tools), таких как веб-поиск: их цикл пакет выполняет сам и может приостановить на пределе итераций. `run_tests` — собственный инструмент задания: когда Claude вызывает инструмент, который выполняете вы (client tool), причина остановки — `tool_use` и никогда не `pause_turn`."
    }
   },
   {

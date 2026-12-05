@@ -4,7 +4,7 @@
  "questions": [
   {
    "id": "q0335",
-   "v": 1,
+   "v": 2,
    "domain": "D3",
    "ts": "3.1",
    "objective": "O14",
@@ -16,48 +16,50 @@
    "stem": "Your project `CLAUDE.md` says: \"Do not edit files under `gen/`; change the `.proto` source and regenerate.\" Claude Code usually complies, but three times this quarter it patched a generated stub directly, the next build overwrote the patch, and one fixed bug shipped again. Which change should the team make?",
    "options": {
     "A": "The `gen/` line in `CLAUDE.md` reworded with its reason and marked IMPORTANT",
-    "B": "A `.claude/rules/generated.md` file with `paths: [\"gen/**\"]` restating the rule",
+    "B": "An `Edit(gen/**)` rule under `permissions.ask` in `.claude/settings.json`",
     "C": "A `PreToolUse` hook with matcher `Edit|Write` that rejects any path in `gen/`",
-    "D": "A `SessionStart` hook that prints the `gen/` rule into every session's context"
+    "D": "A `PostToolUse` hook in `.claude/settings.json` that reruns the generator after `.proto` edits"
    },
    "key": [
     "C"
    ],
    "why": {
-    "A": "A reason and emphasis can raise adherence, but the line stays context that Claude weighs on every turn. Claude Code's guidance is that a rule still missed after added emphasis belongs in a hook, not in stronger wording.",
-    "B": "A path-scoped rule changes when the instruction loads: only while Claude works with matching files, which saves context. It remains an instruction Claude may decide not to follow, so the occasional direct patch can recur.",
+    "A": "Rewording and IMPORTANT leave the line as context that Claude weighs on each turn. Claude Code's guidance is that adding IMPORTANT to a line Claude keeps ignoring probably won't fix it, and a rule that can't have exceptions belongs in a hook.",
+    "B": "An `ask` rule only puts a person's approval in front of each edit under `gen/`, as Manual mode already does for file edits. The rule has no exceptions, so each prompt should end in a refusal, and one hurried approval lets a patch through again.",
     "C": "Claude Code runs a `PreToolUse` hook before each `Edit` or `Write` call, and the hook can reject it: such a call on a `gen/` path is stopped whatever the model decided. Claude receives the reason and can change the `.proto` source instead.",
-    "D": "This hook is executed by the harness, but its output only adds text to the context when a session begins. That is the same advice delivered another way: no edit is intercepted at the moment Claude attempts it."
+    "D": "The hook keeps `gen/` in step after Claude edits a `.proto` file, which is useful but not the failure here. A direct patch to a stub is not a `.proto` edit, so it goes through untouched and is lost at the next build."
    },
    "traps": {
     "A": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
-    "B": "«решает другую проблему (solves a different problem)»: правило с `paths` меняет момент загрузки текста, а не его обязательность",
-    "D": "«не то событие hook (wrong hook event)»: `SessionStart` только добавляет текст в контекст"
+    "B": "«подтверждение вместо запрета (ask instead of deny)»: у правила нет исключений — `ask` оставляет решение человеку, и одно поспешное «да» снова пропускает правку",
+    "D": "«решает другую проблему (solves a different problem)»: перегенерация после правки `.proto` не мешает править `gen/` напрямую"
    },
-   "rule_ru": "Правило без исключений, нарушение которого дорого стоит, переносят из CLAUDE.md в механизм, который исполняет сам Claude Code (deterministic enforcement): hook `PreToolUse` отклоняет правку до её выполнения. Строка в CLAUDE.md, rules с `paths` и текст из `SessionStart` — контекст (guidance): модель его взвешивает и иногда пропускает.",
+   "rule_ru": "Правило без исключений, нарушение которого дорого стоит, переносят из CLAUDE.md в механизм, который исполняет сам Claude Code (deterministic enforcement): hook `PreToolUse` отклоняет правку до её выполнения. Строка в CLAUDE.md — контекст (guidance): модель его взвешивает и иногда пропускает. Правило `ask` лишь спрашивает человека, а hook `PostToolUse`, который перегенерирует код после правки `.proto`, прямую правку `gen/` не останавливает.",
    "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
    "sources": [
     "https://code.claude.com/docs/en/best-practices#enforce-the-rules-that-cant-have-exceptions",
     "https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions",
+    "https://code.claude.com/docs/en/best-practices#keep-claude-md-short",
     "https://code.claude.com/docs/en/hooks-guide#block-edits-to-protected-files",
-    "https://code.claude.com/docs/en/memory#path-specific-rules",
-    "https://code.claude.com/docs/en/features-overview",
-    "https://code.claude.com/docs/en/hooks#sessionstart"
+    "https://code.claude.com/docs/en/hooks-guide#how-hooks-work",
+    "https://code.claude.com/docs/en/permissions#manage-permissions",
+    "https://code.claude.com/docs/en/permissions#permission-system",
+    "https://code.claude.com/docs/en/features-overview"
    ],
    "created": "2026-12-05",
    "updated": "2026-12-05",
    "stem_ru": "В `CLAUDE.md` вашего проекта сказано: «Не редактируй файлы в `gen/`; меняй исходный файл `.proto` и генерируй заново». Claude Code обычно это соблюдает, но в этом квартале трижды правил сгенерированную заглушку (stub) напрямую, следующая сборка перезаписывала правку, и одна уже исправленная ошибка снова попала в релиз. Какое изменение команде следует внести?",
    "options_ru": {
     "A": "Строка о `gen/` в `CLAUDE.md`, переписанная с указанием причины и помеченная как IMPORTANT",
-    "B": "Файл `.claude/rules/generated.md` с `paths: [\"gen/**\"]`, повторяющий это правило",
+    "B": "Правило `Edit(gen/**)` в `permissions.ask` файла `.claude/settings.json`",
     "C": "Хук `PreToolUse` с matcher `Edit|Write`, который отклоняет любой путь в `gen/`",
-    "D": "Хук `SessionStart`, который выводит правило о `gen/` в контекст каждой сессии"
+    "D": "Хук `PostToolUse` в `.claude/settings.json`, который заново запускает генератор после правок `.proto`"
    },
    "why_ru": {
-    "A": "Причина и акцент могут повысить соблюдение правила (adherence), но строка остаётся контекстом, который Claude взвешивает на каждом ходе. В рекомендациях Claude Code сказано: правилу, которое по-прежнему пропускается и после добавленного акцента, место в хуке, а не в более сильной формулировке.",
-    "B": "Правило с привязкой к путям (path-scoped rule) меняет момент загрузки инструкции: она загружается, только пока Claude работает с подходящими файлами, и это экономит контекст. Но правило остаётся инструкцией, которой Claude может решить не следовать, поэтому эпизодические прямые правки могут повториться.",
+    "A": "И новая формулировка, и IMPORTANT оставляют строку контекстом, который Claude взвешивает на каждом ходе. Согласно рекомендациям Claude Code, если добавить IMPORTANT к строке, которую Claude продолжает игнорировать, это, скорее всего, не поможет, а правилу, у которого не может быть исключений, место в хуке.",
+    "B": "Правило `ask` лишь требует подтверждения человека перед каждой правкой в `gen/` — то же самое режим Manual и так уже делает для правок файлов. У правила нет исключений, поэтому каждый запрос разрешения (permission prompt) должен заканчиваться отказом, и одно поспешное подтверждение снова пропускает правку.",
     "C": "Claude Code запускает хук `PreToolUse` перед каждым вызовом `Edit` или `Write`, и хук может этот вызов отклонить: такой вызов для пути в `gen/` останавливается, что бы ни решила модель. Claude получает причину отказа и может вместо этого изменить исходный файл `.proto`.",
-    "D": "Этот хук исполняет сам Claude Code (harness), но его вывод лишь добавляет текст в контекст в начале сессии. Это тот же совет, только доставленный другим путём: ни одна правка не перехватывается в тот момент, когда Claude пытается её сделать."
+    "D": "Этот хук поддерживает `gen/` в актуальном состоянии после того, как Claude правит файл `.proto`: это полезно, но сбой здесь в другом. Прямая правка заглушки — не правка `.proto`, поэтому хук её не затрагивает: она проходит и теряется при следующей сборке."
    }
   },
   {
@@ -289,7 +291,7 @@
   },
   {
    "id": "q0340",
-   "v": 1,
+   "v": 2,
    "domain": "D4",
    "ts": "4.3",
    "objective": "O23",
@@ -301,8 +303,8 @@
    "stem": "An extraction tool tags each contract clause with a `clause_type` enum that includes `other` and `unclear`; the field has no description. In a sample, 40% of `other` clauses are listed types in unusual wording, and clauses fitting two types equally are never `unclear`. What is the most effective first step?",
    "options": {
     "A": "Route each clause tagged `other` to a second model that picks one of the listed types",
-    "B": "Map `other` clauses to listed types in code with a keyword table built from the sample",
-    "C": "Remove `other` and `unclear` from the enum and keep only the listed clause types",
+    "B": "Add few-shot examples of clauses that fit two listed types equally, each tagged `unclear`",
+    "C": "Enable strict tool use with `strict: true` on the clause extraction tool",
     "D": "Explain in the `clause_type` field description when each of its values should be used"
    },
    "key": [
@@ -310,20 +312,21 @@
    ],
    "why": {
     "A": "A second model adds a call for every `other` clause and needs the same missing guidance about the types to do better than the first. It also leaves the ambiguous clauses untouched, because they were not tagged `other`.",
-    "B": "A keyword table handles only the wordings already seen in the sample and fails on the next unusual phrasing, which is exactly the kind of case at issue. It also does nothing for clauses that should be `unclear`.",
-    "C": "With a closed list, a clause of a genuinely unlisted type, or an ambiguous one, has to be forced into a wrong category. The two values are needed; what is missing is the model's knowledge of when to use them.",
+    "B": "Examples of two-type clauses tagged `unclear` reach only one of the two patterns: listed types in unusual wording would still land in `other`. The cause of both, a field with no description of its values, stays in place.",
+    "C": "`strict: true` makes the tool input match the schema, so `clause_type` is always one of the enum values. The values here are already valid; the errors are in choosing between them, which schema compliance does not touch.",
     "D": "Without a description, the model has only the value names to go on. Stating what each type covers and when `other` or `unclear` applies addresses the cause for the price of a few sentences."
    },
    "traps": {
     "A": "«инфраструктура раньше первого шага (over-engineering before the first step)»: отдельная модель",
-    "B": "«таблица под известные случаи (lookup table for pre-specified cases)»: постобработка в коде",
-    "C": "«закрытый enum загоняет в неверную категорию (closed enum forces a wrong category)»"
+    "B": "«примеры вместо описания (few-shot instead of a field description)»: примеры только для `unclear` — `other` по-прежнему ставят на необычные формулировки, а описания у поля так и нет",
+    "C": "«схема вместо смысла (schema compliance instead of semantics)»: `strict: true` гарантирует допустимое значение `enum`, а не верный выбор между значениями"
    },
-   "rule_ru": "Значения `other` и `unclear` в `enum` работают, только если модель знает, когда их выбирать. Если у поля нет описания, первый шаг — описание поля (field description): что означает каждое значение, когда `other`, когда `unclear`, при необходимости с примером. Вторая модель или таблица в коде — лишняя инфраструктура (over-engineering), пока не испробовано описание.",
+   "rule_ru": "Значения `other` и `unclear` в `enum` работают, только если модель знает, когда их выбирать. Если у поля нет описания, первый шаг — описание поля (field description): что означает каждое значение, когда `other`, когда `unclear`, при необходимости с примером. Вторая модель — лишняя инфраструктура (over-engineering), пока не испробовано описание; `strict: true` гарантирует допустимое значение, а не верный выбор между значениями (schema compliance, not semantics); примеры для одного значения второй перекос не исправят.",
    "trap": "«инфраструктура раньше первого шага (over-engineering before the first step)»",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively",
     "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#account-specifically-for-expected-edge-cases",
     "https://www.anthropic.com/engineering/building-effective-agents"
    ],
@@ -332,20 +335,20 @@
    "stem_ru": "Инструмент извлечения помечает каждый пункт договора значением из enum `clause_type`, в котором есть `other` и `unclear`; у поля нет описания. В выборке 40% пунктов с `other` — это перечисленные типы в необычной формулировке, а пункты, которые одинаково подходят под два типа, ни разу не помечены как `unclear`. Какой первый шаг наиболее эффективен?",
    "options_ru": {
     "A": "Направлять каждый пункт с пометкой `other` во вторую модель, которая выбирает один из перечисленных типов",
-    "B": "Относить в коде пункты с `other` к перечисленным типам по таблице ключевых слов, составленной по выборке",
-    "C": "Убрать `other` и `unclear` из enum и оставить только перечисленные типы пунктов",
+    "B": "Добавить few-shot примеры пунктов, которые одинаково подходят под два перечисленных типа, каждый с пометкой `unclear`",
+    "C": "Включить строгое использование инструментов (strict tool use), задав `strict: true` у инструмента извлечения пунктов",
     "D": "Объяснить в описании поля `clause_type`, когда следует использовать каждое из его значений"
    },
    "why_ru": {
     "A": "Вторая модель добавляет вызов для каждого пункта с `other`, и, чтобы справиться лучше первой, ей нужны те же недостающие указания о типах. К тому же неоднозначные пункты она не трогает, потому что они не были помечены `other`.",
-    "B": "Таблица ключевых слов справляется только с формулировками, уже встретившимися в выборке, и не срабатывает на следующей необычной формулировке — а речь идёт именно о таких случаях. К тому же для пунктов, которые должны получать `unclear`, она ничего не делает.",
-    "C": "При закрытом списке пункт действительно неперечисленного типа, как и неоднозначный пункт, приходится загонять в неверную категорию. Эти два значения нужны; не хватает другого — знания модели о том, когда их использовать.",
+    "B": "Примеры пунктов, подходящих под два типа, с пометкой `unclear` затрагивают только одну из двух закономерностей: перечисленные типы в необычной формулировке по-прежнему попадали бы в `other`. Причина обеих — поле без описания его значений — остаётся на месте.",
+    "C": "`strict: true` обеспечивает соответствие входных данных инструмента схеме, поэтому `clause_type` всегда получает одно из значений enum. Здесь значения и так допустимы: ошибки — в выборе между ними, а этот выбор соответствие схеме (schema compliance) не затрагивает.",
     "D": "Без описания поля (field description) у модели есть только названия значений. Если указать, что охватывает каждый тип и когда применяются `other` или `unclear`, причина устраняется ценой нескольких предложений."
    }
   },
   {
    "id": "q0341",
-   "v": 1,
+   "v": 2,
    "domain": "D5",
    "ts": "5.2",
    "objective": "O29",
@@ -358,7 +361,7 @@
    "options": {
     "A": "Replace the escalation line with explicit triggers and add an example chat for each outcome",
     "B": "Add a code check that hands a chat to a human if a message says \"person\" or \"manager\"",
-    "C": "Escalate a chat automatically once the agent has spent five turns without resolving it",
+    "C": "Open the system prompt with a role: a senior support lead who knows when to escalate",
     "D": "Add a `PreToolUse` hook that routes `process_refund` calls above a set amount to a human"
    },
    "key": [
@@ -367,36 +370,37 @@
    "why": {
     "A": "With only \"when necessary\" to go on, the agent draws its own boundary. Explicit triggers, such as a request for a person or a policy gap, plus example chats, including an angry customer whose covered refund is resolved, supply one with a prompt edit.",
     "B": "A keyword check catches some requests for a person but misses paraphrases such as \"can I talk to someone\" and fires on \"no need for a manager\". The agent's own handoffs of angry customers with covered refunds stay as they are.",
-    "C": "A turn limit only caps how long a customer who asked for a person waits, while such a request should be honored at once. Angry customers with a covered refund are handed off within their first turns, before any limit applies.",
+    "C": "A role sets tone and focus, but the senior lead still has only \"when necessary\" to go on. Nothing in it says a request for a person is honored at once or a covered refund is resolved, so both patterns stay.",
     "D": "A hook suits a hard limit on one tool call, such as an amount cap. Neither pattern is about refund size: one is a request for a person left waiting, the other a covered refund handed off because the customer sounded angry."
    },
    "traps": {
     "B": "«инфраструктура раньше первого шага (over-engineering before the first step)»: проверка ключевых слов в коде вместо явных критериев; пересказ просьбы она пропускает, а передачу раздражённых клиентов не меняет",
-    "C": "«вкус или контекст вместо критерия (taste instead of explicit criteria)»: число ходов — порог, не связанный с тем, что за обращение",
+    "C": "«вкус или контекст вместо критерия (taste instead of explicit criteria)»: роль «опытного старшего сотрудника» не говорит, когда передавать чат человеку, — граница остаётся на усмотрение модели",
     "D": "«решает другую проблему (solves a different problem)»: жёсткий лимит суммы не различает виды обращений"
    },
-   "rule_ru": "Расплывчатое «эскалируй, когда нужно» агент толкует по-своему: держит в чате клиента, который просит человека, и отдаёт людям решаемое обращение из-за тона. Первый шаг — явные критерии эскалации в системном промпте (explicit escalation criteria) с примерами обоих исходов (few-shot examples): просьбу о человеке выполнять сразу, раздражение при задаче, которую агент может решить, — признать и предложить решение. Проверка ключевых слов в коде, лимит ходов и hook на сумму эту границу не задают.",
+   "rule_ru": "Расплывчатое «эскалируй, когда нужно» агент толкует по-своему: держит в чате клиента, который просит человека, и отдаёт людям решаемое обращение из-за тона. Первый шаг — явные критерии эскалации в системном промпте (explicit escalation criteria) с примерами обоих исходов (few-shot examples): просьбу о человеке выполнять сразу, раздражение при задаче, которую агент может решить, — признать и предложить решение. Роль «опытного сотрудника» в промпте, проверка ключевых слов в коде и hook на сумму эту границу не задают.",
    "trap": "«инфраструктура раньше первого шага (over-engineering before the first step)»",
    "sources": [
     "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#account-specifically-for-expected-edge-cases",
     "https://platform.claude.com/docs/en/about-claude/use-case-guides/customer-support-chat#scale-your-chatbot",
     "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#be-clear-and-direct",
     "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role",
     "https://www.anthropic.com/engineering/building-effective-agents"
    ],
    "created": "2026-12-05",
    "updated": "2026-12-05",
-   "stem_ru": "В системном промпте вашего агента поддержки сказано только: «Эскалируй на оператора-человека, когда это необходимо». Проверка расшифровок разговоров показывает, что 12 из 30 клиентов, которые попросили позвать человека, агент удерживал в чате, пока сам разбирался в вопросе, и что 9 из 25 рассерженных клиентов, чей возврат за задержку доставки покрывается политикой, сразу были переданы операторам-людям. Какой первый шаг наиболее эффективен?",
+   "stem_ru": "В системном промпте вашего агента поддержки сказано только: «Эскалируй на оператора-человека, когда это необходимо». Проверка расшифровок разговоров показывает, что 12 из 30 клиентов, которые попросили позвать человека, агент удерживал в чате, пока разбирался в вопросе, и что 9 из 25 рассерженных клиентов, чей возврат за задержку доставки покрывается политикой, сразу были переданы операторам-людям. Какой первый шаг наиболее эффективен?",
    "options_ru": {
     "A": "Заменить строку об эскалации явными триггерами и добавить пример чата для каждого исхода",
     "B": "Добавить проверку в коде, которая передаёт чат человеку, если в сообщении встречается «человек» или «менеджер»",
-    "C": "Автоматически эскалировать чат, как только агент потратил пять ходов, не решив вопрос",
+    "C": "Начать системный промпт с роли: старший руководитель поддержки, который знает, когда эскалировать",
     "D": "Добавить хук `PreToolUse`, который направляет человеку вызовы `process_refund` на сумму выше заданной"
    },
    "why_ru": {
     "A": "Когда опереться можно лишь на «когда это необходимо», агент сам проводит границу. Явные триггеры (explicit triggers), например просьба позвать человека или пробел в политике (policy gap), плюс примеры чатов — в том числе такой, где рассерженному клиенту оформляют покрываемый политикой возврат, — задают такую границу одной правкой промпта.",
     "B": "Проверка по ключевым словам ловит часть просьб позвать человека, но пропускает перефразировки вроде «можно поговорить с кем-нибудь?» и срабатывает на «менеджер не нужен». А передачи рассерженных клиентов с покрываемыми возвратами, которые агент делает сам, остаются как были.",
-    "C": "Лимит ходов лишь ограничивает, сколько ждёт клиент, попросивший позвать человека, тогда как такую просьбу следует выполнять сразу. А рассерженных клиентов с покрываемым возвратом передают уже в первые ходы, до того как сработает любой лимит.",
+    "C": "Роль задаёт тон и фокус, но старшему руководителю по-прежнему не на что опереться, кроме «когда это необходимо». В ней ничего не сказано ни о том, что просьбу позвать человека выполняют сразу, ни о том, что покрываемый политикой возврат оформляют, поэтому обе закономерности сохраняются.",
     "D": "Хук подходит для жёсткого ограничения на один вызов инструмента, например потолка суммы. Но ни одна из двух закономерностей не связана с размером возврата: в одной клиент, попросивший позвать человека, вынужден ждать, в другой покрываемый политикой возврат передают человеку из-за того, что клиент казался рассерженным."
    }
   },
