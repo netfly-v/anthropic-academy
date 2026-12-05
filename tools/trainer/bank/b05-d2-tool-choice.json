@@ -106,112 +106,115 @@
   },
   {
    "id": "q0143",
-   "v": 1,
+   "v": 2,
    "domain": "D4",
    "ts": "4.3",
    "objective": "O9",
    "scenario": "ci",
    "select": 1,
    "difficulty": 2,
-   "stem": "A CI step sends each diff to the Messages API with one tool definition, `report_findings`, whose input schema is the format the PR-comment bot consumes. The system prompt tells Claude to answer only through the tool, yet in 7% of runs the response is a Markdown review with no tool call. Which change removes these failures?",
+   "stem": "A CI step sends each diff to the Messages API with one tool definition, `report_findings`, whose input schema is the format the PR-comment bot consumes. The system prompt tells Claude to answer only through the tool, yet in 7% of runs the response is a Markdown review with `stop_reason: \"end_turn\"` and no tool call. Which change removes these failures?",
    "options": {
-    "A": "Add `strict: true` to the `report_findings` tool definition sent by the CI step",
+    "A": "Add `strict: true` to the `report_findings` definition in `tools`",
     "B": "Set `tool_choice` to `{\"type\": \"tool\", \"name\": \"report_findings\"}`",
-    "C": "Repeat the output instruction at the start and the end of each user message",
-    "D": "Validate each response in code and re-send the diff with the error on failure"
+    "C": "Raise `max_tokens` on the request from 1,024 to 4,096",
+    "D": "Add `disable_parallel_tool_use: true` to `tool_choice`"
    },
    "key": [
     "B"
    ],
    "why": {
-    "A": "`strict: true` makes the input of a tool call match the schema, but it acts only when Claude calls the tool. It does not make Claude call it, so the Markdown-only responses would continue.",
-    "B": "Naming the tool in `tool_choice` forces Claude to call `report_findings` on this request. The response starts with that `tool_use` block instead of a prose review, so the bot gets its input on every run.",
-    "C": "The system prompt already carries this instruction and 7% of runs ignore it. Under the default `auto`, wording only steers Claude's decision to call a tool; it cannot make the call certain.",
-    "D": "Validation with a retry notices the missing call only after a wasted response, and the second attempt can again come back as prose. It adds a round trip without making the tool call certain."
+    "A": "`strict: true` makes the input of a `report_findings` call match its schema, but it acts only once Claude makes the call. It does not oblige Claude to call the tool, so the Markdown-only responses would continue.",
+    "B": "Naming the tool in `tool_choice` forces Claude to call `report_findings` on this request: the API makes the response start with that `tool_use` block. A Markdown review can no longer take its place, so the bot gets its input on every run.",
+    "C": "A higher `max_tokens` helps when a response is cut off, which shows as `stop_reason: \"max_tokens\"`. These responses end with `end_turn`: Claude finished on its own and chose to answer in text, and more room does not change that choice.",
+    "D": "Under the default `auto`, `disable_parallel_tool_use` limits Claude to at most one tool call per response, and a plain-text answer with no call stays possible. It caps the number of calls; it does not require one."
    },
    "traps": {
     "A": "«форма вместо вызова (schema conformance instead of invocation)»: `strict` следит за входными данными вызова, а не за тем, будет ли вызов",
-    "C": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: при `auto` инструкция только подталкивает к вызову",
-    "D": "«инфраструктура раньше первого шага (over-engineering before the first step)»: цикл проверки и повтора там, где хватает одного параметра запроса"
+    "C": "«обрыв вместо решения (truncation fix for a model decision)»: `end_turn` значит, что ответ не обрезан, — Claude сам выбрал ответить текстом",
+    "D": "«не больше одного вместо хотя бы одного (at most one, not at least one)»: при `auto` параметр ограничивает число вызовов, но не требует вызова"
    },
-   "rule_ru": "Гарантию вызова даёт `tool_choice` (forced tool use), а не промпт и не `strict`: `strict: true` отвечает за то, что входные данные вызова совпадут со схемой (schema conformance), `tool_choice` — за то, что вызов вообще будет.",
+   "rule_ru": "Гарантию вызова даёт `tool_choice` (forced tool use): `any` — какой-то из инструментов, `{\"type\": \"tool\", \"name\": …}` — конкретный. Остальные параметры отвечают за другое: `strict: true` — за форму входных данных уже сделанного вызова (schema conformance), `disable_parallel_tool_use` при `auto` — за то, что вызовов не больше одного, `max_tokens` — за обрезанный ответ (`stop_reason: \"max_tokens\"`), но не за решение ответить текстом (`end_turn`).",
    "trap": "«форма вместо вызова (schema conformance instead of invocation)»",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#when-claude-uses-tools"
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use#at-most-one-tool-call",
+    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#max-tokens"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Шаг CI отправляет каждый diff в Messages API с одним определением инструмента, `report_findings`, входная схема которого — это формат, который принимает бот комментариев к PR. Системный промпт велит Claude отвечать только через инструмент, однако в 7% запусков ответ представляет собой ревью в Markdown без вызова инструмента. Какое изменение устраняет эти сбои?",
+   "updated": "2026-12-05",
+   "stem_ru": "Шаг CI отправляет каждый diff в Messages API с одним определением инструмента, `report_findings`, входная схема которого — это формат, который принимает бот комментариев к PR. Системный промпт велит Claude отвечать только через инструмент, однако в 7% запусков ответ представляет собой ревью в Markdown с `stop_reason: \"end_turn\"` и без вызова инструмента. Какое изменение устраняет эти сбои?",
    "options_ru": {
-    "A": "Добавить `strict: true` в определение инструмента `report_findings`, которое отправляет шаг CI",
+    "A": "Добавить `strict: true` в определение `report_findings` в `tools`",
     "B": "Задать для `tool_choice` значение `{\"type\": \"tool\", \"name\": \"report_findings\"}`",
-    "C": "Повторять инструкцию о выводе в начале и в конце каждого сообщения пользователя",
-    "D": "Проверять каждый ответ в коде и при неудаче повторно отправлять diff вместе с ошибкой"
+    "C": "Увеличить `max_tokens` в запросе с 1024 до 4096",
+    "D": "Добавить `disable_parallel_tool_use: true` в `tool_choice`"
    },
    "why_ru": {
-    "A": "`strict: true` обеспечивает соответствие входных данных вызова схеме (schema conformance), но действует только тогда, когда Claude вызывает инструмент. Заставить Claude вызвать его он не может, поэтому ответы, состоящие только из Markdown, продолжились бы.",
-    "B": "Выбор инструмента по имени в `tool_choice` принуждает Claude вызвать `report_findings` в этом запросе (forced tool use). Ответ начинается с этого блока `tool_use`, а не с ревью обычным текстом, поэтому бот получает свои входные данные в каждом запуске.",
-    "C": "Системный промпт уже содержит эту инструкцию, и 7% запусков её игнорируют. При `auto`, действующем по умолчанию, формулировки лишь направляют решение Claude о вызове инструмента; гарантировать вызов они не могут.",
-    "D": "Проверка с повтором замечает отсутствие вызова только после потраченного впустую ответа, а вторая попытка снова может вернуться обычным текстом. Она добавляет ещё один цикл запроса и ответа (round trip), но не делает вызов инструмента гарантированным."
+    "A": "`strict: true` обеспечивает соответствие входных данных вызова `report_findings` его схеме (schema conformance), но действует только тогда, когда Claude этот вызов уже делает. Он не обязывает Claude вызывать инструмент, поэтому ответы, состоящие только из Markdown, продолжились бы.",
+    "B": "Инструмент, указанный по имени в `tool_choice` (forced tool use), принуждает Claude вызвать `report_findings` в этом запросе: API делает так, что ответ начинается с этого блока `tool_use`. Ревью в Markdown больше не может занять его место, поэтому бот получает свои входные данные в каждом запуске.",
+    "C": "Более высокий `max_tokens` помогает, когда ответ обрезан, — это видно по `stop_reason: \"max_tokens\"`. А эти ответы завершаются с `end_turn`: Claude закончил ответ сам и решил ответить текстом, а больший запас токенов этого выбора не меняет.",
+    "D": "При `auto`, действующем по умолчанию, `disable_parallel_tool_use` ограничивает Claude не более чем одним вызовом инструмента в ответе, и ответ обычным текстом без вызова остаётся возможным. Параметр ограничивает число вызовов сверху, но не требует ни одного вызова."
    }
   },
   {
    "id": "q0144",
-   "v": 1,
+   "v": 2,
    "domain": "D2",
    "ts": "2.3",
    "objective": "O9",
    "scenario": "extraction",
    "select": 1,
    "difficulty": 2,
-   "stem": "A contract pipeline defines `extract_core_fields` and two enrichment tools, `lookup_counterparty` and `convert_currency`, which take their inputs from the extracted fields. In 9% of documents Claude calls an enrichment tool first, with values guessed from the file name. When enrichment is done, Claude writes a short summary. Which change fixes the order?",
+   "stem": "A contract pipeline defines `extract_core_fields` and two enrichment tools, `lookup_counterparty` and `convert_currency`, which take their inputs from the extracted fields; after enrichment Claude writes a short summary. In 9% of documents Claude opens with an enrichment call, using values guessed from the filename. Which change fixes this?",
    "options": {
-    "A": "Send `{\"type\": \"any\"}` on every request for a document",
-    "B": "Force `extract_core_fields` by name on the first request, then send `auto`",
-    "C": "Send `{\"type\": \"any\"}` on the first request of a document, then send `auto`",
-    "D": "Force `extract_core_fields` by name on every request for a document"
+    "A": "Force `extract_core_fields` by name in the first API call for each document",
+    "B": "Set `disable_parallel_tool_use` to `true` on every request for this contract",
+    "C": "Return `is_error` from `convert_currency` for an unknown currency code",
+    "D": "Mark the fields a contract may omit as nullable in `extract_core_fields`"
    },
    "key": [
-    "B"
+    "A"
    ],
    "why": {
-    "A": "`any` obliges Claude to call one of the provided tools but leaves the choice among them to the model, so a run can still open with an enrichment call. Sent on every request, it also rules out the text summary at the end.",
-    "B": "Naming the tool in `tool_choice` makes the first response a call to `extract_core_fields`. With `auto` on the following requests Claude picks enrichment tools from real fields and can end with the text summary.",
-    "C": "`any` guarantees that the first response is a tool call but leaves the choice to Claude, so it can still open with an enrichment tool. The need here is one particular tool first.",
-    "D": "A named tool is forced on each request that carries it. Every response would be another `extract_core_fields` call, so the enrichment tools would never run and the summary would never be written."
+    "A": "Naming `extract_core_fields` in `tool_choice` on the first request makes the first response that call, so enrichment starts from extracted fields. The later requests use the default `auto`, where Claude picks the enrichment calls and can end with the text summary.",
+    "B": "Under `auto`, `disable_parallel_tool_use` limits each response to at most one tool call, but Claude still chooses which. A run can still open with a lone `lookup_counterparty` call on a name guessed from the filename.",
+    "C": "An `is_error` result for an invalid code lets Claude correct that one call, but a code guessed from the filename, such as `EUR`, is valid and passes. Nothing here decides which tool Claude calls first, so runs still open with enrichment.",
+    "D": "Nullable fields let an extraction leave a missing value empty instead of inventing it. The guesses here are made in enrichment calls that come before any extraction, and no schema setting decides which tool Claude calls first."
    },
    "traps": {
-    "A": "«`any` не выбирает инструмент (any does not pick the tool)»: вызов будет в каждом ответе, но первым может оказаться обогащение, а текстового итога не будет",
-    "C": "«`any` не выбирает инструмент (any does not pick the tool)»: первый вызов будет, но не обязательно нужный",
-    "D": "«принуждение на каждом запросе (forcing on every request)»: каждый ответ — снова `extract_core_fields`, до обогащения и итога дело не дойдёт"
+    "B": "«по одному вызову — не значит в нужном порядке (one call at a time is not the right order)»: параметр ограничивает число вызовов в ответе, а какой инструмент первым — решает модель",
+    "C": "«решает другую проблему (solves a different problem)»: ошибка ловит недопустимые входные данные, а угаданный, но допустимый код проходит, и порядок вызовов не меняется",
+    "D": "«правильный приём не на том шаге (right fix at the wrong step)»: nullable-поля не дают выдумывать значения при извлечении, а догадки здесь делаются в вызовах обогащения до него"
    },
-   "rule_ru": "Обязательный первый шаг: в первом запросе выбрать инструмент по имени (`tool_choice: {\"type\": \"tool\", \"name\": …}`, forced tool selection), в следующих — `auto`. `any` не выбирает, какой инструмент; принуждение на каждом запросе (forcing on every request) не даёт перейти к следующим шагам и к текстовому ответу.",
-   "trap": "«`any` не выбирает инструмент (any does not pick the tool)»",
+   "rule_ru": "Нужен конкретный первый шаг — в первом запросе выбрать инструмент по имени (`tool_choice: {\"type\": \"tool\", \"name\": …}`, forced tool selection), в следующих — `auto`. `disable_parallel_tool_use` ограничивает число вызовов в ответе, но не выбирает инструмент; nullable-поля и `is_error` касаются содержимого и результата вызова, а не порядка вызовов.",
+   "trap": "«по одному вызову — не значит в нужном порядке (one call at a time is not the right order)»",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#when-claude-uses-tools"
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use#at-most-one-tool-call",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Конвейер обработки договоров определяет `extract_core_fields` и два инструмента обогащения, `lookup_counterparty` и `convert_currency`, которые берут входные данные из извлечённых полей. В 9% документов Claude первым вызывает инструмент обогащения, со значениями, угаданными по имени файла. Когда обогащение завершено, Claude пишет краткую сводку. Какое изменение исправляет порядок?",
+   "updated": "2026-12-05",
+   "stem_ru": "Конвейер обработки договоров определяет `extract_core_fields` и два инструмента обогащения, `lookup_counterparty` и `convert_currency`, которые берут входные данные из извлечённых полей; после обогащения Claude пишет краткую сводку. В 9% документов Claude начинает с вызова инструмента обогащения, используя значения, угаданные по имени файла. Какое изменение это исправляет?",
    "options_ru": {
-    "A": "Отправлять `{\"type\": \"any\"}` в каждом запросе по документу",
-    "B": "Принудительно выбирать `extract_core_fields` по имени в первом запросе, затем отправлять `auto`",
-    "C": "Отправлять `{\"type\": \"any\"}` в первом запросе по документу, затем отправлять `auto`",
-    "D": "Принудительно выбирать `extract_core_fields` по имени в каждом запросе по документу"
+    "A": "Принудительно выбирать `extract_core_fields` по имени в первом вызове API для каждого документа",
+    "B": "Задавать для `disable_parallel_tool_use` значение `true` в каждом запросе по этому договору",
+    "C": "Возвращать `is_error` из `convert_currency` при неизвестном коде валюты",
+    "D": "Пометить в `extract_core_fields` поля, которых в договоре может не быть, как допускающие null (nullable)"
    },
    "why_ru": {
-    "A": "`any` обязывает Claude вызвать один из переданных инструментов, но выбор между ними оставляет модели, поэтому запуск по-прежнему может начаться с вызова обогащения. А если отправлять его в каждом запросе, он к тому же исключает текстовую сводку в конце.",
-    "B": "Выбор инструмента по имени в `tool_choice` (forced tool selection) делает первый ответ вызовом `extract_core_fields`. При `auto` в следующих запросах Claude выбирает инструменты обогащения, опираясь на реальные поля, и может закончить текстовой сводкой.",
-    "C": "`any` гарантирует, что первый ответ будет вызовом инструмента, но выбор оставляет Claude, поэтому он по-прежнему может начать с инструмента обогащения. Здесь же нужно, чтобы первым шёл один конкретный инструмент.",
-    "D": "Инструмент, выбранный по имени, принудительно вызывается в каждом запросе, где он указан. Каждый ответ был бы очередным вызовом `extract_core_fields`, поэтому инструменты обогащения никогда не запустились бы, а сводка никогда не была бы написана."
+    "A": "Если в первом запросе указать `extract_core_fields` по имени в `tool_choice` (forced tool selection), первым ответом будет именно этот вызов, поэтому обогащение отталкивается от извлечённых полей. Последующие запросы идут с `auto`, значением по умолчанию, при котором Claude сам выбирает вызовы обогащения и может закончить текстовой сводкой.",
+    "B": "При `auto` параметр `disable_parallel_tool_use` ограничивает каждый ответ не более чем одним вызовом инструмента, но какой инструмент вызвать, Claude по-прежнему выбирает сам. Запуск всё так же может начаться с одиночного вызова `lookup_counterparty` с названием, угаданным из имени файла.",
+    "C": "Результат с `is_error` для недопустимого кода позволяет Claude исправить этот один вызов, но код, угаданный по имени файла, например `EUR`, допустим и проходит проверку. Ничто здесь не определяет, какой инструмент Claude вызывает первым, поэтому запуски по-прежнему начинаются с обогащения.",
+    "D": "Поля, допускающие null (nullable), позволяют при извлечении оставить отсутствующее значение пустым, а не выдумывать его. Догадки же здесь делаются в вызовах обогащения, которые идут раньше любого извлечения, и никакая настройка схемы не определяет, какой инструмент Claude вызывает первым."
    }
   },
   {
    "id": "q0145",
-   "v": 1,
+   "v": 2,
    "domain": "D2",
    "ts": "2.3",
    "objective": "O9",
@@ -220,47 +223,48 @@
    "difficulty": 3,
    "stem": "A release agent runs its own loop on the Messages API with three tools: `edit_config`, `run_integration_tests` and `deploy_to_staging`. It edits over several turns, and an audit shows that in 4% of runs it deployed after its last edit without a passing test run. Which fix closes this gap?",
    "options": {
-    "A": "Refuse `deploy_to_staging` in the loop's code unless the tests have passed since the latest change",
-    "B": "Force `run_integration_tests` by name on the first request, then send `auto`",
-    "C": "Force `run_integration_tests` by name on the request after each `edit_config` result",
-    "D": "Declare `\"depends_on\": [\"run_integration_tests\"]` in the `deploy_to_staging` definition"
+    "A": "Check test results in a `PreToolUse` hook on `deploy_to_staging` in `.claude/settings.json`",
+    "B": "Check test results in code before executing each `deploy_to_staging` call",
+    "C": "Run the integration tests automatically after each `edit_config` result",
+    "D": "Require a `passing_run_id` property in the `deploy_to_staging` input schema"
    },
    "key": [
-    "A"
+    "B"
    ],
    "why": {
-    "A": "The loop's code executes every tool call, so it can check recorded state before running `deploy_to_staging` and return an error result instead. The check applies to every deploy attempt, at whatever turn it comes.",
-    "B": "A forced first call runs the tests once, before any edit exists. It does not constrain later turns: the agent can still edit afterwards and call `deploy_to_staging` with no fresh test run.",
-    "C": "Forcing the call makes the tests run after every edit, not pass. After a failed run the next request is back under `auto`, where nothing stops a `deploy_to_staging` call; consecutive edits would also each trigger a full run.",
-    "D": "Tool definitions have no field for dependencies between tools: a definition holds a name, a description, an input schema and a few optional properties, none about call order. Order is enforced where calls are executed."
+    "A": "Hooks in `.claude/settings.json` fire inside Claude Code, and in the Agent SDK when it loads that file. This agent runs its own loop on the Messages API, which has no hook events, so the check would never run.",
+    "B": "The loop's code executes every tool call, so before running `deploy_to_staging` it can look for a passing run newer than the last edit and otherwise return an `is_error` result. That covers every deploy attempt, at whatever turn it comes.",
+    "C": "An automatic run after each edit guarantees a fresh result in front of Claude, but not that the run passed. After a failing run Claude can still call `deploy_to_staging`, and the loop executes it.",
+    "D": "A required property makes Claude supply a value, and Claude chooses it: the ID of a run from before the last edit, or of a failing run, fits the schema just as well. Nothing checks it, so the deploy still goes through."
    },
    "traps": {
-    "B": "«первый вызов вместо условия перед действием (forced first call instead of a prerequisite gate)»: тесты пройдут один раз, до правок",
-    "C": "«вызов вместо результата (forced call guarantees the run, not its outcome)»: тесты запустятся после каждой правки, но деплой после упавшего прогона ничто не остановит",
-    "D": "«несуществующий механизм (non-existent mechanism)»: в определении инструмента нет поля зависимостей"
+    "A": "«механизм, которого нет в условии (mechanism the scenario does not have)»: хуки из `.claude/settings.json` срабатывают в Claude Code, а в собственном цикле на Messages API событий хуков нет",
+    "C": "«прогон вместо результата (a test run, not its outcome)»: тесты запускаются после каждой правки, но деплой после упавшего прогона ничто не останавливает",
+    "D": "«поле вместо проверки (a required field instead of a check)»: `passing_run_id` заполняет сама модель, и его никто не сверяет"
    },
-   "rule_ru": "Принудительный вызов (forced tool call) гарантирует, что инструмент будет вызван, но не результат вызова; он подходит, когда обязательный шаг стоит в начале. Условие перед действием на любом ходу проверяет код, исполняющий вызовы (programmatic prerequisite): отказ с `is_error`, пока условие не выполнено.",
-   "trap": "«первый вызов вместо условия перед действием (forced first call instead of a prerequisite gate)»",
+   "rule_ru": "Условие перед действием, которое может случиться на любом ходу, проверяют там, где действие исполняется: в собственном цикле на Messages API это код, который выполняет вызовы, — он отвечает `is_error`, пока условие не выполнено (programmatic prerequisite). Хуков (`PreToolUse`) в таком цикле нет — их запускают Claude Code и Agent SDK; запуск тестов гарантирует прогон, но не успех, а поле, которое заполняет модель, ничего не доказывает.",
+   "trap": "«механизм, которого нет в условии (mechanism the scenario does not have)»",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-tool-use-contract",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference#tool-definition-properties"
+    "https://code.claude.com/docs/en/hooks#hook-locations",
+    "https://code.claude.com/docs/en/agent-sdk/hooks#how-hooks-work"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "stem_ru": "Релизный агент выполняет собственный цикл на Messages API с тремя инструментами: `edit_config`, `run_integration_tests` и `deploy_to_staging`. Он вносит правки на протяжении нескольких ходов, и аудит показывает, что в 4% запусков он выполнил деплой после своей последней правки без успешного прогона тестов. Какое исправление закрывает этот пробел?",
    "options_ru": {
-    "A": "Отклонять `deploy_to_staging` в коде цикла, если после последнего изменения тесты ещё не прошли успешно",
-    "B": "Принудительно выбирать `run_integration_tests` по имени в первом запросе, затем отправлять `auto`",
-    "C": "Принудительно выбирать `run_integration_tests` по имени в запросе после каждого результата `edit_config`",
-    "D": "Объявить `\"depends_on\": [\"run_integration_tests\"]` в определении `deploy_to_staging`"
+    "A": "Проверять результаты тестов в хуке `PreToolUse` для `deploy_to_staging` в `.claude/settings.json`",
+    "B": "Проверять результаты тестов в коде перед выполнением каждого вызова `deploy_to_staging`",
+    "C": "Автоматически запускать интеграционные тесты после каждого результата `edit_config`",
+    "D": "Сделать свойство `passing_run_id` обязательным во входной схеме `deploy_to_staging`"
    },
    "why_ru": {
-    "A": "Код цикла исполняет каждый вызов инструмента, поэтому перед запуском `deploy_to_staging` он может проверить записанное состояние и вместо запуска вернуть результат с ошибкой. Проверка действует на каждую попытку деплоя, на каком бы ходу она ни случилась.",
-    "B": "Принудительный первый вызов (forced first call) запускает тесты один раз, когда ещё нет ни одной правки. Следующие ходы он не ограничивает: агент по-прежнему может после этого внести правки и вызвать `deploy_to_staging` без свежего прогона тестов.",
-    "C": "Принудительный вызов (forced tool call) гарантирует, что тесты запустятся после каждой правки, но не что они пройдут. После неудачного прогона следующий запрос снова идёт с `auto`, где вызов `deploy_to_staging` ничто не останавливает; к тому же каждая из идущих подряд правок запускала бы полный прогон.",
-    "D": "В определениях инструментов нет поля для зависимостей между инструментами: определение содержит имя, описание, входную схему и несколько необязательных свойств, и ни одно из них не касается порядка вызовов. Порядок обеспечивается там, где вызовы исполняются."
+    "A": "Хуки из `.claude/settings.json` срабатывают внутри Claude Code, а также в Agent SDK, когда он загружает этот файл. Этот же агент работает в собственном цикле на Messages API, а в Messages API событий хуков (hook events) нет, поэтому проверка не запустилась бы ни разу.",
+    "B": "Код цикла исполняет каждый вызов инструмента, поэтому перед запуском `deploy_to_staging` он может поискать успешный прогон новее последней правки, а если такого нет — вернуть результат с `is_error`. Это охватывает каждую попытку деплоя, на каком бы ходу она ни случилась.",
+    "C": "Автоматический прогон после каждой правки гарантирует, что перед Claude окажется свежий результат, но не то, что прогон прошёл успешно. После упавшего прогона Claude по-прежнему может вызвать `deploy_to_staging`, и цикл этот вызов выполнит.",
+    "D": "Обязательное свойство заставляет Claude указать значение, и выбирает его сам Claude: ID прогона, сделанного до последней правки, или ID упавшего прогона соответствует схеме ничуть не хуже. Ничто это значение не проверяет, поэтому деплой всё равно проходит."
    }
   },
   {
@@ -318,60 +322,60 @@
   },
   {
    "id": "q0147",
-   "v": 1,
+   "v": 2,
    "domain": "D4",
    "ts": "4.3",
    "objective": "O9",
    "scenario": "extraction",
    "select": 1,
    "difficulty": 3,
-   "stem": "An invoice pipeline defines `record_invoice` and leaves `tool_choice` at its default. Over the last month every response contained a `record_invoice` call whose input passed schema validation, but in 5% of invoices the extracted line items do not add up to the extracted total. Which change targets these errors?",
+   "stem": "An invoice pipeline defines `record_invoice` and leaves `tool_choice` at its default. Every response calls the tool with schema-valid input, yet in 5% of records the line items do not add up to the total. All of them come from multi-page invoices, where the model records each page's carried-forward subtotal as a line item. Which change addresses the cause?",
    "options": {
-    "A": "Check each response in code and send failures back to Claude with the error",
+    "A": "Define in the `line_items` description what counts as a line item",
     "B": "Set `tool_choice` to `{\"type\": \"tool\", \"name\": \"record_invoice\"}` on every request",
-    "C": "Add `strict: true` to the `record_invoice` tool definition",
-    "D": "Add few-shot examples of correct extractions to the system prompt"
+    "C": "Recompute the total from the extracted line items in code before loading",
+    "D": "Check in code that the line items add up to the total, and retry with the error"
    },
    "key": [
     "A"
    ],
    "why": {
-    "A": "A sum that does not match is a semantic error no schema can express. Code can compute it and send the specific mismatch back, for example as a `tool_result` with `is_error`, so that Claude corrects the call.",
-    "B": "Forcing the tool guarantees that it is called, and here every response already contains the call. `tool_choice` decides whether a tool is used, not whether the values in its input are right.",
-    "C": "`strict: true` guarantees that tool input matches the schema: types and required fields. The inputs already pass validation, and an input can be fully schema-valid while its numbers do not add up.",
-    "D": "Few-shot examples show Claude the expected format and typical cases; they do not check the arithmetic of a particular invoice. A mismatched total would still reach the loader with no signal that it is wrong."
+    "A": "The errors share one cause: nothing tells the model that a carried-forward subtotal is not a charge. A property description that defines a line item corrects that for every multi-page invoice; the docs call detailed descriptions the most important factor in tool performance.",
+    "B": "Under the default `auto` every response already calls `record_invoice`, so forcing the tool changes nothing. `tool_choice` decides whether a tool is called, not which printed rows Claude records as line items.",
+    "C": "Recomputing the total from items that include the carried-forward subtotals gives a wrong total that matches the wrong items. The mismatch disappears from view while every multi-page record still double-counts.",
+    "D": "A sum check catches each bad record, and a retry with the error may repair it, but the model still does not know the rule. Every multi-page invoice then costs an extra round trip, and the cause stays in place."
    },
    "traps": {
-    "B": "«вызов вместо смысла (invocation instead of semantic validity)»: `tool_choice` отвечает за то, будет ли вызов, а он и так есть",
-    "C": "«форма вместо смысла (schema conformance instead of semantic validity)»: `strict` проверяет форму, а не арифметику",
-    "D": "«решает другую проблему (solves a different problem)»: примеры выравнивают формат, но несходящиеся суммы конкретного счёта по-прежнему никто не проверяет"
+    "B": "«вызов вместо смысла (invocation instead of semantic validity)»: вызов и так есть в каждом ответе, а `tool_choice` не говорит, какие строки считать позициями",
+    "C": "«сгладить вместо исправить (smoothing over the error)»: итог подгоняется под ошибочные позиции — расхождение пропадает, двойной счёт остаётся",
+    "D": "«симптом вместо причины (symptom instead of cause)»: проверка с повтором ловит каждую ошибочную запись, но модель так и не узнаёт правило — каждый многостраничный счёт стоит лишнего запроса"
    },
-   "rule_ru": "`tool_choice` гарантирует вызов, `strict` — форму входных данных (schema conformance). Смысл значений (semantic errors: строки не сходятся с итогом) не проверяет ни то ни другое — нужна проверка в коде и повтор с конкретной ошибкой (retry with error feedback).",
-   "trap": "«вызов вместо смысла (invocation instead of semantic validity)»",
+   "rule_ru": "`tool_choice` гарантирует вызов, а не верные значения. Если ошибка систематическая и причина видна (модель не знает, что считать позицией счёта), исправляют определение — описание свойства (property description); проверка в коде с повтором (retry with error feedback) лечит симптом и годится для случайных промахов, а пересчёт в коде прячет ошибку.",
+   "trap": "«симптом вместо причины (symptom instead of cause)»",
    "sources": [
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Конвейер обработки счетов определяет `record_invoice` и оставляет `tool_choice` со значением по умолчанию. За последний месяц каждый ответ содержал вызов `record_invoice`, входные данные которого прошли валидацию по схеме (schema validation), но в 5% счетов извлечённые строки не сходятся в сумме с извлечённым итогом. Какое изменение нацелено на эти ошибки?",
+   "updated": "2026-12-05",
+   "stem_ru": "Конвейер обработки счетов определяет `record_invoice` и оставляет `tool_choice` со значением по умолчанию. В каждом ответе инструмент вызывается с входными данными, соответствующими схеме, однако в 5% записей сумма позиций не сходится с итогом. Все такие записи относятся к многостраничным счетам, где модель записывает как позицию промежуточный итог каждой страницы, переносимый на следующую. Какое изменение устраняет причину?",
    "options_ru": {
-    "A": "Проверять каждый ответ в коде и отправлять неудачные обратно Claude вместе с ошибкой",
+    "A": "Определить в описании `line_items`, что считается позицией",
     "B": "Задавать для `tool_choice` значение `{\"type\": \"tool\", \"name\": \"record_invoice\"}` в каждом запросе",
-    "C": "Добавить `strict: true` в определение инструмента `record_invoice`",
-    "D": "Добавить в системный промпт few-shot примеры правильных извлечений"
+    "C": "Пересчитывать в коде итог по извлечённым позициям перед загрузкой",
+    "D": "Проверять в коде, что сумма позиций сходится с итогом, и повторять запрос с сообщением об ошибке"
    },
    "why_ru": {
-    "A": "Несходящаяся сумма — это смысловая ошибка (semantic error), которую не может выразить ни одна схема. Код может вычислить сумму и отправить обратно конкретное расхождение, например в виде `tool_result` с `is_error`, чтобы Claude исправил вызов.",
-    "B": "Принудительный выбор инструмента (forced tool use) гарантирует, что он будет вызван, а здесь каждый ответ и так содержит вызов. `tool_choice` определяет, будет ли использован инструмент, а не то, верны ли значения в его входных данных.",
-    "C": "`strict: true` гарантирует, что входные данные инструмента соответствуют схеме (schema conformance): типам и обязательным полям. Входные данные уже проходят валидацию, а они могут полностью соответствовать схеме, даже когда числа в них не сходятся.",
-    "D": "Few-shot примеры показывают Claude ожидаемый формат и типичные случаи; арифметику конкретного счёта они не проверяют. Несходящийся итог по-прежнему дошёл бы до загрузчика без какого-либо сигнала о том, что он неверен."
+    "A": "У этих ошибок одна причина: ничто не сообщает модели, что переносимый промежуточный итог — это не начисление. Описание свойства (property description), в котором определено, что считается позицией, исправляет это для каждого многостраничного счёта; документация называет подробные описания самым важным фактором в работе инструментов.",
+    "B": "При `auto`, действующем по умолчанию, каждый ответ и так вызывает `record_invoice`, поэтому принудительный выбор инструмента (forced tool use) ничего не меняет. `tool_choice` определяет, будет ли вызван инструмент, а не то, какие из напечатанных строк Claude записывает как позиции.",
+    "C": "Если пересчитать итог по позициям, среди которых есть переносимые промежуточные итоги, получится неверный итог, совпадающий с неверными позициями. Расхождение пропадает из виду, а в каждой многостраничной записи суммы по-прежнему посчитаны дважды.",
+    "D": "Проверка суммы ловит каждую ошибочную запись, и повтор с сообщением об ошибке (retry with error feedback) может её исправить, но модель по-прежнему не знает правила. Тогда каждый многостраничный счёт стоит лишнего обмена запросом и ответом (round trip), а причина остаётся на месте."
    }
   },
   {
    "id": "q0148",
-   "v": 1,
+   "v": 2,
    "domain": "D2",
    "ts": "2.3",
    "objective": "O9",
@@ -380,45 +384,45 @@
    "difficulty": 2,
    "stem": "A support assistant used to write a short status line before each tool call, and the UI showed it to the customer. Since the team began forcing `lookup_order` through `tool_choice` on the first request, that response has no status line, although the system prompt still asks for one. The team wants the line back in the same response as the call. Which change achieves this?",
    "options": {
-    "A": "Repeat the system prompt's instruction at the end of the first user turn",
-    "B": "Send `{\"type\": \"none\"}` on the first request, then force `lookup_order` by name on the second",
-    "C": "Send `{\"type\": \"any\"}` on the first request in place of the named tool",
+    "A": "Send `{\"type\": \"any\"}` on the first request with only `lookup_order` in `tools`",
+    "B": "Send `{\"type\": \"none\"}` on the first request, then force `lookup_order` on the second",
+    "C": "Fetch the order in code first and drop `lookup_order` from `tools`",
     "D": "Send `auto` on the first request and ask for `lookup_order` in the user message"
    },
    "key": [
     "D"
    ],
    "why": {
-    "A": "Where the instruction sits makes no difference while the tool is forced: Claude emits no natural-language text before the `tool_use` block even when asked. The response would still start with the call.",
+    "A": "With `lookup_order` as the only tool, `any` forces exactly the call the named tool did, and the API makes the response start with it. No text can come before the `tool_use` block, whatever the system prompt asks.",
     "B": "`none` makes the first response text only, and the forced second request starts with the call. The line and the call then arrive in two responses, with an extra round trip, while the team wants them in one.",
-    "C": "`any` forces a tool call just as a named tool does, and the API makes the response start with it. Replacing one forced mode with the other brings no text back.",
-    "D": "Under `auto` Claude can write text before a tool call, and the docs recommend this mode with an explicit instruction when both are wanted. The call is then requested, no longer forced."
+    "C": "Fetching the order in code makes the lookup certain, but the response then contains no tool call at all. The status line has no call to precede, and the team wanted the line and the call in one response.",
+    "D": "Under `auto` Claude can write text before a tool call; for this the docs suggest keeping `auto` and asking for the tool explicitly in a user message. The call is then requested, no longer forced."
    },
    "traps": {
-    "A": "«изменение только в подаче (presentation-only change)»: при принудительном вызове место и повтор инструкции ничего не меняют",
+    "A": "«то же принуждение другим значением (same forcing under another value)»: `any` при единственном инструменте — то же принуждение к `lookup_order`",
     "B": "«решает другую проблему (solves a different problem)»: текст и вызов окажутся в двух разных ответах, а нужны в одном",
-    "C": "«то же принуждение другим значением (same forcing under another value)»: `any` — тоже принудительный вызов"
+    "C": "«инфраструктура раньше первого шага (over-engineering before the first step)»: поиск уходит в код, вызова в ответе больше нет — строке не перед чем стоять"
    },
-   "rule_ru": "При `any` и выборе по имени (forced tool use) ответ начинается с блока `tool_use`: текста перед вызовом не будет, даже если его просит промпт. Нужны и текст, и вызов в одном ответе — `auto` с явной инструкцией, но это уже просьба, а не гарантия вызова.",
-   "trap": "«изменение только в подаче (presentation-only change)»",
+   "rule_ru": "При `any` и выборе по имени (forced tool use) ответ начинается с блока `tool_use`: текста перед вызовом не будет, даже если его просит промпт (а `any` при одном инструменте — то же принуждение). Нужны текст и вызов в одном ответе — `auto` и явная просьба вызвать инструмент в user-сообщении, но это уже просьба, а не гарантия вызова.",
+   "trap": "«то же принуждение другим значением (same forcing under another value)»",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#model-responses-with-tools"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "stem_ru": "Ассистент поддержки раньше писал короткую строку статуса перед каждым вызовом инструмента, и интерфейс показывал её клиенту. С тех пор как команда начала принудительно выбирать `lookup_order` через `tool_choice` в первом запросе, в этом ответе нет строки статуса, хотя системный промпт по-прежнему её просит. Команда хочет вернуть эту строку в тот же ответ, в котором находится вызов. Какое изменение позволяет этого добиться?",
    "options_ru": {
-    "A": "Повторить инструкцию из системного промпта в конце первого хода пользователя",
-    "B": "Отправлять `{\"type\": \"none\"}` в первом запросе, затем принудительно выбирать `lookup_order` по имени во втором",
-    "C": "Отправлять в первом запросе `{\"type\": \"any\"}` вместо инструмента, указанного по имени",
+    "A": "Отправлять `{\"type\": \"any\"}` в первом запросе, где в `tools` только `lookup_order`",
+    "B": "Отправлять `{\"type\": \"none\"}` в первом запросе, затем принудительно выбирать `lookup_order` во втором",
+    "C": "Сначала получать заказ в коде, а `lookup_order` убрать из `tools`",
     "D": "Отправлять `auto` в первом запросе и просить о вызове `lookup_order` в сообщении пользователя"
    },
    "why_ru": {
-    "A": "Пока инструмент вызывается принудительно (forced tool use), расположение инструкции ничего не меняет: Claude не выдаёт текст на естественном языке перед блоком `tool_use`, даже когда его об этом просят. Ответ по-прежнему начинался бы с вызова.",
+    "A": "Когда `lookup_order` — единственный инструмент, `any` принуждает ровно к тому же вызову, к которому принуждал инструмент, указанный по имени (forced tool use), и API делает так, что ответ начинается с этого вызова. Перед блоком `tool_use` не может стоять никакой текст, что бы ни просил системный промпт.",
     "B": "`none` делает первый ответ чисто текстовым, а ответ на второй, принудительный запрос начинается с вызова. Тогда строка и вызов приходят в двух ответах, с лишним циклом запроса и ответа (round trip), а команде они нужны в одном.",
-    "C": "`any` принуждает к вызову инструмента точно так же, как инструмент, указанный по имени, и API делает так, что ответ начинается с вызова. Замена одного принудительного режима другим текст не вернёт.",
-    "D": "При `auto` Claude может написать текст перед вызовом инструмента, и документация рекомендует этот режим вместе с явной инструкцией, когда нужно и то и другое. Вызов в этом случае запрашивается, но больше не является принудительным."
+    "C": "Если получать заказ в коде, поиск выполняется гарантированно, но тогда в ответе вообще нет вызова инструмента. Строке статуса не перед чем стоять, а команда хотела получить строку и вызов в одном ответе.",
+    "D": "При `auto` Claude может написать текст перед вызовом инструмента; для этого документация предлагает оставить `auto` и явно попросить о вызове инструмента в сообщении пользователя. Тогда вызов запрашивается, но больше не является принудительным."
    }
   },
   {
