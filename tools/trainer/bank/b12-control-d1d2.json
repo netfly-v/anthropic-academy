@@ -4,7 +4,7 @@
  "questions": [
   {
    "id": "q0281",
-   "v": 1,
+   "v": 2,
    "domain": "D1",
    "ts": "1.4",
    "objective": "O2",
@@ -13,98 +13,99 @@
    "difficulty": 3,
    "stem": "A triage agent verifies each customer with a one-time code through `verify_identity` and then hands the case to a separate billing agent, passing a summary it writes itself. Twice the billing agent issued refunds on cases whose summary said \"identity confirmed\" although `verify_identity` had returned no match. Customers should not be asked for a second code. Which change fits best?",
    "options": {
-    "A": "Add examples of accurate verification summaries to the triage agent's prompt",
-    "B": "Have the billing agent repeat the `verify_identity` check before each refund",
-    "C": "Have orchestration code copy the recorded `verify_identity` result into the handoff",
-    "D": "Add a `PreToolUse` hook that denies refunds until the summary confirms identity"
+    "A": "Have the triage agent fill a required `identity_verified` field in the handoff",
+    "B": "Have the billing agent repeat the `verify_identity` check before refunding",
+    "C": "Have orchestration code copy the `verify_identity` result into the handoff",
+    "D": "Have a `PreToolUse` hook block refunds until the handoff marks the customer verified"
    },
    "key": [
     "C"
    ],
    "why": {
-    "A": "Examples make the summaries more consistent, but the verification status is still a sentence the model writes, and it can still be wrong. Authorization state that refunds depend on should not rest on how an agent words its summary.",
-    "B": "Repeating the check makes the refund safe but sends the customer a second code, which the scenario rules out. It also discards work the triage step completed instead of carrying its result forward.",
+    "A": "A required field makes the status present and well-formed, not true. The same model that wrote \"identity confirmed\" after a failed check fills the field, so the billing agent still acts on a claim instead of the tool's result.",
+    "B": "A second check would make the refund safe, but it sends the customer another code, which the scenario rules out. It also discards the result the triage step already holds instead of carrying it forward.",
     "C": "The application already holds the tool's actual result. Copying it in code makes the handoff's verification status a recorded fact, not a claim, so the billing agent and any refund gate can rely on it without verifying again.",
-    "D": "The gate is deterministic, but it reads the triage agent's sentence, and that sentence was wrong in both incidents. A hook enforces only what it is given, so the false claim passes the check and the refund goes through."
+    "D": "The gate is deterministic, but the mark it checks comes from the triage agent's summary, and that summary was wrong in both incidents. A hook enforces only what it is given, so the false claim passes and the refund goes through."
    },
    "traps": {
-    "A": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: примеры в промпте не меняют того, что статус проверки остаётся заявлением модели",
+    "A": "«заявление модели вместо факта (model's claim instead of a recorded fact)»: обязательное поле задаёт форму, но значение в него пишет та же модель, что ошиблась",
     "B": "«повторная работа вместо передачи состояния (repeating work instead of passing state)»: клиента снова просят код",
-    "D": "«механизм на непроверенных данных (gate built on the model's own claim)»: хук надёжно проверяет фразу, которую модель написала неверно"
+    "D": "«механизм на непроверенных данных (gate built on the model's own claim)»: хук надёжно проверяет отметку, которую модель поставила неверно"
    },
-   "rule_ru": "Состояние полномочий (authorization state) в пакете передачи — факт из записанного результата инструмента, который подставляет код оркестратора, а не фраза, написанная моделью. Тогда следующий шаг не проверяет клиента заново и не верит на слово.",
+   "rule_ru": "Состояние полномочий (authorization state) в пакете передачи — факт из записанного результата инструмента, который подставляет код оркестратора, а не фраза, написанная моделью. Обязательное поле, которое заполняет модель, и хук, проверяющий её отметку, по-прежнему опираются на заявление модели.",
    "trap": "«механизм на непроверенных данных (gate built on the model's own claim)»",
    "sources": [
     "https://code.claude.com/docs/en/hooks#posttooluse-input",
+    "https://code.claude.com/docs/en/hooks#pretooluse-decision-control",
     "https://code.claude.com/docs/en/agent-sdk/subagents#what-subagents-inherit",
-    "https://code.claude.com/docs/en/agent-sdk/hooks"
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Агент первичного разбора (triage agent) проверяет каждого клиента одноразовым кодом через `verify_identity`, а затем передаёт обращение отдельному агенту биллинга вместе со сводкой, которую пишет сам. Дважды агент биллинга провёл возвраты средств по обращениям, в сводке которых было сказано «личность подтверждена», хотя `verify_identity` вернул, что совпадения нет. Просить у клиентов второй код не следует. Какое изменение подходит лучше всего?",
+   "updated": "2026-12-05",
+   "stem_ru": "Агент первичного разбора (triage agent) проверяет каждого клиента одноразовым кодом через `verify_identity`, а затем передаёт обращение отдельному агенту биллинга вместе со сводкой, которую пишет сам. Дважды агент биллинга провёл возвраты средств по обращениям, в сводке которых говорилось «личность подтверждена», хотя `verify_identity` сообщил, что совпадения нет. Просить у клиентов второй код не следует. Какое изменение подходит лучше всего?",
    "options_ru": {
-    "A": "Добавить в промпт агента первичного разбора примеры точных сводок о проверке",
-    "B": "Поручить агенту биллинга повторять проверку `verify_identity` перед каждым возвратом",
-    "C": "Поручить коду оркестрации копировать записанный результат `verify_identity` в пакет передачи (handoff)",
-    "D": "Добавить хук `PreToolUse`, который отказывает в возвратах, пока сводка не подтвердит личность"
+    "A": "Поручить агенту первичного разбора заполнять обязательное поле `identity_verified` в пакете передачи (handoff)",
+    "B": "Поручить агенту биллинга повторять проверку `verify_identity` перед возвратом средств",
+    "C": "Поручить коду оркестрации копировать результат `verify_identity` в пакет передачи",
+    "D": "Поручить хуку `PreToolUse` блокировать возвраты, пока в пакете передачи клиент не будет отмечен как проверенный"
    },
    "why_ru": {
-    "A": "Примеры делают сводки единообразнее, но статус проверки остаётся фразой, которую пишет модель, и эта фраза по-прежнему может оказаться неверной. Состояние полномочий (authorization state), от которого зависят возвраты, не должно держаться на том, как агент сформулирует свою сводку.",
-    "B": "Повторная проверка делает возврат безопасным, но клиенту уходит второй код, а условие это исключает. Кроме того, работа, выполненная на шаге первичного разбора, выбрасывается, вместо того чтобы её результат передавался дальше.",
-    "C": "У приложения уже есть настоящий результат инструмента. Когда его копирует код, статус проверки в пакете передачи (handoff) становится записанным фактом, а не утверждением, поэтому на него могут полагаться и агент биллинга, и любая проверка перед возвратом (refund gate), не проверяя клиента заново.",
-    "D": "Такая проверка детерминирована (deterministic), но читает она фразу агента первичного разбора, а эта фраза в обоих инцидентах была неверной. Хук принудительно проверяет лишь то, что ему дали, поэтому ложное утверждение проходит проверку, и возврат выполняется."
+    "A": "Обязательное поле гарантирует, что статус указан и правильно оформлен, но не то, что он верен. Это поле заполняет та же модель, которая после неудачной проверки написала «личность подтверждена», поэтому агент биллинга по-прежнему действует на основании утверждения, а не результата инструмента.",
+    "B": "Повторная проверка сделала бы возврат безопасным, но при ней клиенту отправляется ещё один код, а условие это исключает. Кроме того, результат, который уже есть у шага первичного разбора, выбрасывается, вместо того чтобы передаваться дальше.",
+    "C": "У приложения уже есть фактический результат инструмента. Когда его копирует код, статус проверки в пакете передачи (handoff) становится записанным фактом, а не утверждением. Поэтому и агент биллинга, и любой контроль перед возвратом (refund gate) могут на него полагаться без повторной проверки.",
+    "D": "Такая блокировка детерминирована (deterministic), но отметка, которую она проверяет, берётся из сводки агента первичного разбора, а эта сводка в обоих инцидентах была неверной. Хук применяет правило только к тем данным, которые ему передали, поэтому ложное утверждение проходит, и возврат выполняется."
    }
   },
   {
    "id": "q0282",
-   "v": 1,
+   "v": 2,
    "domain": "D1",
    "ts": "1.4",
    "objective": "O2",
    "scenario": "research",
    "select": 1,
    "difficulty": 2,
-   "stem": "A multi-agent research system pauses when two sources give conflicting market-size figures and asks a human analyst, who has not followed the run, to decide. The request reads: \"Conflicting data found, please advise.\" Analysts answer with questions, and each run stalls for hours. What should the handoff contain?",
+   "stem": "A multi-agent research system pauses when two sources give conflicting market-size figures and asks a human analyst, who has not followed the run, to decide which figure to use. The request reads: \"Conflicting data found, please advise.\" Analysts answer with questions, and each run stalls for hours. What should the handoff contain?",
    "options": {
-    "A": "Each figure with its source, date and method, and the resolution the system proposes",
-    "B": "The full transcript of the run, including each subagent's searches and tool results",
-    "C": "The newer figure with its source, date and method, and the coordinator's confidence in it",
-    "D": "Both figures with the coordinator's confidence in each and the subagent that found it"
+    "A": "Both numbers with their source, date and method, and a recommended choice",
+    "B": "A link to the run's trace, opened at the step where the system paused",
+    "C": "Each figure with the report claims that depend on it and the date a decision is due",
+    "D": "The more recent figure with its source and date, and the older one marked as outdated"
    },
    "key": [
     "A"
    ],
    "why": {
-    "A": "The analyst can decide from the package alone: each figure comes with where it is from, when and how it was measured, and a proposed way out. Nothing has to be asked back or looked up.",
-    "B": "Everything is in the transcript, but the analyst would have to dig the two figures and their sources out of hours of searches and tool output. The decision still waits on reconstruction work.",
-    "C": "Presenting only the newer figure settles the conflict before the analyst sees it, and a confidence value does not replace the missing half. Without the older figure's source, date and method, the analyst cannot judge whether the two numbers measure different things.",
-    "D": "A confidence score says how sure the coordinator feels, and the subagent's name says which part of the system found a number. Neither tells where a figure comes from or how it was measured, so the analyst has to ask again."
+    "A": "The analyst can decide from the package alone: each figure comes with where it is from, when and how it was measured, and a proposed choice to approve or reject. Nothing has to be asked back or looked up.",
+    "B": "The trace holds everything, but the analyst would have to read through searches and tool output to find the two figures and judge their sources. The handoff should carry the findings, not a pointer to the log.",
+    "C": "Knowing which claims rest on the figure and when a decision is due tells the analyst why and how soon to act. It does not say where each number comes from or how it was measured, so the questions remain.",
+    "D": "Treating the newer figure as correct settles the conflict before the analyst sees it. The two numbers may measure different things, and without the older figure's source and method the analyst cannot check that."
    },
    "traps": {
-    "B": "«транскрипт вместо находок (transcript instead of findings)»: две цифры и их источники придётся выкапывать из часов поиска",
-    "C": "«выбрать одно значение вместо показа конфликта (arbitrarily selecting one value)»: конфликт скрыт, решение принято за аналитика",
-    "D": "«рейтинг уверенности вместо источника (confidence rating instead of provenance)»: без источника и метода цифры не проверить, а имя субагента — не источник"
+    "B": "«журнал вместо находок (search log instead of findings)»: по ссылке на трассировку аналитик сам ищет цифры и их источники",
+    "C": "«решает другую проблему (solves a different problem)»: важность и срок не говорят, откуда цифры и как их получили",
+    "D": "«выбрать одно значение вместо показа конфликта (arbitrarily selecting one value)»: конфликт снят за аналитика, у второй цифры нет источника и метода"
    },
-   "rule_ru": "Передача человеку посреди процесса (mid-process handoff) должна читаться без транскрипта: находки с источником, датой и методом (provenance), суть развилки и рекомендуемое действие (recommended action). Человек одобряет или отклоняет, а не расследует заново.",
-   "trap": "«рейтинг уверенности вместо источника (confidence rating instead of provenance)»",
+   "rule_ru": "Передача человеку посреди процесса (mid-process handoff) должна читаться без транскрипта: обе цифры с источником, датой и методом (provenance), суть развилки и рекомендуемое действие (recommended action). Конфликт показывают целиком, а не решают за человека; человек одобряет или отклоняет, а не расследует заново.",
+   "trap": "«выбрать одно значение вместо показа конфликта (arbitrarily selecting one value)»",
    "sources": [
     "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#make-reports-easy-to-follow",
     "https://www.anthropic.com/research/multi-agent-research-system"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Мультиагентная исследовательская система приостанавливается, когда два источника дают противоречащие друг другу цифры объёма рынка, и просит аналитика-человека, который за прогоном не следил, принять решение. В запросе написано: «Обнаружены противоречивые данные, подскажите, как поступить». Аналитики отвечают вопросами, и каждый прогон простаивает часами. Что должен содержать пакет передачи (handoff)?",
+   "updated": "2026-12-05",
+   "stem_ru": "Мультиагентная исследовательская система приостанавливается, когда два источника дают противоречащие друг другу цифры объёма рынка, и просит аналитика-человека, который не следил за прогоном, решить, какую цифру использовать. В запросе написано: «Обнаружены противоречивые данные, подскажите, как поступить». Аналитики отвечают вопросами, и каждый прогон простаивает часами. Что должен содержать пакет передачи (handoff)?",
    "options_ru": {
-    "A": "Каждую цифру с её источником, датой и методом, а также предложенное системой разрешение противоречия",
-    "B": "Полный транскрипт прогона, включая поисковые запросы и результаты инструментов каждого субагента",
-    "C": "Более новую цифру с её источником, датой и методом, а также уверенность координатора в ней",
-    "D": "Обе цифры с уверенностью координатора в каждой из них и субагентом, который её нашёл"
+    "A": "Обе цифры с их источником, датой и методом, а также рекомендуемый выбор",
+    "B": "Ссылку на трассировку (trace) прогона, открытую на шаге, где система приостановилась",
+    "C": "Каждую цифру с зависящими от неё утверждениями отчёта и датой, к которой нужно принять решение",
+    "D": "Более новую цифру с её источником и датой, а также более старую, помеченную как устаревшая"
    },
    "why_ru": {
-    "A": "Аналитик может принять решение по одному только пакету передачи: о каждой цифре сказано, откуда она, когда и как измерена, и предложен выход. Ничего не приходится ни переспрашивать, ни искать.",
-    "B": "В транскрипте есть всё, но аналитику пришлось бы выкапывать две цифры и их источники из многочасовых поисков и вывода инструментов. Решение по-прежнему ждёт, пока картину восстановят.",
-    "C": "Если показать только более новую цифру, конфликт оказывается улажен ещё до того, как его увидит аналитик, а значение уверенности не заменяет недостающую половину. Без источника, даты и метода более старой цифры аналитик не может судить, не измеряют ли эти два числа разные вещи.",
-    "D": "Оценка уверенности (confidence score) говорит о том, насколько уверен координатор, а имя субагента — о том, какая часть системы нашла число. Ни то ни другое не сообщает, откуда цифра взята и как она измерена, поэтому аналитику приходится спрашивать снова."
+    "A": "Аналитик может принять решение по одному только пакету: о каждой цифре сказано, откуда она, когда и как её измерили, и есть предложенный выбор, который можно одобрить или отклонить. Ничего не приходится ни переспрашивать, ни искать.",
+    "B": "В трассировке есть всё, но аналитику пришлось бы просматривать поисковые запросы и вывод инструментов, чтобы найти две цифры и оценить их источники. Пакет передачи (handoff) должен содержать сами находки, а не ссылку на журнал.",
+    "C": "Сведения о том, какие утверждения опираются на цифру и когда нужно решение, говорят аналитику, почему и как скоро действовать. Но они не говорят, откуда взято каждое число и как его измерили, поэтому вопросы остаются.",
+    "D": "Если считать более новую цифру верной, конфликт улаживается ещё до того, как его увидит аналитик. Два числа могут измерять разные вещи, а без источника и метода более старой цифры аналитик не может это проверить."
    }
   },
   {
@@ -161,7 +162,7 @@
   },
   {
    "id": "q0284",
-   "v": 1,
+   "v": 2,
    "domain": "D1",
    "ts": "1.5",
    "objective": "O5",
@@ -170,10 +171,10 @@
    "difficulty": 3,
    "stem": "Your Agent SDK support agent has a `process_refund` tool and an `escalate_to_supervisor` tool that opens a ticket; supervisors work only from that ticket queue. A `PreToolUse` hook denies refunds above 500 EUR with the reason \"Refund blocked\". After a denial the agent retries the same amount or tells the customer that the refund is impossible. Which change fixes this?",
    "options": {
-    "A": "Change the hook's decision from `deny` to `ask` for refunds above 500 EUR",
+    "A": "Change the hook's decision for refunds above 500 EUR from `deny` to `ask`",
     "B": "Have the hook's denial reason state the limit and name `escalate_to_supervisor`",
-    "C": "Have the hook lower the amount to 500 EUR through `updatedInput` and allow the call",
-    "D": "Move the check to a `PostToolUse` hook that opens a supervisor ticket for the refund"
+    "C": "Have the hook open a supervisor ticket itself each time it denies a refund",
+    "D": "Have the hook return `continue: false` together with each refund denial"
    },
    "key": [
     "B"
@@ -181,36 +182,37 @@
    "why": {
     "A": "`ask` turns the call into an approval prompt, and this deployment has nobody to answer one: supervisors work from the ticket queue. The refund waits or is refused, and still no ticket is opened.",
     "B": "For a `deny`, the hook's reason is shown to Claude. \"Refund blocked\" gives it nothing to act on, so it retries or gives up; a reason naming the limit and the escalation tool turns the block into a redirect.",
-    "C": "Rewriting the amount makes the agent issue a different refund than the case calls for, with no supervisor's decision. The customer receives a partial refund nobody approved, and the escalation still does not happen.",
-    "D": "`PostToolUse` runs once the tool has completed, so a refund above the limit is already paid when the ticket is opened. The limit is then detected after the fact, not enforced."
+    "C": "The ticket reaches the queue, but Claude still reads only \"Refund blocked\". It keeps retrying, which opens a duplicate ticket each time, and it can still tell the customer the refund is impossible while a supervisor reviews it.",
+    "D": "`continue: false` makes Claude stop processing entirely after the hook runs. The customer gets no answer or next step for this request, and no ticket reaches the supervisors, so the block halts the agent instead of redirecting it."
    },
    "traps": {
     "A": "«механизм, которого нет в условии (mechanism the scenario does not have)»: `ask` — запрос человеку у экрана, а супервизоры работают только с очередью тикетов",
-    "C": "«решает другую проблему (solves a different problem)»: клиент получает урезанный возврат, которого никто не одобрял",
-    "D": "«необратимое действие раньше проверок (irreversible action first)»: PostToolUse срабатывает, когда деньги уже ушли"
+    "C": "«решает другую проблему (solves a different problem)»: тикет открыт, но Claude по-прежнему видит только «Refund blocked» — повторяет попытку и вводит клиента в заблуждение",
+    "D": "«остановиться вместо направить (stop instead of redirect)»: агент останавливается, клиент остаётся без ответа, тикета нет"
    },
-   "rule_ru": "Хук PreToolUse не только блокирует (deny), но и перенаправляет (redirect to an alternative workflow): причина отказа показывается Claude, поэтому в ней называют нарушенное правило и следующий шаг — например, эскалацию человеку. Отказ без подсказки заканчивается повтором или тупиком.",
-   "trap": "«механизм, которого нет в условии (mechanism the scenario does not have)»",
+   "rule_ru": "Хук PreToolUse не только блокирует (deny), но и перенаправляет (redirect to an alternative workflow): причина отказа показывается Claude, поэтому в ней называют нарушенное правило и следующий шаг — например, эскалацию человеку. Отказ без подсказки заканчивается повтором или тупиком; побочное действие хука или `continue: false` этого не исправляют.",
+   "trap": "«остановиться вместо направить (stop instead of redirect)»",
    "sources": [
     "https://code.claude.com/docs/en/hooks#pretooluse-decision-control",
     "https://code.claude.com/docs/en/agent-sdk/hooks#add-context-and-block-a-tool",
-    "https://code.claude.com/docs/en/hooks#posttooluse",
+    "https://code.claude.com/docs/en/hooks#json-output",
+    "https://code.claude.com/docs/en/agent-sdk/hooks#how-hooks-work",
     "https://code.claude.com/docs/en/agent-sdk/permissions#how-permissions-are-evaluated"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "stem_ru": "У вашего агента поддержки на Agent SDK есть инструмент `process_refund` и инструмент `escalate_to_supervisor`, который открывает тикет; супервизоры работают только с этой очередью тикетов. Хук `PreToolUse` отказывает в возвратах свыше 500 EUR с причиной «Возврат заблокирован». После отказа агент повторяет попытку с той же суммой или сообщает клиенту, что возврат невозможен. Какое изменение это исправляет?",
    "options_ru": {
-    "A": "Заменить решение хука с `deny` на `ask` для возвратов свыше 500 EUR",
+    "A": "Изменить решение хука для возвратов свыше 500 EUR с `deny` на `ask`",
     "B": "Указать в причине отказа хука лимит и назвать в ней `escalate_to_supervisor`",
-    "C": "Поручить хуку снижать сумму до 500 EUR через `updatedInput` и разрешать вызов",
-    "D": "Перенести проверку в хук `PostToolUse`, который открывает тикет для супервизора по этому возврату"
+    "C": "Поручить хуку самому открывать тикет для супервизора каждый раз, когда он отказывает в возврате",
+    "D": "Поручить хуку возвращать `continue: false` вместе с каждым отказом в возврате"
    },
    "why_ru": {
     "A": "`ask` превращает вызов в запрос разрешения, а в этом развёртывании отвечать на такой запрос некому: супервизоры работают с очередью тикетов. Возврат ждёт или получает отказ, а тикет по-прежнему не открывается.",
-    "B": "При `deny` причина, указанная хуком, показывается Claude. «Возврат заблокирован» не даёт ему ничего, с чем можно действовать, поэтому он повторяет попытку или сдаётся; причина, в которой названы лимит и инструмент эскалации, превращает блокировку в перенаправление (redirect).",
-    "C": "Переписанная сумма заставляет агента провести не тот возврат, которого требует обращение, и без решения супервизора. Клиент получает частичный возврат, который никто не одобрял, а эскалации по-прежнему не происходит.",
-    "D": "`PostToolUse` выполняется, когда инструмент уже отработал, поэтому к моменту открытия тикета возврат сверх лимита уже выплачен. Тогда лимит не применяется принудительно (enforced): его превышение лишь обнаруживается постфактум."
+    "B": "При `deny` причина, которую указал хук, показывается Claude. Фраза «Возврат заблокирован» не подсказывает ему, что делать, поэтому он повторяет попытку или сдаётся; причина, в которой названы лимит и инструмент эскалации, превращает блокировку в перенаправление (redirect).",
+    "C": "Тикет попадает в очередь, но Claude по-прежнему видит только «Возврат заблокирован». Он продолжает повторять попытки, и каждый раз открывается дублирующий тикет, а клиенту он всё так же может сказать, что возврат невозможен, пока супервизор рассматривает этот возврат.",
+    "D": "`continue: false` заставляет Claude полностью прекратить обработку после выполнения хука. Клиент не получает по этому запросу ни ответа, ни следующего шага, а до супервизоров не доходит ни один тикет, так что блокировка останавливает агента, а не перенаправляет его."
    }
   },
   {
@@ -268,61 +270,61 @@
   },
   {
    "id": "q0286",
-   "v": 1,
+   "v": 2,
    "domain": "D1",
    "ts": "1.5",
    "objective": "O5",
    "scenario": "research",
    "select": 1,
    "difficulty": 3,
-   "stem": "A clinical research agent built on the Agent SDK queries a hospital registry through a vendor's MCP server that your team cannot modify. Its `get_records` tool returns complete records, including patient names and birth dates. Policy says these identifiers must not reach the model, while the analysis needs the remaining fields. Which change meets the policy?",
+   "stem": "A clinical research agent built on the Agent SDK queries a hospital registry through a vendor's MCP server that your team cannot modify. Its `get_records` tool takes only a query and returns complete records, including patient names and birth dates. Policy says these identifiers must not reach the model, while the analysis needs the remaining fields. Which change meets the policy?",
    "options": {
-    "A": "Add a system prompt rule that forbids the agent to use names and birth dates",
-    "B": "Add a `PreToolUse` hook on the registry tool that redacts names and birth dates",
-    "C": "Run the registry queries in a subagent that returns only de-identified findings",
-    "D": "Add a `PostToolUse` hook on the registry tool that redacts names and birth dates"
+    "A": "A system prompt rule that forbids the agent to repeat patient names and birth dates",
+    "B": "A `PreToolUse` hook that limits each `get_records` call to non-identifying fields",
+    "C": "A subagent that queries `get_records` and returns only de-identified findings",
+    "D": "A `PostToolUse` hook that removes the identifier fields from every `get_records` result"
    },
    "key": [
     "D"
    ],
    "why": {
-    "A": "A prompt rule does not change what the tool returns: the complete records, identifiers included, still enter the context window. The rule can only ask Claude not to use or repeat what it has already read.",
-    "B": "`PreToolUse` runs before the call and can change only the tool's input. The names and birth dates are in what the vendor's server returns, and that result does not exist yet when this hook runs.",
+    "A": "A prompt rule does not change what the tool returns: the complete records, identifiers included, still enter the context window. The rule can only ask Claude not to repeat what it has already read.",
+    "B": "A `PreToolUse` hook can rewrite a call's arguments through `updatedInput`, but this tool takes only a query and offers no way to choose fields. The server still returns complete records, and the identifiers reach the model.",
     "C": "A subagent keeps the records out of the main conversation, but the subagent is itself a model session that reads every name and birth date. The policy is broken one level down.",
-    "D": "`PostToolUse` runs when the tool has returned and can replace its output before Claude sees it. Code strips the identifiers on every call, whatever the model would do, and the other fields pass through."
+    "D": "`PostToolUse` runs once the tool has returned, and `updatedToolOutput` replaces the result before Claude sees it. Code strips the identifiers on every call, whatever the model would do, and the other fields pass through."
    },
    "traps": {
     "A": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: данные уже в контексте, правило лишь просит их не повторять",
-    "B": "«не то событие hook (wrong hook event)»: до вызова результата нет, PreToolUse меняет только входные данные",
+    "B": "«не то событие hook (wrong hook event)»: PreToolUse меняет только аргументы вызова, а выбрать поля инструмент не позволяет",
     "C": "«изоляция контекста вместо фильтрации (context isolation instead of filtering)»: субагент — тоже модель, и она прочтёт идентификаторы"
    },
-   "rule_ru": "Очистить или привести к одному виду результат инструмента до того, как его прочтёт модель, — задача хука PostToolUse (tool result transformation): код заменяет вывод на каждом вызове. PreToolUse видит только запрос, правило в промпте — просьба, субагент — тоже модель.",
+   "rule_ru": "Очистить или привести к одному виду результат инструмента до того, как его прочтёт модель, — задача хука PostToolUse (tool result transformation): `updatedToolOutput` заменяет вывод на каждом вызове. PreToolUse меняет только аргументы вызова, правило в промпте — просьба, субагент — тоже модель.",
    "trap": "«не то событие hook (wrong hook event)»",
    "sources": [
     "https://code.claude.com/docs/en/hooks#posttooluse-decision-control",
     "https://code.claude.com/docs/en/agent-sdk/hooks#outputs",
     "https://code.claude.com/docs/en/hooks#pretooluse-decision-control",
-    "https://code.claude.com/docs/en/agent-sdk/subagents"
+    "https://code.claude.com/docs/en/agent-sdk/subagents#benefits-of-using-subagents"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Агент клинических исследований, построенный на Agent SDK, выполняет запросы к больничному реестру через MCP-сервер поставщика, изменять который ваша команда не может. Инструмент `get_records` этого сервера возвращает полные записи, включая имена и даты рождения пациентов. Политика требует, чтобы эти идентификаторы не попадали к модели, при этом для анализа нужны остальные поля. Какое изменение соответствует политике?",
+   "updated": "2026-12-05",
+   "stem_ru": "Агент клинических исследований, построенный на Agent SDK, выполняет запросы к больничному реестру через MCP-сервер поставщика, изменять который ваша команда не может. Инструмент `get_records` этого сервера принимает на вход только запрос и возвращает полные записи, включая имена и даты рождения пациентов. Политика требует, чтобы эти идентификаторы не попадали к модели, при этом для анализа нужны остальные поля. Какое изменение соответствует политике?",
    "options_ru": {
-    "A": "Добавить в системный промпт правило, которое запрещает агенту использовать имена и даты рождения",
-    "B": "Добавить на инструмент реестра хук `PreToolUse`, который вымарывает имена и даты рождения",
-    "C": "Выполнять запросы к реестру в субагенте, который возвращает только обезличенные находки",
-    "D": "Добавить на инструмент реестра хук `PostToolUse`, который вымарывает имена и даты рождения"
+    "A": "Правило в системном промпте, запрещающее агенту повторять имена и даты рождения пациентов",
+    "B": "Хук `PreToolUse`, который ограничивает каждый вызов `get_records` неидентифицирующими полями",
+    "C": "Субагент, который обращается к `get_records` и возвращает только обезличенные находки",
+    "D": "Хук `PostToolUse`, который удаляет поля с идентификаторами из каждого результата `get_records`"
    },
    "why_ru": {
-    "A": "Правило в промпте не меняет того, что возвращает инструмент: полные записи вместе с идентификаторами по-прежнему попадают в контекстное окно (context window). Правило может лишь попросить Claude не использовать и не повторять то, что он уже прочитал.",
-    "B": "`PreToolUse` выполняется до вызова и может изменить только входные данные инструмента. Имена и даты рождения находятся в том, что возвращает сервер поставщика, а этого результата ещё не существует, когда выполняется этот хук.",
-    "C": "Субагент не пускает записи в основной разговор, но субагент сам — сессия модели, которая читает каждое имя и каждую дату рождения. Политика нарушается уровнем ниже.",
-    "D": "`PostToolUse` выполняется, когда инструмент уже вернул результат, и может заменить его вывод до того, как его увидит Claude. Код вырезает идентификаторы при каждом вызове, как бы ни повела себя модель, а остальные поля проходят дальше."
+    "A": "Правило в промпте не меняет того, что возвращает инструмент: полные записи вместе с идентификаторами по-прежнему попадают в контекстное окно (context window). Правило может лишь попросить Claude не повторять то, что он уже прочитал.",
+    "B": "Хук `PreToolUse` может переписать аргументы вызова через `updatedInput`, но этот инструмент принимает только запрос и не даёт выбрать поля. Сервер по-прежнему возвращает полные записи, и идентификаторы доходят до модели.",
+    "C": "Субагент не пускает записи в основной разговор, но он и сам — сессия модели, которая читает каждое имя и каждую дату рождения. Политика нарушается уровнем ниже.",
+    "D": "`PostToolUse` выполняется, когда инструмент уже вернул результат, и `updatedToolOutput` заменяет этот результат до того, как его увидит Claude. Код вырезает идентификаторы при каждом вызове, как бы ни повела себя модель, а остальные поля проходят дальше."
    }
   },
   {
    "id": "q0287",
-   "v": 1,
+   "v": 2,
    "domain": "D2",
    "ts": "2.2",
    "objective": "O10",
@@ -331,51 +333,51 @@
    "difficulty": 3,
    "stem": "A support agent's MCP tool `request_replacement` rejects requests that break any of a dozen warranty rules. Each rejection is a result with `isError: true` whose content is `{\"errorCategory\": \"business\", \"isRetryable\": false}`. The agent no longer retries, but it gives customers differing, invented reasons for the refusal. Which change addresses this?",
    "options": {
-    "A": "Add the identifier and version of the violated warranty rule to the error content",
-    "B": "Add examples of handling a rejected request to the support agent's system prompt",
-    "C": "Add a customer-facing description of the violated rule to the error content",
-    "D": "Add the name of the team that can waive the violated rule to the error content"
+    "A": "Add the alternative the agent can offer, such as a paid repair, to the error content",
+    "B": "Return each rejection as a normal result with `approved: false` instead of an error",
+    "C": "Add a plain-language statement of the violated rule to the error content",
+    "D": "List all twelve warranty rules in the `request_replacement` tool description"
    },
    "key": [
     "C"
    ],
    "why": {
-    "A": "An identifier and a version tell the server's developers which rule fired, but the agent cannot turn them into an explanation without guessing what the rule says. The reason given to the customer would still be invented.",
-    "B": "Examples show how to handle a rejection, but a rejection still does not say which of the twelve rules applied to this request. The agent has to guess among them, so its explanations stay invented.",
+    "A": "An alternative gives the agent something to offer after the refusal, but not the reason for it. The error still does not say which rule was broken, so the explanation the customer hears is still invented.",
+    "B": "Changing the result's form adds no information: `approved: false` says the request failed, as `isError` already did, but not why. The MCP specification also reports business-logic failures as tool execution errors with `isError: true`.",
     "C": "Category and retry flag tell the agent what kind of failure this is and to stop retrying; only a readable description tells it why. With the rule stated in plain words, the agent explains instead of inventing.",
-    "D": "Knowing who can waive the rule helps when an exception has to be escalated. It does not tell the agent what the rule is, so the refusal still reaches the customer with a reason the agent made up."
+    "D": "With all twelve rules in the description, the agent knows what the rules say but still not which one this request broke. It has to guess from the case, so customers keep hearing reasons the server never gave."
    },
    "traps": {
-    "A": "«код вместо описания (opaque error code instead of a human-readable description)»: по идентификатору агент причину клиенту не объяснит",
-    "B": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: примеры показывают, как вести себя при отказе, но какое правило сработало, знает только сервер",
-    "D": "«решает другую проблему (solves a different problem)»: кому передать исключение — не ответ на вопрос, почему отказано"
+    "A": "«следующий шаг вместо причины (next step instead of the reason)»: агенту есть что предложить, но почему отказано, он по-прежнему не знает",
+    "B": "«изменение только в подаче (presentation-only change)»: форма ответа другая, а причины отказа в нём так и нет",
+    "D": "«решает другую проблему (solves a different problem)»: агент знает все правила, но не знает, какое сработало"
    },
-   "rule_ru": "Структурная ошибка MCP-инструмента (structured error) отвечает на три вопроса: вид (`errorCategory`), стоит ли повторять (`isRetryable`) и что случилось — понятным описанием (human-readable description). Для отказа по бизнес-правилу (business error) нужна формулировка, которую агент может передать клиенту.",
-   "trap": "«код вместо описания (opaque error code instead of a human-readable description)»",
+   "rule_ru": "Структурная ошибка MCP-инструмента (structured error) отвечает на три вопроса: вид (`errorCategory`), стоит ли повторять (`isRetryable`) и что именно случилось — понятным описанием (human-readable description). Для отказа по бизнес-правилу (business error) нужна формулировка нарушенного правила: без неё агент выдумывает причину, и ни подсказка о следующем шаге, ни список правил в описании инструмента этого не исправят.",
+   "trap": "«следующий шаг вместо причины (next step instead of the reason)»",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error",
     "https://modelcontextprotocol.io/specification/2026-07-28/server/tools#error-handling",
     "https://www.anthropic.com/research/writing-tools-for-agents"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "stem_ru": "MCP-инструмент агента поддержки `request_replacement` отклоняет запросы, которые нарушают хотя бы одно из дюжины гарантийных правил. Каждое отклонение — это результат с `isError: true`, содержимое которого — `{\"errorCategory\": \"business\", \"isRetryable\": false}`. Агент больше не повторяет попытки, но называет клиентам разные, выдуманные причины отказа. Какое изменение решает эту проблему?",
    "options_ru": {
-    "A": "Добавить в содержимое ошибки идентификатор и версию нарушенного гарантийного правила",
-    "B": "Добавить в системный промпт агента поддержки примеры обработки отклонённого запроса",
-    "C": "Добавить в содержимое ошибки описание нарушенного правила, предназначенное для клиента",
-    "D": "Добавить в содержимое ошибки название команды, которая может сделать исключение из нарушенного правила"
+    "A": "Добавить в содержимое ошибки альтернативу, которую агент может предложить, например платный ремонт",
+    "B": "Возвращать каждое отклонение как обычный результат с `approved: false`, а не как ошибку",
+    "C": "Добавить в содержимое ошибки формулировку нарушенного правила простым языком",
+    "D": "Перечислить все двенадцать гарантийных правил в описании инструмента `request_replacement`"
    },
    "why_ru": {
-    "A": "Идентификатор и версия сообщают разработчикам сервера, какое правило сработало, но агент не может превратить их в объяснение, не угадывая, что в этом правиле сказано. Причина, названная клиенту, по-прежнему была бы выдуманной.",
-    "B": "Примеры показывают, как обращаться с отклонением, но в самом отклонении по-прежнему не сказано, какое из двенадцати правил применилось к этому запросу. Агенту приходится угадывать среди них, поэтому его объяснения остаются выдуманными.",
+    "A": "Альтернатива даёт агенту то, что можно предложить после отказа, но не причину отказа. В ошибке по-прежнему не сказано, какое правило нарушено, поэтому объяснение, которое слышит клиент, всё так же выдумано.",
+    "B": "Смена формы результата не добавляет информации: `approved: false` сообщает, что запрос не прошёл, как это уже делал `isError`, но не объясняет почему. К тому же по спецификации MCP о сбоях бизнес-логики сообщают как об ошибках выполнения инструмента (tool execution errors) с `isError: true`.",
     "C": "Категория и флаг повтора сообщают агенту, какого рода это сбой и что повторять не нужно; почему так вышло, ему сообщает только понятное описание (human-readable description). Когда правило изложено простыми словами, агент объясняет, а не выдумывает.",
-    "D": "Знать, кто может сделать исключение из правила, полезно, когда исключение нужно эскалировать. Но это не сообщает агенту, в чём состоит правило, поэтому отказ по-прежнему доходит до клиента с причиной, которую агент придумал."
+    "D": "Когда в описании перечислены все двенадцать правил, агент знает, что в них сказано, но по-прежнему не знает, какое из них нарушил этот запрос. Ему приходится угадывать по самому обращению, поэтому клиенты продолжают слышать причины, которых сервер никогда не называл."
    }
   },
   {
    "id": "q0288",
-   "v": 1,
+   "v": 2,
    "domain": "D2",
    "ts": "2.2",
    "objective": "O10",
@@ -384,10 +386,10 @@
    "difficulty": 2,
    "stem": "A research agent's MCP tool `search_trials` queries a clinical-trial registry. On one call the first attempt times out; the tool retries, the registry responds normally, and no trial matches the search terms. How should the tool report this outcome to the agent?",
    "options": {
-    "A": "As an `isError: true` result with category `validation` and `isRetryable: false`",
-    "B": "As a normal result with the submitted query and the count of matching trials",
-    "C": "As an `isError: true` result with category `transient` and `isRetryable: true`",
-    "D": "As a normal result with the count of matching trials and a `partial: true` flag"
+    "A": "As an `isError: true` result with category `validation` naming the search terms",
+    "B": "As a normal result with the query that was run and the number of trials it matched",
+    "C": "As an `isError: true` result with category `transient` and the number of attempts made",
+    "D": "As a normal result with the trials found so far, the sources not reached and `partial: true`"
    },
    "key": [
     "B"
@@ -395,13 +397,13 @@
    "why": {
     "A": "The query completed and its terms were valid, so there is no failure to report. Marking an empty answer as a validation error makes the agent rewrite a correct search instead of concluding that no such trials exist.",
     "B": "The retry inside the tool resolved the timeout, and an empty match is a successful answer to the question asked. A normal result with the query and a count of zero lets the agent conclude that nothing matched.",
-    "C": "The timeout was resolved inside the tool by its own retry, and the query then completed. A transient, retryable error would make the agent repeat a search that has already succeeded and returned its answer.",
-    "D": "The retry returned the registry's complete answer, so nothing is missing. A partial flag tells the agent that coverage is incomplete, and it would search again or hedge a conclusion that is in fact final."
+    "C": "The timeout was resolved inside the tool by its own retry, and the query then completed. Reporting a transient error would make the agent repeat a search that has already succeeded and returned its answer.",
+    "D": "The retry returned the registry's complete answer, and there is no other source left to reach. A partial flag tells the agent that coverage is incomplete, so it would search again or hedge a conclusion that is final."
    },
    "traps": {
     "A": "«пустой результат как ошибка (valid empty result reported as a failure)»: запрос составлен верно и выполнен, сбоя не было",
     "C": "«исправленный сбой как ошибка (recovered failure reported as an error)»: таймаут уже устранён повтором внутри инструмента, запрос выполнен",
-    "D": "«полный результат как частичный (complete result flagged as partial)»: повтор вернул полный ответ, пробела в покрытии нет"
+    "D": "«полный результат как частичный (complete result flagged as partial)»: повтор вернул полный ответ, недоступных источников нет"
    },
    "rule_ru": "«Ничего не найдено» — успешный результат (valid empty result), а не ошибка: `isError` не ставится, в ответе сказано, что искали и что совпадений нет. `isError: true` — для настоящего сбоя, который инструмент не устранил сам (например, access failure); временный сбой, исправленный повтором на месте (local recovery), наверх не идёт.",
    "trap": "«пустой результат как ошибка (valid empty result reported as a failure)»",
@@ -410,19 +412,19 @@
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "stem_ru": "MCP-инструмент исследовательского агента `search_trials` выполняет запросы к реестру клинических испытаний. При одном из вызовов первая попытка завершается по таймауту; инструмент повторяет попытку, реестр отвечает нормально, и ни одно испытание не соответствует условиям поиска. Как инструмент должен сообщить агенту об этом исходе?",
    "options_ru": {
-    "A": "Как результат с `isError: true`, категорией `validation` и `isRetryable: false`",
-    "B": "Как обычный результат с отправленным запросом и числом совпавших испытаний",
-    "C": "Как результат с `isError: true`, категорией `transient` и `isRetryable: true`",
-    "D": "Как обычный результат с числом совпавших испытаний и флагом `partial: true`"
+    "A": "Как результат с `isError: true` и категорией `validation`, в котором названы условия поиска",
+    "B": "Как обычный результат с выполненным запросом и числом испытаний, которые ему соответствуют",
+    "C": "Как результат с `isError: true`, категорией `transient` и числом сделанных попыток",
+    "D": "Как обычный результат с найденными к этому моменту испытаниями, источниками, к которым не удалось обратиться, и `partial: true`"
    },
    "why_ru": {
     "A": "Запрос выполнен, и его условия были корректны, так что сообщать о сбое не о чем. Если пометить пустой ответ как ошибку валидации, агент станет переписывать правильный поисковый запрос, вместо того чтобы сделать вывод, что таких испытаний нет.",
     "B": "Повтор внутри инструмента устранил таймаут, а отсутствие совпадений — это успешный ответ на заданный вопрос (valid empty result). Обычный результат с запросом и нулевым числом совпадений позволяет агенту сделать вывод, что ничего не подошло.",
-    "C": "Таймаут был устранён внутри инструмента его собственным повтором, и после этого запрос выполнился. Временная ошибка (transient), допускающая повтор, заставила бы агента повторить поиск, который уже завершился успешно и вернул ответ.",
-    "D": "Повтор вернул полный ответ реестра, так что ничего не пропущено. Флаг частичного результата говорит агенту, что покрытие неполное, и он стал бы искать снова или сопровождать оговорками вывод, который на самом деле окончателен."
+    "C": "Таймаут был устранён внутри инструмента его собственным повтором, и после этого запрос выполнился. Сообщение о временной ошибке (transient) заставило бы агента повторить поиск, который уже завершился успешно и вернул ответ.",
+    "D": "Повтор вернул полный ответ реестра, и других источников, к которым нужно было бы обратиться, не осталось. Флаг частичного результата говорит агенту, что покрытие неполное, поэтому он стал бы искать снова или сопровождать оговорками окончательный вывод."
    }
   },
   {
@@ -532,7 +534,7 @@
   },
   {
    "id": "q0291",
-   "v": 1,
+   "v": 2,
    "domain": "D2",
    "ts": "2.4",
    "objective": "O12",
@@ -541,10 +543,10 @@
    "difficulty": 2,
    "stem": "Your repository's committed `.mcp.json` defines an error-tracking server with the header `\"Authorization\": \"Bearer ${ERRORS_TOKEN}\"`, and each developer exports a token of their own. A new CI job runs `claude -p`, without `--bare`, in this repository and must reach the server with the pipeline's service token, which is kept in the CI secret store. What should the team do?",
    "options": {
-    "A": "Expose the stored secret to the job as the `ERRORS_TOKEN` environment variable",
-    "B": "Add a `:-default` fallback for CI runs to the `${ERRORS_TOKEN}` reference in `.mcp.json`",
+    "A": "Expose the stored secret as the `ERRORS_TOKEN` variable in the CI environment",
+    "B": "Add a `:-` default for CI runs to the token reference in the `.mcp.json` header",
     "C": "Define the server in a `managed-mcp.json` file deployed on the pipeline's CI runner",
-    "D": "List the server under `enabledMcpjsonServers` in the runner's `~/.claude/settings.json`"
+    "D": "Set `apiKeyHelper` in the runner's settings file to a script that reads the secret store"
    },
    "key": [
     "A"
@@ -553,12 +555,12 @@
     "A": "Claude Code expands `${ERRORS_TOKEN}` from the environment of the process that starts it. With the secret exported for the job, the committed entry works unchanged, and the token stays out of the repository.",
     "B": "A `${VAR:-default}` fallback is used when the variable is unset, so the only default that lets the pipeline authenticate is the service token itself, written into a committed file. Everyone with repository access could read it, now and in the git history.",
     "C": "A managed file takes exclusive control of MCP on the runner and duplicates the server definition outside the repository. Its entry still needs the token: written into the file, any user of the machine can read it; referenced as `${VAR}`, the job must export it.",
-    "D": "`enabledMcpjsonServers` approves servers from `.mcp.json`, and a `claude -p` run loads project servers without asking, so no approval is missing. Approval does not set `ERRORS_TOKEN`: the header would still go out with the reference unexpanded."
+    "D": "`apiKeyHelper` produces the credential Claude Code sends with model requests to the Anthropic API. It does not set `ERRORS_TOKEN`, so the error-tracking server still receives the header with the reference unexpanded."
    },
    "traps": {
     "B": "«секрет в репозитории (secret committed to version control)»: рабочее значение по умолчанию — это сам токен в закоммиченном файле",
     "C": "«инфраструктура раньше первого шага (over-engineering before the first step)»: managed-файл забирает весь MCP на раннере, а токен всё равно нужно передать",
-    "D": "«решает другую проблему (solves a different problem)»: одобрение сервера из `.mcp.json` не подставляет значение переменной"
+    "D": "«решает другую проблему (solves a different problem)»: `apiKeyHelper` выдаёт ключ для запросов к модели, а заголовок MCP-сервера остаётся без токена"
    },
    "rule_ru": "Подстановка переменных окружения (environment variable expansion) в `.mcp.json`: `${VAR}` берётся из окружения того, кто запускает Claude Code. Один закоммиченный файл подходит и разработчикам, и CI: меняется не конфигурация, а значение переменной в окружении.",
    "trap": "«секрет в репозитории (secret committed to version control)»",
@@ -566,28 +568,28 @@
     "https://code.claude.com/docs/en/mcp#environment-variable-expansion-in-mcp-json",
     "https://code.claude.com/docs/en/mcp#project-scope",
     "https://code.claude.com/docs/en/managed-mcp#authenticate-with-per-user-credentials",
-    "https://code.claude.com/docs/en/settings-reference#enabledmcpjsonservers",
+    "https://code.claude.com/docs/en/settings-reference#apikeyhelper",
     "https://code.claude.com/docs/en/headless#start-faster-with-bare-mode"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "stem_ru": "Закоммиченный `.mcp.json` вашего репозитория определяет сервер отслеживания ошибок с заголовком `\"Authorization\": \"Bearer ${ERRORS_TOKEN}\"`, и каждый разработчик экспортирует свой собственный токен. Новое задание CI запускает `claude -p`, без `--bare`, в этом репозитории и должно подключаться к серверу с сервисным токеном конвейера; этот токен хранится в хранилище секретов CI. Что следует сделать команде?",
    "options_ru": {
-    "A": "Передать заданию сохранённый секрет в виде переменной окружения `ERRORS_TOKEN`",
-    "B": "Добавить к ссылке `${ERRORS_TOKEN}` в `.mcp.json` запасное значение `:-default` для запусков в CI",
+    "A": "Сделать сохранённый секрет доступным как переменную `ERRORS_TOKEN` в окружении CI",
+    "B": "Добавить к ссылке на токен в заголовке из `.mcp.json` значение по умолчанию через `:-` для запусков в CI",
     "C": "Определить сервер в файле `managed-mcp.json`, развёрнутом на CI-раннере конвейера",
-    "D": "Указать сервер в `enabledMcpjsonServers` в файле `~/.claude/settings.json` раннера"
+    "D": "Указать в файле настроек раннера в качестве `apiKeyHelper` скрипт, который читает хранилище секретов"
    },
    "why_ru": {
     "A": "Claude Code подставляет значение `${ERRORS_TOKEN}` из окружения процесса, который его запускает (environment variable expansion). Когда секрет экспортирован для задания, закоммиченная запись работает без изменений, а токен не попадает в репозиторий.",
     "B": "Запасное значение `${VAR:-default}` используется, когда переменная не задана, поэтому единственное значение по умолчанию, с которым конвейер сможет пройти аутентификацию, — это сам сервисный токен, записанный в закоммиченный файл. Его мог бы прочитать каждый, у кого есть доступ к репозиторию, — и сейчас, и в истории git.",
     "C": "Managed-файл берёт MCP на раннере под исключительный контроль (exclusive control) и дублирует определение сервера вне репозитория. Его записи всё равно нужен токен: если записать токен в файл, его сможет прочитать любой пользователь машины; если сослаться на него как на `${VAR}`, задание должно его экспортировать.",
-    "D": "`enabledMcpjsonServers` одобряет серверы из `.mcp.json`, а запуск `claude -p` загружает серверы проекта, не спрашивая, так что недостающего одобрения здесь нет. Одобрение не задаёт `ERRORS_TOKEN`: заголовок по-прежнему уходил бы с нераскрытой ссылкой."
+    "D": "`apiKeyHelper` выдаёт учётные данные, которые Claude Code отправляет вместе с запросами к модели в Anthropic API. Он не задаёт `ERRORS_TOKEN`, поэтому сервер отслеживания ошибок по-прежнему получает заголовок с нераскрытой ссылкой."
    }
   },
   {
    "id": "q0292",
-   "v": 1,
+   "v": 2,
    "domain": "D2",
    "ts": "2.4",
    "objective": "O12",
@@ -596,10 +598,10 @@
    "difficulty": 2,
    "stem": "A teammate added a `docs` server to your team's committed `.mcp.json`; the entry reads its token from `${DOCS_TOKEN}`. In your session Claude says it has no tool for searching the documentation portal. A colleague suggests rewriting the server's tool descriptions. What should you do first?",
    "options": {
-    "A": "Rewrite the server's tool descriptions with examples of typical queries",
-    "B": "Run `/mcp` and check the `docs` server's status and its tool count",
-    "C": "Run `/memory` and check that the loaded `CLAUDE.md` names the `docs` server",
-    "D": "Add the `docs` server again with `claude mcp add --scope user`"
+    "A": "Rewrite the `docs` tool descriptions with examples of typical queries",
+    "B": "Open `/mcp` and read the `docs` server's status and its tool count",
+    "C": "Run `/context` and check how much context the `docs` tools use",
+    "D": "Run `claude mcp reset-project-choices` and approve the `docs` server again"
    },
    "key": [
     "B"
@@ -607,36 +609,37 @@
    "why": {
     "A": "Descriptions help Claude choose among tools it can see. Here Claude reports having no such tool, which points to connection or discovery, and better wording on a server that is not connected changes nothing.",
     "B": "`/mcp` shows each configured server's status and, for connected servers, the tool count. Within seconds it tells you whether the server failed to connect or its token variable is missing, before anything is changed.",
-    "C": "`/memory` lists the session's instruction files, and a `CLAUDE.md` line can steer Claude toward a tool that exists. It cannot make an undiscovered tool callable, so this check says nothing about why the tool is missing.",
-    "D": "A second, user-scoped copy duplicates the team's definition before the cause is known. If the token variable is missing or the server is unreachable, the copy fails in the same way."
+    "C": "`/context` shows how the context window is used, which matters when tools crowd it. It does not show whether the `docs` server connected or why its tools are missing, so it cannot tell you what to fix.",
+    "D": "Resetting approval choices acts on one guessed cause before the server's state is known. If the token variable is missing or the server cannot connect, approving it again changes nothing; `/mcp` would show which case applies."
    },
    "traps": {
     "A": "«решает другую проблему (solves a different problem)»: описания помогают выбирать среди видимых инструментов, а здесь инструмент не обнаружен",
-    "C": "«проверка инструкций вместо подключения (checking instructions instead of the connection)»: `/memory` показывает файлы инструкций, а не состояние сервера",
-    "D": "«инфраструктура раньше первого шага (over-engineering before the first step)»: вторая копия записи до того, как выяснена причина"
+    "C": "«проверка расхода контекста вместо подключения (checking context usage instead of the connection)»: `/context` показывает расход контекста, а не состояние сервера",
+    "D": "«исправление до диагноза (fix before diagnosis)»: сброс одобрений лечит одну угаданную причину, не выяснив состояние сервера"
    },
-   "rule_ru": "Сначала проверить обнаружение инструментов (verify tool discovery): `/mcp` в сессии или `claude mcp list` в терминале показывают, подключился ли сервер. Описания и инструкции влияют на выбор среди видимых инструментов, а не на их отсутствие.",
+   "rule_ru": "Сначала проверить обнаружение инструментов (verify tool discovery): `/mcp` в сессии или `claude mcp list` в терминале показывают, подключился ли сервер и почему нет. Описания и инструкции влияют на выбор среди видимых инструментов, а не на их отсутствие; менять настройки и одобрения — после диагноза.",
    "trap": "«решает другую проблему (solves a different problem)»",
    "sources": [
     "https://code.claude.com/docs/en/mcp#managing-your-servers",
     "https://code.claude.com/docs/en/mcp#tool-availability",
     "https://code.claude.com/docs/en/mcp#configuration-warnings",
-    "https://code.claude.com/docs/en/memory#view-and-edit-with-memory"
+    "https://code.claude.com/docs/en/mcp#project-scope",
+    "https://code.claude.com/docs/en/commands"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "stem_ru": "Участник вашей команды добавил сервер `docs` в закоммиченный `.mcp.json` команды; запись читает свой токен из `${DOCS_TOKEN}`. В вашей сессии Claude говорит, что у него нет инструмента для поиска по порталу документации. Коллега предлагает переписать описания инструментов сервера. Что следует сделать в первую очередь?",
    "options_ru": {
-    "A": "Переписать описания инструментов сервера с примерами типичных запросов",
-    "B": "Выполнить `/mcp` и проверить статус сервера `docs` и число его инструментов",
-    "C": "Выполнить `/memory` и проверить, что в загруженном `CLAUDE.md` назван сервер `docs`",
-    "D": "Добавить сервер `docs` ещё раз командой `claude mcp add --scope user`"
+    "A": "Переписать описания инструментов `docs` с примерами типичных запросов",
+    "B": "Открыть `/mcp` и посмотреть статус сервера `docs` и число его инструментов",
+    "C": "Выполнить `/context` и проверить, сколько контекста занимают инструменты `docs`",
+    "D": "Выполнить `claude mcp reset-project-choices` и снова одобрить сервер `docs`"
    },
    "why_ru": {
     "A": "Описания помогают Claude выбирать среди инструментов, которые он видит. Здесь Claude сообщает, что такого инструмента у него нет, а это указывает на подключение или обнаружение инструментов (tool discovery), и более удачные формулировки на сервере, который не подключён, ничего не меняют.",
     "B": "`/mcp` показывает статус каждого настроенного сервера, а для подключённых серверов — число инструментов. За считаные секунды становится ясно, в чём дело — сервер не смог подключиться или не задана переменная с его токеном, — ещё до того, как что-либо менять.",
-    "C": "`/memory` перечисляет файлы инструкций сессии, а строка в `CLAUDE.md` может направить Claude к инструменту, который существует. Сделать необнаруженный инструмент вызываемым она не может, поэтому такая проверка ничего не говорит о том, почему инструмента нет.",
-    "D": "Вторая копия с областью действия пользователя (user scope) дублирует определение команды до того, как выяснена причина. Если переменная с токеном не задана или сервер недоступен, копия даст сбой точно так же."
+    "C": "`/context` показывает, как расходуется контекстное окно (context window), а это важно, когда инструменты его загромождают. Но он не показывает, подключился ли сервер `docs` и почему его инструментов нет, поэтому не может подсказать, что исправлять.",
+    "D": "Сброс решений об одобрении нацелен на одну угаданную причину, когда состояние сервера ещё неизвестно. Если переменная с токеном не задана или сервер не может подключиться, повторное одобрение ничего не изменит; `/mcp` показал бы, какой из этих случаев имеет место."
    }
   }
  ]
