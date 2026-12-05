@@ -1,0 +1,117 @@
+{
+ "batch": "b17",
+ "title": "O9: tool_choice по гайду (замена q0142, q0148)",
+ "questions": [
+  {
+   "id": "q0343",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O9",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "A claims pipeline was built for repair estimates and forces `extract_estimate` by name on each request. Police reports and medical bills now arrive in the same stream with no type label, and an extraction tool was added for each of them. Both still come back as `extract_estimate` calls with empty or invented fields. The loader fails on a response without a `tool_use` block. Which change should the team make?",
+   "options": {
+    "A": "Switch `tool_choice` to `auto` and describe in each tool which documents it covers",
+    "B": "Set `strict: true` on each extraction tool definition",
+    "C": "Send `{\"type\": \"any\"}` as `tool_choice` on each extraction request",
+    "D": "Mark the `extract_estimate` fields a document may lack as nullable"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "Better descriptions help Claude match a document to its tool, but `auto` lets Claude decide whether to call a tool at all. A text reply stays possible, and the loader fails on a response without a `tool_use` block.",
+    "B": "`strict: true` makes the input of a tool call match that tool's schema. It has no say in which tool is called: with `extract_estimate` still forced, police reports and medical bills would go on filling the estimate schema.",
+    "C": "`any` requires a call to one of the provided tools without fixing which one. Every response still carries a `tool_use` block for the loader, and Claude picks the extraction tool that fits the document in front of it.",
+    "D": "Nullable fields let Claude leave a value empty when the document lacks it, which may stop the invented values. The report or bill would still be recorded as an estimate, and its own extraction tool would never be called."
+   },
+   "traps": {
+    "A": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: описания помогают выбрать инструмент, но при `auto` модель может ответить текстом — вызов не гарантирован",
+    "B": "«соседний механизм (neighbouring feature)»: `strict: true` (strict tool use) отвечает за форму входных данных вызова, а не за то, какой инструмент вызван",
+    "D": "«решает другую проблему (solves a different problem)»: nullable-поля убирают выдуманные значения, но документ по-прежнему попадает в схему сметы — причина в выборе по имени (forced tool selection)"
+   },
+   "rule_ru": "Схем извлечения несколько, а тип документа заранее неизвестен — `tool_choice: {\"type\": \"any\"}`: вызов обязателен, а инструмент выбирает модель (must call a tool, can choose which). Выбор по имени (forced tool selection) годится, только когда нужный инструмент известен до запроса; `auto` вызов не гарантирует; `strict` и nullable-поля меняют содержимое вызова, а не то, какой инструмент вызван.",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#when-claude-uses-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use#how-it-works",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#specifying-client-tools"
+   ],
+   "created": "2026-12-05",
+   "updated": "2026-12-05",
+   "stem_ru": "Конвейер обработки страховых заявлений создавался для смет на ремонт и в каждом запросе принудительно выбирает `extract_estimate` по имени (forced tool selection). Теперь в том же потоке без метки типа приходят полицейские протоколы и медицинские счета, и для каждого из них добавлен свой инструмент извлечения. И те и другие по-прежнему возвращаются как вызовы `extract_estimate` с пустыми или выдуманными полями. Загрузчик падает на ответе без блока `tool_use`. Какое изменение команде следует внести?",
+   "options_ru": {
+    "A": "Переключить `tool_choice` на `auto` и описать в каждом инструменте, какие документы он обрабатывает",
+    "B": "Задать `strict: true` в определении каждого инструмента извлечения",
+    "C": "Отправлять `{\"type\": \"any\"}` в качестве `tool_choice` в каждом запросе на извлечение",
+    "D": "Пометить поля `extract_estimate`, которых в документе может не быть, как допускающие null (nullable)"
+   },
+   "why_ru": {
+    "A": "Более точные описания помогают Claude сопоставить документ с предназначенным для него инструментом, но при `auto` Claude сам решает, вызывать ли инструмент вообще. Ответ текстом остаётся возможным, а загрузчик падает на ответе без блока `tool_use`.",
+    "B": "`strict: true` обеспечивает соответствие входных данных вызова схеме этого инструмента (schema conformance). На выбор вызываемого инструмента он не влияет: пока `extract_estimate` по-прежнему выбирается принудительно (forced tool selection), полицейские протоколы и медицинские счета так и продолжали бы заполнять схему сметы.",
+    "C": "`any` требует вызвать один из переданных инструментов, но не задаёт, какой именно. Каждый ответ по-прежнему содержит блок `tool_use` для загрузчика, а Claude выбирает инструмент извлечения, который подходит к документу перед ним. Гайд vs документация: на экзамене это верный ответ; в текущем API Opus 5.5, Sonnet 5.5 и Fable 5.x отвечают на `any` и forced ошибкой 400, там вместо этого `auto` + `strict: true` или structured outputs.",
+    "D": "Поля, допускающие null (nullable), позволяют Claude оставить значение пустым, если в документе его нет, и это может прекратить выдумывание значений. Но протокол или счёт всё равно записывался бы как смета, а его собственный инструмент извлечения так и не вызывался бы."
+   }
+  },
+  {
+   "id": "q0344",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.3",
+   "objective": "O9",
+   "scenario": "support",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 2,
+   "stem": "A support agent runs its own loop on the Messages API with six tools. Every conversation must open with a `check_service_status` call; on the turns after it, Claude decides which tool to call or whether to answer the customer in text. How should the loop set `tool_choice`?",
+   "options": {
+    "A": "Force `check_service_status` by name on every request to the Messages API",
+    "B": "Send `{\"type\": \"any\"}` on the first request, then `auto`",
+    "C": "Send `{\"type\": \"any\"}` on every request to the Messages API",
+    "D": "Force `check_service_status` by name on the first request, then `auto`"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "A named tool in `tool_choice` forces that tool on each request that carries it. Every response would start with another `check_service_status` call: the next step is no longer Claude's choice, and no turn can be a text answer.",
+    "B": "`any` obliges Claude to call one of the provided tools but does not force a particular one. The first response would be a tool call, yet it could be any of the six, so the conversation may open with another tool.",
+    "C": "`any` on every request fails twice: it does not fix which of the six tools is called first, and it requires a tool call in every later response, so no turn can be a plain text answer to the customer.",
+    "D": "Naming the tool in `tool_choice` makes the first response a `check_service_status` call. `auto` on the following requests returns the decision to Claude: it may call any of the six tools or answer the customer in text."
+   },
+   "traps": {
+    "A": "«верный приём не на той стадии (right technique, wrong stage)»: выбор по имени (forced tool selection) нужен только на первом запросе; на каждом запросе он снова вызывает тот же инструмент и не даёт ответить текстом",
+    "B": "«`any` не выбирает инструмент (any does not pick the tool)»: `any` гарантирует вызов какого-то из шести инструментов, а не `check_service_status`",
+    "C": "«принуждение там, где решает модель (forcing where the model should decide)»: `any` на каждом запросе не задаёт первый инструмент и не даёт ответить клиенту текстом"
+   },
+   "rule_ru": "Обязателен конкретный первый шаг — на первом запросе выбор по имени (`tool_choice: {\"type\": \"tool\", \"name\": …}`, forced tool selection), на следующих — `auto`: модель снова сама решает, какой инструмент вызвать или ответить текстом. `any` гарантирует вызов, но не какого инструмента; принуждение на каждом запросе не даёт ни выбрать другой шаг, ни закончить текстом.",
+   "trap": "«`any` не выбирает инструмент (any does not pick the tool)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#when-claude-uses-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools"
+   ],
+   "created": "2026-12-05",
+   "updated": "2026-12-06",
+   "stem_ru": "Агент поддержки с шестью инструментами работает в собственном цикле поверх Messages API. Каждый разговор должен начинаться с вызова `check_service_status`; на следующих за ним ходах Claude сам решает, какой инструмент вызвать или ответить ли клиенту текстом. Как цикл должен задавать `tool_choice`?",
+   "options_ru": {
+    "A": "Принудительно выбирать `check_service_status` по имени в каждом запросе к Messages API",
+    "B": "Отправлять `{\"type\": \"any\"}` в первом запросе, затем `auto`",
+    "C": "Отправлять `{\"type\": \"any\"}` в каждом запросе к Messages API",
+    "D": "Принудительно выбирать `check_service_status` по имени в первом запросе, затем `auto`"
+   },
+   "why_ru": {
+    "A": "Если назвать инструмент в `tool_choice` (forced tool selection), он принудительно вызывается в каждом запросе с этим значением. Каждый ответ начинался бы с очередного вызова `check_service_status`: следующий шаг больше не зависит от выбора Claude, и ни один ход не может быть текстовым ответом.",
+    "B": "`any` обязывает Claude вызвать один из переданных инструментов, но не принуждает к какому-то конкретному. Первый ответ был бы вызовом инструмента, однако это мог бы быть любой из шести, поэтому разговор может начаться с другого инструмента.",
+    "C": "`any` в каждом запросе не годится по двум причинам: он не задаёт, какой из шести инструментов вызывается первым, и требует вызова инструмента в каждом следующем ответе, поэтому ни один ход не может быть простым текстовым ответом клиенту.",
+    "D": "Указание инструмента по имени в `tool_choice` (forced tool selection) делает первый ответ вызовом `check_service_status`. `auto` в следующих запросах снова оставляет решение за Claude: он может вызвать любой из шести инструментов или ответить клиенту текстом. Гайд vs документация: на экзамене это верный ответ; в текущем API Opus 5.5, Sonnet 5.5 и Fable 5.x отвечают на `any` и forced ошибкой 400, там вместо этого `auto` + `strict: true` или structured outputs."
+   }
+  }
+ ]
+}

@@ -55,58 +55,6 @@
    }
   },
   {
-   "id": "q0142",
-   "v": 1,
-   "domain": "D2",
-   "ts": "2.3",
-   "objective": "O9",
-   "scenario": "support",
-   "select": 1,
-   "kind": "fact",
-   "difficulty": 1,
-   "stem": "A support agent has finished its lookups, and the application sends one more request to get the written reply for the customer. The `tools` array stays in that request unchanged, and twice this week the model called `issue_credit` again at this step. Which `tool_choice` should this request send?",
-   "options": {
-    "A": "`{\"type\": \"auto\"}`",
-    "B": "`{\"type\": \"any\"}`",
-    "C": "`{\"type\": \"tool\", \"name\": \"issue_credit\"}`",
-    "D": "`{\"type\": \"none\"}`"
-   },
-   "key": [
-    "D"
-   ],
-   "why": {
-    "A": "`auto` is what a request with tools uses by default: Claude decides between text and a tool call. That freedom is how `issue_credit` came to be called again at this step.",
-    "B": "`any` obliges Claude to call one of the provided tools. The final request could then not return a written reply at all, and every run would end this step with another tool call.",
-    "C": "Naming `issue_credit` forces exactly the call the application wants to rule out: on every run the response would start with that `tool_use` block instead of the written reply.",
-    "D": "`none` prevents Claude from using any tool on this request, even though the definitions stay in `tools`. The response can then only be text, which is the reply the application is waiting for."
-   },
-   "traps": {
-    "A": "«`auto` ничего не гарантирует (auto guarantees neither a call nor its absence)»: модель по-прежнему решает сама и может вызвать инструмент",
-    "B": "«значение с обратным смыслом (opposite value)»: `any` требует вызова, текстового ответа не будет",
-    "C": "«значение с обратным смыслом (opposite value)»: выбор по имени принуждает тот самый лишний вызов"
-   },
-   "rule_ru": "Запретить вызовы на одном запросе, не трогая массив `tools`, — `tool_choice: {\"type\": \"none\"}` (prevents tool use). `auto` оставляет решение модели, `any` и выбор по имени (forced tool use) вызов требуют.",
-   "trap": "«`auto` ничего не гарантирует (auto guarantees neither a call nor its absence)»",
-   "sources": [
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use"
-   ],
-   "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Агент поддержки завершил поиск данных, и приложение отправляет ещё один запрос, чтобы получить письменный ответ для клиента. Массив `tools` остаётся в этом запросе без изменений, и дважды за эту неделю модель на этом шаге снова вызвала `issue_credit`. Какой `tool_choice` следует отправлять в этом запросе?",
-   "options_ru": {
-    "A": "`{\"type\": \"auto\"}`",
-    "B": "`{\"type\": \"any\"}`",
-    "C": "`{\"type\": \"tool\", \"name\": \"issue_credit\"}`",
-    "D": "`{\"type\": \"none\"}`"
-   },
-   "why_ru": {
-    "A": "`auto` — то, что запрос с инструментами использует по умолчанию: Claude сам выбирает между текстом и вызовом инструмента. Именно из-за этой свободы `issue_credit` и был снова вызван на этом шаге.",
-    "B": "`any` обязывает Claude вызвать один из переданных инструментов. Тогда финальный запрос вообще не смог бы вернуть письменный ответ, и в каждом запуске этот шаг заканчивался бы ещё одним вызовом инструмента.",
-    "C": "Выбор `issue_credit` по имени (forced tool selection) принуждает именно к тому вызову, который приложение хочет исключить: в каждом запуске ответ начинался бы с этого блока `tool_use`, а не с письменного ответа.",
-    "D": "`none` запрещает Claude использовать какие-либо инструменты в этом запросе, хотя определения остаются в `tools`. Тогда ответ может быть только текстом — тем самым ответом, которого ждёт приложение."
-   }
-  },
-  {
    "id": "q0143",
    "v": 2,
    "domain": "D4",
@@ -380,59 +328,6 @@
     "B": "При `auto`, действующем по умолчанию, каждый ответ и так вызывает `record_invoice`, поэтому принудительный выбор инструмента (forced tool use) ничего не меняет. `tool_choice` определяет, будет ли вызван инструмент, а не то, какие из напечатанных строк Claude записывает как позиции.",
     "C": "Если пересчитать итог по позициям, среди которых есть переносимые промежуточные итоги, получится неверный итог, совпадающий с неверными позициями. Расхождение пропадает из виду, а в каждой многостраничной записи суммы по-прежнему посчитаны дважды.",
     "D": "Проверка суммы ловит каждую ошибочную запись, и повтор с сообщением об ошибке (retry with error feedback) может её исправить, но модель по-прежнему не знает правила. Тогда каждый многостраничный счёт стоит лишнего обмена запросом и ответом (round trip), а причина остаётся на месте."
-   }
-  },
-  {
-   "id": "q0148",
-   "v": 2,
-   "domain": "D2",
-   "ts": "2.3",
-   "objective": "O9",
-   "scenario": "support",
-   "select": 1,
-   "kind": "fact",
-   "difficulty": 2,
-   "stem": "A support assistant used to write a short status line before each tool call, and the UI showed it to the customer. Since the team began forcing `lookup_order` through `tool_choice` on the first request, that response has no status line, although the system prompt still asks for one. The team wants the line back in the same response as the call. Which change achieves this?",
-   "options": {
-    "A": "Send `{\"type\": \"any\"}` on the first request with only `lookup_order` in `tools`",
-    "B": "Send `{\"type\": \"none\"}` on the first request, then force `lookup_order` on the second",
-    "C": "Fetch the order in code first and drop `lookup_order` from `tools`",
-    "D": "Send `auto` on the first request and ask for `lookup_order` in the user message"
-   },
-   "key": [
-    "D"
-   ],
-   "why": {
-    "A": "With `lookup_order` as the only tool, `any` forces exactly the call the named tool did, and the API makes the response start with it. No text can come before the `tool_use` block, whatever the system prompt asks.",
-    "B": "`none` makes the first response text only, and the forced second request starts with the call. The line and the call then arrive in two responses, with an extra round trip, while the team wants them in one.",
-    "C": "Fetching the order in code makes the lookup certain, but the response then contains no tool call at all. The status line has no call to precede, and the team wanted the line and the call in one response.",
-    "D": "Under `auto` Claude can write text before a tool call; for this the docs suggest keeping `auto` and asking for the tool explicitly in a user message. The call is then requested, no longer forced."
-   },
-   "traps": {
-    "A": "«то же принуждение другим значением (same forcing under another value)»: `any` при единственном инструменте — то же принуждение к `lookup_order`",
-    "B": "«решает другую проблему (solves a different problem)»: текст и вызов окажутся в двух разных ответах, а нужны в одном",
-    "C": "«инфраструктура раньше первого шага (over-engineering before the first step)»: поиск уходит в код, вызова в ответе больше нет — строке не перед чем стоять"
-   },
-   "rule_ru": "При `any` и выборе по имени (forced tool use) ответ начинается с блока `tool_use`: текста перед вызовом не будет, даже если его просит промпт (а `any` при одном инструменте — то же принуждение). Нужны текст и вызов в одном ответе — `auto` и явная просьба вызвать инструмент в user-сообщении, но это уже просьба, а не гарантия вызова.",
-   "trap": "«то же принуждение другим значением (same forcing under another value)»",
-   "sources": [
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#model-responses-with-tools"
-   ],
-   "created": "2026-12-04",
-   "updated": "2026-12-05",
-   "stem_ru": "Ассистент поддержки раньше писал короткую строку статуса перед каждым вызовом инструмента, и интерфейс показывал её клиенту. С тех пор как команда начала принудительно выбирать `lookup_order` через `tool_choice` в первом запросе, в этом ответе нет строки статуса, хотя системный промпт по-прежнему её просит. Команда хочет вернуть эту строку в тот же ответ, в котором находится вызов. Какое изменение позволяет этого добиться?",
-   "options_ru": {
-    "A": "Отправлять `{\"type\": \"any\"}` в первом запросе, где в `tools` только `lookup_order`",
-    "B": "Отправлять `{\"type\": \"none\"}` в первом запросе, затем принудительно выбирать `lookup_order` во втором",
-    "C": "Сначала получать заказ в коде, а `lookup_order` убрать из `tools`",
-    "D": "Отправлять `auto` в первом запросе и просить о вызове `lookup_order` в сообщении пользователя"
-   },
-   "why_ru": {
-    "A": "Когда `lookup_order` — единственный инструмент, `any` принуждает ровно к тому же вызову, к которому принуждал инструмент, указанный по имени (forced tool use), и API делает так, что ответ начинается с этого вызова. Перед блоком `tool_use` не может стоять никакой текст, что бы ни просил системный промпт.",
-    "B": "`none` делает первый ответ чисто текстовым, а ответ на второй, принудительный запрос начинается с вызова. Тогда строка и вызов приходят в двух ответах, с лишним циклом запроса и ответа (round trip), а команде они нужны в одном.",
-    "C": "Если получать заказ в коде, поиск выполняется гарантированно, но тогда в ответе вообще нет вызова инструмента. Строке статуса не перед чем стоять, а команда хотела получить строку и вызов в одном ответе.",
-    "D": "При `auto` Claude может написать текст перед вызовом инструмента; для этого документация предлагает оставить `auto` и явно попросить о вызове инструмента в сообщении пользователя. Тогда вызов запрашивается, но больше не является принудительным."
    }
   },
   {
