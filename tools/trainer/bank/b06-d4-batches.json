@@ -4,7 +4,7 @@
  "questions": [
   {
    "id": "q0161",
-   "v": 1,
+   "v": 2,
    "domain": "D4",
    "ts": "4.5",
    "objective": "O21",
@@ -13,26 +13,26 @@
    "difficulty": 2,
    "stem": "During an incident, a deployment pipeline step has Claude draft the rollback plan from the failed deploy's logs, and the rollback cannot start until the on-call engineer has the plan. To cut cost, finance has asked that every pipeline step move to the Message Batches API. How should this step call Claude?",
    "options": {
-    "A": "Submit the logs as a batch with the pipeline run ID as `custom_id` and match the plan by it",
-    "B": "Call the Messages API at every deploy and keep the drafted plan on file until it is needed",
-    "C": "Call the Messages API from the step and show the plan from that response",
-    "D": "Add the logs to one nightly batch and file the drafted plans the next morning"
+    "A": "Add the step's request to the batch sent every five minutes and match the plan to its run by `custom_id`",
+    "B": "Call the Messages API as each deploy starts and store its plan with the deploy",
+    "C": "Call the Messages API from the step and take the plan from the response it returns",
+    "D": "Add the step's request to the batch sent every night and match the plan to its run by `custom_id`"
    },
    "key": [
     "C"
    ],
    "why": {
-    "A": "`custom_id` only ties a result to its request; it does not make a batch faster. Most batches end within an hour, but processing may take up to 24 hours with no latency guarantee, and the rollback would wait all that time.",
-    "B": "At deploy time there are no failure logs to draft from, so a plan written then is not the plan this incident needs. It also pays for a call on every deploy, although finance asked for lower cost.",
+    "A": "A five-minute schedule only shortens the wait before submission, and `custom_id` only matches each plan to its run. Processing has no latency guarantee: most batches end within an hour, but results may take up to 24 hours, and the rollback would wait all that time.",
+    "B": "At deploy start there are no failure logs yet, so a plan drafted then cannot address the failure this step handles. A full-price call on every deploy also raises cost instead of cutting it.",
     "C": "The rollback is blocked until the plan exists, so the call has to return the answer itself. The synchronous Messages API responds as soon as generation finishes; a 50% discount does not justify a wait of up to 24 hours with no guarantee.",
-    "D": "A nightly batch suits plans nobody is waiting for. Here the rollback is held until the plan exists, so sending the logs at night and reading the results the next morning leaves the incident open for hours."
+    "D": "A nightly batch suits plans nobody is waiting for. Here the rollback is held until the plan exists, so holding the request until night leaves the incident open for hours before the batch even starts processing."
    },
    "traps": {
-    "A": "«типичное время вместо гарантии (typical latency instead of a guaranteed SLA)»: `custom_id` только связывает запрос с результатом, а пакет даже из одного запроса может идти до 24 часов",
-    "B": "«решает другую проблему (solves a different problem)»: до сбоя логов ещё нет, а вызов на каждый деплой расход только увеличивает",
+    "A": "«типичное время вместо гарантии (typical latency instead of a guaranteed SLA)»: частая отправка сокращает только ожидание до отправки, а обработка пакета идёт до 24 часов без гарантии",
+    "B": "«решает другую проблему (solves a different problem)»: на старте деплоя логов сбоя ещё нет, а вызов на каждый деплой расход только увеличивает",
     "D": "«скидка вместо требования к задержке (discount over the latency requirement)»: пакет ради экономии там, где результата ждут"
    },
-   "rule_ru": "Если человек или процесс стоит и ждёт ответа (blocking workflow), нужен синхронный Messages API: результат читают прямо из ответа на вызов. У Message Batches API нет гарантии задержки (no latency SLA): до 24 часов даже для одного запроса.",
+   "rule_ru": "Если человек или процесс стоит и ждёт ответа (blocking workflow), нужен синхронный Messages API: результат читают прямо из ответа на вызов. У Message Batches API нет гарантии задержки (no latency SLA): обработка — до 24 часов, как часто пакеты ни отправляй.",
    "trap": "«типичное время вместо гарантии (typical latency instead of a guaranteed SLA)»",
    "sources": [
     "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
@@ -41,19 +41,19 @@
     "https://platform.claude.com/docs/en/build-with-claude/batch-processing#retrieving-batch-results"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "stem_ru": "Во время инцидента шаг конвейера деплоя поручает Claude составить план отката по логам неудавшегося деплоя, и откат не может начаться, пока дежурный инженер не получит этот план. Чтобы сократить расходы, финансовый отдел попросил перевести каждый шаг конвейера на Message Batches API. Как этот шаг должен вызывать Claude?",
    "options_ru": {
-    "A": "Отправлять логи пакетом с ID запуска конвейера в качестве `custom_id` и сопоставлять план по нему",
-    "B": "Вызывать Messages API при каждом деплое и держать составленный план в архиве, пока он не понадобится",
-    "C": "Вызывать Messages API из шага и показывать план из ответа на этот вызов",
-    "D": "Добавлять логи в один ночной пакет и отправлять составленные планы в архив на следующее утро"
+    "A": "Добавлять запрос шага в пакет, который отправляется каждые пять минут, и сопоставлять план с его запуском по `custom_id`",
+    "B": "Вызывать Messages API в начале каждого деплоя и хранить план вместе с этим деплоем",
+    "C": "Вызывать Messages API из шага и брать план из ответа, который возвращает вызов",
+    "D": "Добавлять запрос шага в пакет, который отправляется каждую ночь, и сопоставлять план с его запуском по `custom_id`"
    },
    "why_ru": {
-    "A": "`custom_id` только связывает результат с его запросом; пакет от этого быстрее не становится. Большинство пакетов завершается в течение часа, но обработка может занять до 24 часов без гарантии по задержке (no latency guarantee), и всё это время откат будет ждать.",
-    "B": "В момент деплоя ещё нет логов сбоя, по которым можно составить план, поэтому написанный тогда план — не тот, что нужен для этого инцидента. Кроме того, за вызов придётся платить при каждом деплое, хотя финансовый отдел просил снизить расходы.",
+    "A": "Расписание с интервалом в пять минут сокращает только ожидание до отправки, а `custom_id` только сопоставляет каждый план с его запуском. Гарантии по задержке (latency guarantee) у обработки нет: большинство пакетов завершается в течение часа, но на результаты может уйти до 24 часов, и откат ждал бы всё это время.",
+    "B": "В начале деплоя логов сбоя ещё нет, поэтому план, составленный в этот момент, не может учитывать сбой, которым занимается этот шаг. К тому же вызов по полной цене при каждом деплое увеличивает расходы, а не сокращает их.",
     "C": "Откат заблокирован, пока нет плана, поэтому ответ должен вернуть сам вызов. Синхронный (synchronous) Messages API отвечает, как только заканчивается генерация; скидка 50% не оправдывает ожидания до 24 часов без гарантии.",
-    "D": "Ночной пакет подходит для планов, которых никто не ждёт. Здесь откат задержан, пока нет плана, поэтому если отправлять логи ночью, а результаты читать на следующее утро, инцидент останется открытым на часы."
+    "D": "Ночной пакет подходит для планов, которых никто не ждёт. Здесь откат задержан до появления плана, поэтому, если держать запрос до ночи, инцидент часами остаётся открытым ещё до того, как обработка пакета вообще начнётся."
    }
   },
   {
@@ -113,57 +113,58 @@
   },
   {
    "id": "q0163",
-   "v": 1,
+   "v": 2,
    "domain": "D4",
    "ts": "4.5",
    "objective": "O21",
    "scenario": "extraction",
    "select": 1,
    "difficulty": 3,
-   "stem": "Every night a retailer extracts line items from about 30,000 supplier invoices through the Message Batches API, and buyers review the output at the end of the week. A new check needs each supplier's agreed payment terms, which the ERP returns for the supplier number stored with every invoice record. Which change fits this pipeline?",
+   "stem": "Every night a retailer extracts line items from about 30,000 invoices of some 6,000 suppliers through the Message Batches API, and buyers review the output at the end of the week. A new check needs each supplier's agreed payment terms, which the ERP returns for the supplier number stored with every invoice record. Which change fits this pipeline?",
    "options": {
-    "A": "Define a `get_payment_terms` tool in each batch request and return its result when Claude calls it",
-    "B": "Run the extraction through synchronous Messages API calls with a `get_payment_terms` tool loop",
-    "C": "Submit one batch per tool round and fetch the requested payment terms from the ERP between batches",
-    "D": "Read each supplier's terms from the ERP before submission and write them into that request's prompt"
+    "A": "Add the ERP's payment-terms table to every request as a system block with `cache_control`",
+    "B": "Move the extraction to synchronous Messages API calls with a `get_payment_terms` tool loop",
+    "C": "Run one batch per tool round, answering the `get_payment_terms` calls from the ERP in between",
+    "D": "Look up each supplier's terms in the ERP before submission and add them to that request's prompt"
    },
    "key": [
     "D"
    ],
    "why": {
-    "A": "A batch request is a single Messages call. When Claude calls a client tool, the result ends with `stop_reason: \"tool_use\"`, and no `tool_result` can be sent back during batch processing, so that request ends without the checked output.",
+    "A": "Each invoice needs one supplier's terms, yet all 30,000 requests would carry the terms of all 6,000 suppliers. Cache hits in a batch are best-effort, so many requests pay for the whole table, and Claude must find the right row in it.",
     "B": "A synchronous tool loop would work, but it gives up the 50% batch discount on 30,000 invoices nobody waits for and adds a round trip per invoice for data the pipeline can look up beforehand.",
     "C": "It works mechanically, but takes two batch cycles: a first batch whose results stop at each `tool_use`, then a second with the `tool_result` blocks, each up to 24 hours and re-sending every invoice — for a value the pipeline can look up itself.",
-    "D": "The supplier number is known before any request is sent, so the pipeline can fetch the terms itself. With the terms in the prompt, each request stays one independent call — exactly what batch processing handles, at batch pricing."
+    "D": "The supplier number is known before any request is sent, so the pipeline can fetch the terms itself. Each request then carries only its own supplier's terms and stays one independent call — exactly what batch processing handles, at batch pricing."
    },
    "traps": {
-    "A": "«свой инструмент внутри пакета (client tool inside a batch request)»: запрос закончится на `tool_use`, вернуть `tool_result` во время обработки некуда",
+    "A": "«всегда загружено вместо по требованию (always-loaded instead of on-demand)»: в каждом запросе — условия всех 6 000 поставщиков ради одного, а кэш в пакете срабатывает не всегда",
     "B": "«синхронный API там, где ответа не ждут (synchronous API for a latency-tolerant job)»: цикл с инструментом и полная цена ради данных, известных заранее",
-    "C": "«инфраструктура раньше первого шага (over-engineering before the first step)»: два пакета подряд и повторная отправка всех счетов ради значения, которое конвейер может найти сам"
+    "C": "«инструмент для данных, известных заранее (tool call for data known in advance)»: два пакета подряд и повторная отправка всех счетов ради значения, которое конвейер находит сам"
    },
-   "rule_ru": "В пакете (Message Batches) каждый запрос — один независимый вызов без возврата `tool_result`. Данные, которые можно получить заранее по известному ключу, кладут в промпт до отправки (pre-fetch), а не отдают модели как клиентский инструмент (client tool).",
-   "trap": "«свой инструмент внутри пакета (client tool inside a batch request)»",
+   "rule_ru": "В пакете (Message Batches) каждый запрос — один независимый вызов без возврата `tool_result`. Данные, которые можно получить заранее по известному ключу, конвейер сам кладёт в промпт каждого запроса до отправки (pre-fetch) — только то, что нужно этому запросу, — а не отдаёт модели как клиентский инструмент (client tool).",
+   "trap": "«инструмент для данных, известных заранее (tool call for data known in advance)»",
    "sources": [
     "https://platform.claude.com/docs/en/build-with-claude/batch-processing#how-the-message-batches-api-works",
-    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#server-tools-and-the-agentic-loop",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#using-prompt-caching-with-message-batches",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#server-tools-and-the-agentic-loop",
     "https://platform.claude.com/docs/en/build-with-claude/batch-processing#pricing",
     "https://platform.claude.com/docs/en/build-with-claude/batch-processing#faq"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Каждую ночь ритейлер извлекает позиции примерно из 30 000 счетов поставщиков через Message Batches API, а закупщики просматривают результат в конце недели. Для новой проверки нужны согласованные условия оплаты каждого поставщика, которые ERP возвращает по номеру поставщика, хранящемуся вместе с каждой записью счёта. Какое изменение подходит этому конвейеру?",
+   "updated": "2026-12-05",
+   "stem_ru": "Каждую ночь ритейлер через Message Batches API извлекает позиции примерно из 30 000 счетов, которые выставили около 6000 поставщиков, а закупщики просматривают результат в конце недели. Для новой проверки нужны согласованные условия оплаты каждого поставщика, которые ERP возвращает по номеру поставщика, хранящемуся вместе с каждой записью счёта. Какое изменение подходит этому конвейеру?",
    "options_ru": {
-    "A": "Определить инструмент `get_payment_terms` в каждом запросе пакета и возвращать его результат, когда Claude его вызывает",
-    "B": "Выполнять извлечение синхронными вызовами Messages API с циклом вызовов инструмента `get_payment_terms`",
-    "C": "Отправлять по одному пакету на каждый круг вызова инструмента и между пакетами получать запрошенные условия оплаты из ERP",
-    "D": "Считывать условия каждого поставщика из ERP до отправки и вписывать их в промпт соответствующего запроса"
+    "A": "Добавить таблицу условий оплаты из ERP в каждый запрос как блок системного промпта с `cache_control`",
+    "B": "Перевести извлечение на синхронные вызовы Messages API с циклом вызовов инструмента `get_payment_terms`",
+    "C": "Запускать по одному пакету на каждый круг вызова инструмента, а между пакетами отвечать на вызовы `get_payment_terms` данными из ERP",
+    "D": "До отправки найти в ERP условия каждого поставщика и добавить их в промпт соответствующего запроса"
    },
    "why_ru": {
-    "A": "Запрос в пакете — это один вызов Messages. Когда Claude вызывает клиентский инструмент (client tool), результат заканчивается на `stop_reason: \"tool_use\"`, а отправить `tool_result` обратно во время обработки пакета нельзя, поэтому такой запрос завершается без вывода с выполненной проверкой.",
-    "B": "Синхронный цикл с инструментом работал бы, но он лишает 50%-ной скидки пакета на 30 000 счетов, которых никто не ждёт, и добавляет на каждый счёт лишний обмен запросом и ответом (round trip) ради данных, которые конвейер может найти заранее.",
+    "A": "Каждому счёту нужны условия одного поставщика, а все 30 000 запросов содержали бы условия всех 6000 поставщиков. Попадания в кеш (cache hits) в пакете происходят лишь по возможности (best-effort), поэтому многим запросам придётся оплачивать всю таблицу, а Claude должен найти в ней нужную строку.",
+    "B": "Синхронный цикл с инструментом работал бы, но с ним вы теряете 50%-ную скидку пакета на 30 000 счетов, которых никто не ждёт, и добавляете на каждый счёт обмен запросом и ответом (round trip) ради данных, которые конвейер может найти заранее.",
     "C": "Технически это работает, но требует двух циклов пакетной обработки: первый пакет, результаты которого останавливаются на каждом `tool_use`, затем второй — с блоками `tool_result`; каждый может идти до 24 часов, и каждый счёт приходится отправлять повторно — ради значения, которое конвейер может найти сам.",
-    "D": "Номер поставщика известен ещё до отправки любого запроса, поэтому конвейер может получить условия сам. Когда условия уже в промпте, каждый запрос остаётся одним независимым вызовом — именно с этим пакетная обработка (batch processing) и справляется, причём по пакетным ценам."
+    "D": "Номер поставщика известен ещё до отправки любого запроса, поэтому конвейер может получить условия сам. Тогда каждый запрос содержит только условия своего поставщика и остаётся одним независимым вызовом — именно с этим пакетная обработка (batch processing) и справляется, причём по пакетным ценам."
    }
   },
   {
@@ -275,7 +276,7 @@
   },
   {
    "id": "q0166",
-   "v": 1,
+   "v": 2,
    "domain": "D4",
    "ts": "4.5",
    "objective": "O21",
@@ -284,47 +285,48 @@
    "difficulty": 3,
    "stem": "An insurer extracts fields from 50,000 claim forms every night, and analysts open the results two days later. Each synchronous request defines one tool, `record_claim`; the code reads the fields from the returned `tool_use` block and sends nothing back. Finance asks for lower cost, but a colleague objects that tool use rules out the Message Batches API. What should you do?",
    "options": {
-    "A": "Keep the synchronous Messages API calls and cache the tool definition with `cache_control`",
-    "B": "Submit the requests in one batch without the tool and ask for JSON output in the prompt text",
-    "C": "Submit the requests in one batch with the tool and answer each `tool_use` block in a second batch",
-    "D": "Submit the requests in one batch with the tool and read each `tool_use` block from the result lines"
+    "A": "Keep the synchronous calls and take the fields from the `tool_use` block in each response",
+    "B": "Keep the synchronous calls, return each `tool_result` and read Claude's final reply",
+    "C": "Move the requests to a batch and return each `tool_result` in a follow-up batch",
+    "D": "Move the requests to a batch and take the fields from the `tool_use` block in each result line"
    },
    "key": [
     "D"
    ],
    "why": {
-    "A": "Caching the short tool definition saves little, and the premise is false: single-turn tool use works in a batch. With results read two days later, staying synchronous forgoes the 50% discount for no benefit.",
-    "B": "Removing the tool is unnecessary and trades schema-shaped tool input for free-text JSON that may not parse. Tool use is among the request features a batch accepts; only a mid-request `tool_result` exchange is impossible.",
-    "C": "Nothing needs to be returned: the pipeline never executes `record_claim`, and the extracted fields are the tool call's input. A second batch with `tool_result` blocks would add waiting and cost for an answer that is already complete.",
-    "D": "Each request is a complete single call: Claude's `tool_use` block already carries the extracted fields, and no `tool_result` follows. Tool use can be batched and analysts wait two days, so the job gets the 50% discount unchanged."
+    "A": "This accepts the colleague's premise, which is false: tool use is among the request features a batch accepts, and each call here ends with its `tool_use` block. With results read two days later, staying synchronous forgoes the 50% discount for no benefit.",
+    "B": "Nothing needs to go back: the pipeline never executes `record_claim`, and the fields are the call's input. Each `tool_result` would add a second full-price request per form, and staying synchronous still forgoes the 50% batch discount.",
+    "C": "Nothing needs to go back: the fields are already in each `tool_use` block. A follow-up batch of `tool_result` blocks would add a second wait of up to 24 hours and a second bill for an answer that is already complete.",
+    "D": "Each request is one complete call: Claude's `tool_use` block already carries the extracted fields, and no `tool_result` follows. Tool use can be batched and the analysts wait two days, so the job gets the 50% discount unchanged."
    },
    "traps": {
     "A": "«запрет шире, чем он есть (reading the tool limit too broadly)»: в пакете нельзя вернуть `tool_result` посреди запроса, а объявить инструмент и получить `tool_use` можно",
-    "B": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: JSON по просьбе вместо схемы инструмента",
-    "C": "«механизм, которого нет в условии (mechanism the scenario does not have)»: инструмент никто не выполняет, возвращать нечего"
+    "B": "«синхронный API там, где ответа не ждут (synchronous API for a latency-tolerant job)»: результат читают через два дня, а лишний `tool_result` добавляет второй запрос по полной цене",
+    "C": "«механизм, которого нет в условии (mechanism the scenario does not have)»: инструмент никто не выполняет — возвращать нечего, а второй пакет добавляет до 24 часов ожидания"
    },
    "rule_ru": "Ограничение пакета — не «нельзя инструменты», а «нельзя многоходовый обмен с клиентскими инструментами (client tools) внутри одного запроса» (no multi-turn tool calling within a single request). Извлечение одним вызовом, где ответом служит блок `tool_use`, в Message Batches работает без изменений и вдвое дешевле.",
    "trap": "«запрет шире, чем он есть (reading the tool limit too broadly)»",
    "sources": [
     "https://platform.claude.com/docs/en/build-with-claude/batch-processing#what-can-be-batched",
     "https://platform.claude.com/docs/en/build-with-claude/batch-processing#pricing",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#batch-limitations",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools",
-    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#when-to-use-tools-and-when-not-to"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "stem_ru": "Страховая компания каждую ночь извлекает поля из 50 000 бланков страховых заявлений, а аналитики открывают результаты через два дня. В каждом синхронном запросе определён один инструмент, `record_claim`; код читает поля из возвращённого блока `tool_use` и ничего не отправляет обратно. Финансовый отдел просит снизить расходы, но коллега возражает, что использование инструментов (tool use) исключает Message Batches API. Что вам следует сделать?",
    "options_ru": {
-    "A": "Оставить синхронные вызовы Messages API и кешировать определение инструмента с помощью `cache_control`",
-    "B": "Отправлять запросы одним пакетом без инструмента и просить вывод в JSON в тексте промпта",
-    "C": "Отправлять запросы одним пакетом с инструментом и отвечать на каждый блок `tool_use` во втором пакете",
-    "D": "Отправлять запросы одним пакетом с инструментом и читать каждый блок `tool_use` из строк результатов"
+    "A": "Оставить синхронные вызовы и брать поля из блока `tool_use` в каждом ответе",
+    "B": "Оставить синхронные вызовы, возвращать каждый `tool_result` и читать итоговый ответ Claude",
+    "C": "Перенести запросы в пакет и возвращать каждый `tool_result` в последующем пакете",
+    "D": "Перенести запросы в пакет и брать поля из блока `tool_use` в каждой строке результатов"
    },
    "why_ru": {
-    "A": "Кеширование короткого определения инструмента экономит мало, а сама посылка неверна: использование инструмента за один ход (single-turn tool use) в пакете работает. Раз результаты читают через два дня, остаться на синхронных вызовах — значит отказаться от скидки 50% без какой-либо выгоды.",
-    "B": "Убирать инструмент незачем: это меняет входные данные инструмента, оформленные по схеме, на JSON в свободном тексте, разбор которого может не удаться. Использование инструментов входит в число возможностей запроса, которые пакет принимает; невозможен только обмен `tool_result` посреди запроса.",
-    "C": "Возвращать ничего не нужно: конвейер никогда не выполняет `record_claim`, а извлечённые поля — это входные данные вызова инструмента. Второй пакет с блоками `tool_result` добавил бы ожидание и расходы ради ответа, который и так уже полон.",
-    "D": "Каждый запрос — законченный одиночный вызов: блок `tool_use` от Claude уже содержит извлечённые поля, и никакого `tool_result` за ним не следует. Использование инструментов в пакете допустимо, а аналитики ждут два дня, поэтому задача без каких-либо изменений получает скидку 50%."
+    "A": "Так вы принимаете посылку коллеги, а она неверна: использование инструментов (tool use) входит в число возможностей запроса, которые допускает пакет, а каждый вызов здесь заканчивается своим блоком `tool_use`. Раз результаты читают через два дня, оставаться на синхронных вызовах — значит без всякой выгоды отказываться от скидки 50%.",
+    "B": "Отправлять обратно ничего не нужно: конвейер никогда не выполняет `record_claim`, а поля — это входные данные (input) вызова. Каждый `tool_result` добавил бы на каждый бланк второй запрос по полной цене, а оставаясь на синхронных вызовах, вы всё равно теряете 50%-ную скидку пакета.",
+    "C": "Отправлять обратно ничего не нужно: поля уже есть в каждом блоке `tool_use`. Последующий пакет из блоков `tool_result` добавил бы второе ожидание до 24 часов и второй счёт за ответ, который уже полностью готов.",
+    "D": "Каждый запрос — один законченный вызов: блок `tool_use` от Claude уже содержит извлечённые поля, и никакого `tool_result` за ним не следует. Запросы с использованием инструментов (tool use) можно отправлять пакетом, а аналитики ждут два дня, поэтому задача без каких-либо изменений получает скидку 50%."
    }
   },
   {
