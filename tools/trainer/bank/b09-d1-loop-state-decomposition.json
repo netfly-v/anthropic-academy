@@ -657,7 +657,7 @@
   },
   {
    "id": "q0234",
-   "v": 3,
+   "v": 4,
    "domain": "D1",
    "ts": "1.1",
    "objective": "O7",
@@ -670,7 +670,7 @@
     "A": "Append each full response, then a `user` message holding the `tool_result` blocks",
     "B": "Add `strict: true` to the `Grep` tool definition and tighten its `input_schema`",
     "C": "Trim each tool output to the matching lines before it is added to `messages`",
-    "D": "Have code end the loop when a tool call repeats one made earlier in the run"
+    "D": "Continue the loop while `stop_reason` is `tool_use` and end it on any other value"
    },
    "key": [
     "A"
@@ -679,15 +679,15 @@
     "A": "Claude sees only what the request contains. With no `tool_use` blocks and no `tool_result` blocks in `messages`, no search appears to have happened, so Claude asks again. The loop must append the whole assistant content and the results.",
     "B": "Strict tool use makes each `Grep` input follow its `input_schema`, and these calls are already valid and identical. The loop still drops every `tool_use` block and its output from `messages`, so Claude sees a conversation without any search.",
     "C": "Trimming reduces what a tool result costs once it is in the history. This loop adds no tool results to `messages` at all, so there is nothing to trim and Claude still sees a conversation without any search.",
-    "D": "A guard that ends the loop on a repeated call stops a runaway agent but fixes nothing here. Claude has never seen a result, because the loop drops every `tool_use` block and output, so the run would just end without any findings."
+    "D": "Looping while `stop_reason` is `tool_use` decides when the run goes on and when it ends. This loop already runs each requested call; what it drops is the calls and their results, so Claude would keep asking for the same search."
    },
    "traps": {
     "B": "«строгая схема вместо истории (strict schema instead of the missing history)»: `strict: true` делает входные данные вызова допустимыми по схеме, но не возвращает в `messages` вызовы и результаты, которых Claude не видит",
     "C": "«решает другую проблему (solves a different problem)»: обрезать нечего — результаты вообще не попадают в историю",
-    "D": "«лечит симптом, а не причину (treats the symptom, not the cause)»: остановка на повторе не возвращает в историю результаты, которых Claude так и не увидел"
+    "D": "«условие остановки вместо истории (stop condition instead of the history)»: цикл по `stop_reason` решает, когда продолжать и когда закончить, но не возвращает в `messages` блоки `tool_use` и `tool_result`, которых Claude не видит"
    },
-   "rule_ru": "История цикла — целиком: ответ `assistant` с блоками `tool_use` без изменений и следом сообщение `user` с блоками `tool_result` (тот же `tool_use_id`). API по умолчанию не хранит состояние (stateless): чего нет в `messages`, того для Claude не было, и он повторяет вызов. Ни `strict: true` в определении инструмента, ни остановка цикла на повторе эту дыру в истории не закрывают.",
-   "trap": "«лечит симптом, а не причину (treats the symptom, not the cause)»",
+   "rule_ru": "История цикла — целиком: ответ `assistant` с блоками `tool_use` без изменений и следом сообщение `user` с блоками `tool_result` (тот же `tool_use_id`). API по умолчанию не хранит состояние (stateless): чего нет в `messages`, того для Claude не было, и он повторяет вызов. Ни `strict: true` в определении инструмента, ни условие цикла по `stop_reason` эту дыру в истории не закрывают.",
+   "trap": "«условие остановки вместо истории (stop condition instead of the history)»",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-results-from-client-tools",
     "https://platform.claude.com/docs/en/build-with-claude/working-with-messages#multiple-conversational-turns",
@@ -698,16 +698,16 @@
    "updated": "2026-12-05",
    "stem_ru": "Агент для исследования кодовой базы работает на Messages API с написанным вручную циклом, который выполняет каждый запрошенный вызов `Grep`. Логи показывают, что массив `messages` каждого запроса содержит вопрос инженера, текст предыдущих ответов Claude и сообщения user с текстом «Continue». Claude раз за разом запрашивает один и тот же вызов `Grep`. Какое изменение это исправляет?",
    "options_ru": {
-    "A": "Добавлять каждый ответ целиком, затем сообщение `user` с блоками `tool_result`",
+    "A": "Добавлять каждый ответ целиком, а затем сообщение `user` с блоками `tool_result`",
     "B": "Добавить `strict: true` в определение инструмента `Grep` и ужесточить его `input_schema`",
     "C": "Обрезать каждый вывод инструмента до совпавших строк, прежде чем он попадёт в `messages`",
-    "D": "Пусть код завершает цикл, когда вызов инструмента повторяет сделанный ранее в этом прогоне"
+    "D": "Продолжать цикл, пока `stop_reason` равен `tool_use`, и завершать его при любом другом значении"
    },
    "why_ru": {
     "A": "Claude видит только то, что содержит запрос. Когда в `messages` нет ни блоков `tool_use`, ни блоков `tool_result`, всё выглядит так, будто никакого поиска не было, и Claude запрашивает его снова. Цикл должен добавлять всё содержимое ответа assistant и результаты.",
     "B": "Строгий режим вызова инструментов (strict tool use) заставляет входные данные каждого вызова `Grep` соответствовать его `input_schema`, а эти вызовы и так допустимы и одинаковы. Цикл по-прежнему выбрасывает из `messages` каждый блок `tool_use` вместе с выводом вызова, поэтому Claude видит разговор без единого поиска.",
-    "C": "Обрезка уменьшает стоимость результата инструмента, когда он уже в истории. Этот цикл вообще не добавляет результаты инструментов в `messages`, так что обрезать нечего, а Claude по-прежнему видит разговор без единого поиска.",
-    "D": "Предохранитель, который завершает цикл при повторном вызове, останавливает зациклившегося агента, но здесь ничего не исправляет. Claude ни разу не видел результата, потому что цикл отбрасывает каждый блок `tool_use` и каждый вывод, так что прогон просто закончился бы без каких-либо находок."
+    "C": "Обрезка уменьшает стоимость результата инструмента, когда он уже попал в историю. Этот цикл вообще не добавляет результаты инструментов в `messages`, так что обрезать нечего, а Claude по-прежнему видит разговор без единого поиска.",
+    "D": "Цикл, который продолжается, пока `stop_reason` равен `tool_use`, решает, когда прогон идёт дальше, а когда заканчивается. Этот цикл и так выполняет каждый запрошенный вызов; отбрасывает он как раз сами вызовы и их результаты, поэтому Claude продолжал бы запрашивать тот же поиск."
    }
   },
   {
@@ -822,7 +822,7 @@
   },
   {
    "id": "q0237",
-   "v": 2,
+   "v": 3,
    "domain": "D5",
    "ts": "5.1",
    "objective": "O7",
@@ -833,8 +833,8 @@
    "stem": "You are building a multi-turn chat for engineers on the Messages API, using standard requests without beta features. On the fifth turn, Claude must reuse a shell command it wrote in the second exchange, character for character. What makes that possible in your code?",
    "options": {
     "A": "Your code resends the earlier user and assistant messages in the `messages` array",
-    "B": "Your code passes the first result's `session_id` in the `resume` option of later calls",
-    "C": "Your code marks the system prompt with a `cache_control` breakpoint on each request",
+    "B": "Your code sends each engineer's hashed ID as `metadata.user_id` with every request",
+    "C": "Your code places a `cache_control` breakpoint on the final message of every request",
     "D": "Your code resends a summary of the earlier exchanges in the `system` prompt"
    },
    "key": [
@@ -842,36 +842,36 @@
    ],
    "why": {
     "A": "By default the Messages API is stateless: it keeps nothing between requests. Your code holds the conversation and resends every earlier user and assistant message, so the command from the second exchange reaches Claude exactly as it was written.",
-    "B": "`resume` with a session ID belongs to the Agent SDK, which writes each session's history to disk and loads it again. Standard Messages API requests have no such option: nothing is kept between calls unless your code sends it.",
-    "C": "Prompt caching reduces the cost and processing time of a prefix that you send again. It does not supply messages you leave out, so the earlier turns must still be part of the request.",
+    "B": "`metadata.user_id` is an opaque ID for the user associated with the request, which Anthropic may use to help detect abuse. It does not tie requests into a conversation: standard requests keep nothing between calls, so the second exchange has to be in the request.",
+    "C": "A cache breakpoint lets later requests reuse the processed prefix up to it, cutting cost and processing time. The cache matches only a prefix the request itself contains: it does not supply turns you leave out, so the earlier turns must still be sent.",
     "D": "A summary suits conversations too long to resend in full. It restates earlier turns in its own words, so the exact command from the second exchange may not survive; the messages themselves have to be in the request."
    },
    "traps": {
-    "B": "«механизм из другого продукта (mechanism from another product)»: `resume` и `session_id` — это Agent SDK, а не Messages API",
+    "B": "«идентификатор как память (a user ID mistaken for memory)»: `metadata.user_id` помогает Anthropic выявлять злоупотребления и не связывает запросы в один диалог",
     "C": "«кэш как память (prompt cache mistaken for memory)»: кэш удешевляет повторно присланный префикс, но не хранит диалог",
     "D": "«пересказ вместо истории (summary instead of history)»: пересказ не сохраняет дословный текст, а команда нужна символ в символ"
    },
-   "rule_ru": "Messages API по умолчанию не хранит состояние (stateless): историю держит приложение и отправляет её целиком в каждом запросе (full conversation history). Кэш память не заменяет, пересказ теряет дословный текст, а возобновление по `session_id` (session resume) — механизм Agent SDK.",
+   "rule_ru": "Messages API по умолчанию не хранит состояние (stateless): историю держит приложение и отправляет её целиком в каждом запросе (full conversation history). Кэш память не заменяет, пересказ теряет дословный текст, а `metadata.user_id` лишь помечает пользователя для выявления злоупотреблений и запросы в диалог не связывает.",
    "trap": "«кэш как память (prompt cache mistaken for memory)»",
    "sources": [
     "https://platform.claude.com/docs/en/build-with-claude/working-with-messages#multiple-conversational-turns",
     "https://platform.claude.com/docs/en/build-with-claude/prompt-caching#how-prompt-caching-works",
-    "https://code.claude.com/docs/en/agent-sdk/sessions",
-    "https://platform.claude.com/docs/en/build-with-claude/compaction"
+    "https://platform.claude.com/docs/en/build-with-claude/compaction",
+    "https://platform.claude.com/docs/en/api/messages/create"
    ],
    "created": "2026-12-04",
    "updated": "2026-12-05",
    "stem_ru": "Вы создаёте для инженеров многоходовой (multi-turn) чат на Messages API, используя стандартные запросы без бета-функций. На пятом ходе Claude должен символ в символ повторно использовать shell-команду, которую он написал во втором обмене репликами. Что в вашем коде делает это возможным?",
    "options_ru": {
     "A": "Ваш код заново отправляет предыдущие сообщения user и assistant в массиве `messages`",
-    "B": "Ваш код передаёт `session_id` из первого результата в опции `resume` последующих вызовов",
-    "C": "Ваш код в каждом запросе помечает системный промпт точкой кеширования `cache_control`",
+    "B": "Ваш код с каждым запросом передаёт хешированный ID каждого инженера в `metadata.user_id`",
+    "C": "Ваш код ставит точку кеширования `cache_control` на последнее сообщение каждого запроса",
     "D": "Ваш код заново отправляет сводку предыдущих обменов в промпте `system`"
    },
    "why_ru": {
     "A": "По умолчанию Messages API не хранит состояние (stateless): между запросами он ничего не сохраняет. Разговор хранит ваш код и заново отправляет каждое предыдущее сообщение user и assistant, поэтому команда из второго обмена доходит до Claude ровно в том виде, в каком была написана.",
-    "B": "`resume` с ID сессии относится к Agent SDK, который записывает историю каждой сессии на диск и загружает её снова. У стандартных запросов Messages API такой опции нет: между вызовами ничего не сохраняется, если ваш код этого не отправит.",
-    "C": "Кеширование промптов (prompt caching) снижает стоимость и время обработки префикса, который вы отправляете повторно. Оно не подставляет сообщения, которые вы не включили в запрос, поэтому предыдущие ходы всё равно должны быть его частью.",
+    "B": "`metadata.user_id` — обезличенный идентификатор пользователя, связанного с запросом; Anthropic может использовать его при выявлении злоупотреблений. В один разговор он запросы не связывает: стандартные запросы ничего не сохраняют между вызовами, поэтому второй обмен репликами должен быть в самом запросе.",
+    "C": "Точка кеширования (cache breakpoint) позволяет последующим запросам повторно использовать уже обработанный префикс до неё, сокращая стоимость и время обработки. Кеш находит совпадение только для префикса, который есть в самом запросе: ходы, которые вы в запрос не включили, он не подставляет, поэтому предыдущие ходы всё равно нужно отправлять.",
     "D": "Сводка подходит для разговоров, слишком длинных, чтобы отправлять их целиком. Она пересказывает предыдущие ходы своими словами, поэтому точная команда из второго обмена может не сохраниться; в запросе должны быть сами сообщения."
    }
   },

@@ -281,7 +281,7 @@
   },
   {
    "id": "q0246",
-   "v": 1,
+   "v": 2,
    "domain": "D2",
    "ts": "2.5",
    "objective": "O13",
@@ -289,12 +289,12 @@
    "select": 1,
    "kind": "fact",
    "difficulty": 2,
-   "stem": "Your extraction pipeline validates every field in one generated file, `schema/rules.ts`, which is about 30,000 lines long. In a Claude Code session you ask how the `tax_id` field is validated. Which tool call should Claude make first?",
+   "stem": "Your extraction pipeline validates every field in one generated file, `schema/rules.ts`, which is about 30,000 lines long. In a Claude Code session whose tools include `Read`, `Grep` and `Glob`, you ask how the `tax_id` field is validated. Which tool call should Claude make first?",
    "options": {
     "A": "`Read` on `schema/rules.ts`",
     "B": "`Grep` for `tax_id` in `**/*.ts`",
     "C": "`Grep` for `tax_id` in `schema/rules.ts`",
-    "D": "`Glob` for `schema/**/*tax_id*.ts`"
+    "D": "`Glob` for `**/*validator*.ts`"
    },
    "key": [
     "C"
@@ -303,14 +303,14 @@
     "A": "The path is known, but the file is far larger than the answer. A whole-file read would bring in thousands of unrelated validator lines, and by default Read does not return a file of this size in one call.",
     "B": "Every validator lives in one known file, so a search over all TypeScript files adds only other mentions of the field, such as models and tests. Claude would then have to pick the validator file out of the hits.",
     "C": "The question concerns one field inside a known file, and Grep can return just the lines that mention it, with their line numbers. Claude then reads only that region of the file.",
-    "D": "Glob matches file paths against a pattern and does not look inside a file. The validation rule is text within a file whose path is already known, and no file has to be named after the field."
+    "D": "Glob matches file paths against a pattern and does not look inside files. Every validator already sits in one known file, so a list of files named like validators adds nothing; the `tax_id` rule is text inside that file."
    },
    "traps": {
     "A": "«Read целиком вместо поиска (whole-file Read instead of content search)»: путь известен, но нужен один фрагмент огромного файла",
     "B": "«поиск шире, чем нужно (search wider than needed)»: файл уже известен, остальные совпадения — шум",
-    "D": "«Glob вместо Grep (path matching instead of content search)»: правило проверки — это текст внутри файла, а не имя файла"
+    "D": "«Glob вместо Grep (path matching instead of content search)»: Glob ищет файлы по имени, а правило проверки `tax_id` — текст внутри уже известного файла"
    },
-   "rule_ru": "Нужен фрагмент большого файла — сначала Grep по содержимому (content search) в этом файле, затем Read только найденного участка (targeted reading). Read целиком оправдан, когда нужен весь файл и он небольшой.",
+   "rule_ru": "Нужен фрагмент большого известного файла — сначала Grep по содержимому (content search) в этом файле, затем Read только найденного участка (targeted reading). Glob сопоставляет только пути файлов (file path pattern matching) и внутрь не заглядывает; Read целиком оправдан, когда нужен весь файл и он небольшой.",
    "trap": "«Read целиком вместо поиска (whole-file Read instead of content search)»",
    "sources": [
     "https://code.claude.com/docs/en/tools-reference#grep-tool-behavior",
@@ -319,19 +319,19 @@
     "https://code.claude.com/docs/en/agent-sdk/agent-loop#what-consumes-context"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Ваш пайплайн извлечения данных проверяет каждое поле в одном сгенерированном файле `schema/rules.ts` длиной около 30 000 строк. В сессии Claude Code вы спрашиваете, как проверяется поле `tax_id`. Какой вызов инструмента Claude следует сделать первым?",
+   "updated": "2026-12-05",
+   "stem_ru": "Ваш пайплайн извлечения данных проверяет каждое поле в одном сгенерированном файле `schema/rules.ts` длиной около 30 000 строк. В сессии Claude Code, где среди инструментов есть `Read`, `Grep` и `Glob`, вы спрашиваете, как проверяется поле `tax_id`. Какой вызов инструмента Claude следует сделать первым?",
    "options_ru": {
     "A": "`Read` для `schema/rules.ts`",
     "B": "`Grep` по `tax_id` в `**/*.ts`",
     "C": "`Grep` по `tax_id` в `schema/rules.ts`",
-    "D": "`Glob` по `schema/**/*tax_id*.ts`"
+    "D": "`Glob` по `**/*validator*.ts`"
    },
    "why_ru": {
-    "A": "Путь известен, но файл намного больше ответа. Чтение файла целиком принесло бы тысячи строк валидаторов, не относящихся к вопросу, а по умолчанию Read не возвращает файл такого размера за один вызов.",
+    "A": "Путь известен, но файл намного больше, чем нужно для ответа. Чтение файла целиком принесло бы тысячи строк валидаторов, не относящихся к вопросу, а по умолчанию Read не возвращает файл такого размера за один вызов.",
     "B": "Все валидаторы находятся в одном известном файле, поэтому поиск по всем файлам TypeScript добавляет лишь другие упоминания поля, например в моделях и тестах. Затем Claude пришлось бы выбирать файл с валидаторами среди совпадений.",
     "C": "Вопрос касается одного поля внутри известного файла, а Grep может вернуть только те строки, где оно упоминается, вместе с их номерами. После этого Claude читает только этот участок файла (targeted reading).",
-    "D": "Glob сопоставляет пути файлов с шаблоном (file path pattern matching) и внутрь файла не заглядывает. Правило проверки — это текст внутри файла, путь к которому уже известен, и ни один файл не обязан называться по имени поля."
+    "D": "Glob сопоставляет пути файлов с шаблоном (file path pattern matching) и внутрь файлов не заглядывает. Все валидаторы уже находятся в одном известном файле, поэтому список файлов, по имени похожих на валидаторы, ничего не добавляет; правило проверки `tax_id` — это текст внутри этого файла."
    }
   },
   {

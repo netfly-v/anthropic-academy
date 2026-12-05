@@ -505,7 +505,7 @@
   },
   {
    "id": "q0310",
-   "v": 2,
+   "v": 3,
    "domain": "D4",
    "ts": "4.3",
    "objective": "O26",
@@ -518,7 +518,7 @@
     "A": "The `input` field of the `tool_use` content block",
     "B": "The JSON in the `text` field of the first `text` block",
     "C": "The result message's `structured_output` field",
-    "D": "The `text` field of the reply to the pipeline's `tool_result`"
+    "D": "The `result` field of the `claude -p` JSON output"
    },
    "key": [
     "A"
@@ -527,15 +527,15 @@
     "A": "A `tool_use` block carries `id`, `name` and `input`. For an extraction tool the `input` object is the record itself, shaped by the tool's `input_schema`; nothing has to be executed to obtain it.",
     "B": "JSON outputs (`output_config.format`) return schema-shaped JSON in a `text` block. A forced tool makes the response start with the `tool_use` call, with no text before it, so here the record is the call's `input`, not text to parse.",
     "C": "`structured_output` holds schema-shaped output in the final result of an Agent SDK run or of `claude -p --json-schema`. A Messages API response has no such result: it holds `content` blocks, and a forced tool's record is the `input` of its `tool_use` block.",
-    "D": "Sending a `tool_result` and reading the reply is the loop for tools that do work. An extraction tool only defines the record's shape: the record is already the call's `input`; the next reply would be commentary or, with the tool still forced, another call."
+    "D": "With `--output-format json`, `claude -p` prints a JSON object whose `result` field holds the final text of a Claude Code run. This pipeline calls the Messages API directly: its response has `content` blocks, and the forced tool's record is the call's `input`."
    },
    "traps": {
     "B": "«разбор текста вместо вызова (parsing text instead of the tool call)»: принудительный инструмент начинает ответ с `tool_use` без текста перед ним; JSON в текстовом блоке дают JSON outputs (`output_config.format`)",
     "C": "«механизм, которого нет в условии (mechanism the scenario does not have)»: `structured_output` — поле итогового результата Agent SDK и `claude -p --json-schema`; в ответе Messages API только блоки `content`",
-    "D": "«перепутаны tool_use и tool_result (tool_use confused with tool_result)»: запись уже лежит в `input` блока `tool_use`; круг с `tool_result` нужен инструментам, которые что-то делают, а следующий ответ запись не вернёт"
+    "D": "«механизм из другого продукта (mechanism from another product)»: `result` — поле с итоговым текстом в JSON-выводе `claude -p`, а конвейер вызывает Messages API напрямую"
    },
-   "rule_ru": "Инструмент извлечения ничего не выполняет: его `input_schema` — целевая структура, а извлечённая запись — поле `input` блока `tool_use` в том же ответе (extracting structured data from the tool_use response); `tool_result` и следующий ответ для неё не нужны. Гарантированный JSON по схеме в текстовом блоке дают JSON outputs (`output_config.format`), а `structured_output` — поле итога Agent SDK и `claude -p --json-schema`, не ответа Messages API.",
-   "trap": "«перепутаны tool_use и tool_result (tool_use confused with tool_result)»",
+   "rule_ru": "Инструмент извлечения ничего не выполняет: его `input_schema` — целевая структура, а извлечённая запись — поле `input` блока `tool_use` в том же ответе (extracting structured data from the tool_use response); `tool_result` и следующий ответ для неё не нужны. Гарантированный JSON по схеме в текстовом блоке дают JSON outputs (`output_config.format`), а `structured_output` и `result` — поля итога Agent SDK и `claude -p`, не ответа Messages API.",
+   "trap": "«разбор текста вместо вызова (parsing text instead of the tool call)»",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-results-from-client-tools",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
@@ -551,13 +551,13 @@
     "A": "Поле `input` блока содержимого `tool_use`",
     "B": "JSON в поле `text` первого блока `text`",
     "C": "Поле `structured_output` итогового сообщения (result message)",
-    "D": "Поле `text` ответа на `tool_result`, отправленный конвейером"
+    "D": "Поле `result` в выводе `claude -p` в формате JSON"
    },
    "why_ru": {
     "A": "Блок `tool_use` содержит `id`, `name` и `input`. У инструмента извлечения объект `input` — это и есть сама запись, оформленная по `input_schema` инструмента; чтобы её получить, ничего выполнять не нужно.",
     "B": "JSON-вывод (JSON outputs, `output_config.format`) возвращает оформленный по схеме JSON в блоке `text`. При принудительном выборе инструмента (forced tool use) ответ начинается с вызова `tool_use`, и перед ним нет текста, поэтому здесь запись — это `input` вызова, а не текст, который нужно разбирать.",
     "C": "`structured_output` содержит оформленный по схеме вывод в итоговом результате запуска Agent SDK или `claude -p --json-schema`. В ответе Messages API такого результата нет: он содержит блоки `content`, а запись принудительно выбранного инструмента — это `input` его блока `tool_use`.",
-    "D": "Отправка `tool_result` и чтение ответа — это цикл для инструментов, которые выполняют работу. Инструмент извлечения лишь задаёт форму записи: запись — это уже `input` вызова; следующий ответ был бы комментарием или, если инструмент по-прежнему выбирается принудительно, ещё одним вызовом."
+    "D": "С `--output-format json` команда `claude -p` выводит JSON-объект, в поле `result` которого содержится итоговый текст запуска Claude Code. Этот конвейер вызывает Messages API напрямую: его ответ содержит блоки `content`, а запись принудительно выбранного инструмента — это `input` вызова."
    }
   },
   {
