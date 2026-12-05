@@ -163,7 +163,7 @@
   },
   {
    "id": "q0144",
-   "v": 2,
+   "v": 3,
    "domain": "D2",
    "ts": "2.3",
    "objective": "O9",
@@ -174,7 +174,7 @@
    "stem": "A contract pipeline defines `extract_core_fields` and two enrichment tools, `lookup_counterparty` and `convert_currency`, which take their inputs from the extracted fields; after enrichment Claude writes a short summary. In 9% of documents Claude opens with an enrichment call, using values guessed from the filename. Which change fixes this?",
    "options": {
     "A": "Force `extract_core_fields` by name in the first API call for each document",
-    "B": "Set `disable_parallel_tool_use` to `true` on every request for this contract",
+    "B": "Place the full text of the contract above the instructions in the user message",
     "C": "Return `is_error` from `convert_currency` for an unknown currency code",
     "D": "Mark the fields a contract may omit as nullable in `extract_core_fields`"
    },
@@ -182,21 +182,21 @@
     "A"
    ],
    "why": {
-    "A": "Naming `extract_core_fields` in `tool_choice` on the first request makes the first response that call, so enrichment starts from extracted fields. The later requests use the default `auto`, where Claude picks the enrichment calls and can end with the text summary.",
-    "B": "Under `auto`, `disable_parallel_tool_use` limits each response to at most one tool call, but Claude still chooses which. A run can still open with a lone `lookup_counterparty` call on a name guessed from the filename.",
+    "A": "Where forced tool use is supported, naming `extract_core_fields` in `tool_choice` on the first request makes the first response that call, so enrichment starts from extracted fields. Later requests use the default `auto`: Claude picks the enrichment calls and can end with the text summary.",
+    "B": "Placing a long document above the instructions improves how well Claude uses it, but the layout of the prompt does not decide which tool Claude calls first. Under `auto`, a run can still open with `lookup_counterparty` on a name guessed from the filename.",
     "C": "An `is_error` result for an invalid code lets Claude correct that one call, but a code guessed from the filename, such as `EUR`, is valid and passes. Nothing here decides which tool Claude calls first, so runs still open with enrichment.",
     "D": "Nullable fields let an extraction leave a missing value empty instead of inventing it. The guesses here are made in enrichment calls that come before any extraction, and no schema setting decides which tool Claude calls first."
    },
    "traps": {
-    "B": "«по одному вызову — не значит в нужном порядке (one call at a time is not the right order)»: параметр ограничивает число вызовов в ответе, а какой инструмент первым — решает модель",
+    "B": "«изменение только в подаче (presentation-only change)»: другой порядок частей промпта не определяет, какой инструмент Claude вызовет первым",
     "C": "«решает другую проблему (solves a different problem)»: ошибка ловит недопустимые входные данные, а угаданный, но допустимый код проходит, и порядок вызовов не меняется",
     "D": "«правильный приём не на том шаге (right fix at the wrong step)»: nullable-поля не дают выдумывать значения при извлечении, а догадки здесь делаются в вызовах обогащения до него"
    },
-   "rule_ru": "Нужен конкретный первый шаг — в первом запросе выбрать инструмент по имени (`tool_choice: {\"type\": \"tool\", \"name\": …}`, forced tool selection), в следующих — `auto`. `disable_parallel_tool_use` ограничивает число вызовов в ответе, но не выбирает инструмент; nullable-поля и `is_error` касаются содержимого и результата вызова, а не порядка вызовов.",
-   "trap": "«по одному вызову — не значит в нужном порядке (one call at a time is not the right order)»",
+   "rule_ru": "Нужен конкретный первый шаг — в первом запросе выбрать инструмент по имени (`tool_choice: {\"type\": \"tool\", \"name\": …}`, forced tool selection), в следующих — `auto`. Расположение документа в промпте (long context prompting) влияет на то, как Claude его использует, но не задаёт, какой инструмент Claude вызовет первым; nullable-поля и `is_error` касаются содержимого и результата вызова, а не порядка вызовов.",
+   "trap": "«правильный приём не на том шаге (right fix at the wrong step)»",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
-    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use#at-most-one-tool-call",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#long-context-prompting",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error",
     "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies"
    ],
@@ -205,13 +205,13 @@
    "stem_ru": "Конвейер обработки договоров определяет `extract_core_fields` и два инструмента обогащения, `lookup_counterparty` и `convert_currency`, которые берут входные данные из извлечённых полей; после обогащения Claude пишет краткую сводку. В 9% документов Claude начинает с вызова инструмента обогащения, используя значения, угаданные по имени файла. Какое изменение это исправляет?",
    "options_ru": {
     "A": "Принудительно выбирать `extract_core_fields` по имени в первом вызове API для каждого документа",
-    "B": "Задавать для `disable_parallel_tool_use` значение `true` в каждом запросе по этому договору",
+    "B": "Размещать полный текст договора выше инструкций в сообщении пользователя",
     "C": "Возвращать `is_error` из `convert_currency` при неизвестном коде валюты",
     "D": "Пометить в `extract_core_fields` поля, которых в договоре может не быть, как допускающие null (nullable)"
    },
    "why_ru": {
-    "A": "Если в первом запросе указать `extract_core_fields` по имени в `tool_choice` (forced tool selection), первым ответом будет именно этот вызов, поэтому обогащение отталкивается от извлечённых полей. Последующие запросы идут с `auto`, значением по умолчанию, при котором Claude сам выбирает вызовы обогащения и может закончить текстовой сводкой.",
-    "B": "При `auto` параметр `disable_parallel_tool_use` ограничивает каждый ответ не более чем одним вызовом инструмента, но какой инструмент вызвать, Claude по-прежнему выбирает сам. Запуск всё так же может начаться с одиночного вызова `lookup_counterparty` с названием, угаданным из имени файла.",
+    "A": "Там, где поддерживается принудительный вызов инструмента (forced tool use), указание `extract_core_fields` по имени в `tool_choice` первого запроса делает первым ответом именно этот вызов, поэтому обогащение отталкивается от извлечённых полей. Последующие запросы идут со значением по умолчанию `auto`: Claude сам выбирает вызовы обогащения и может закончить текстовой сводкой.",
+    "B": "Если поместить длинный документ выше инструкций, Claude лучше его использует, но расположение частей промпта не определяет, какой инструмент Claude вызывает первым. При `auto` запуск всё так же может начаться с вызова `lookup_counterparty` с названием, угаданным по имени файла.",
     "C": "Результат с `is_error` для недопустимого кода позволяет Claude исправить этот один вызов, но код, угаданный по имени файла, например `EUR`, допустим и проходит проверку. Ничто здесь не определяет, какой инструмент Claude вызывает первым, поэтому запуски по-прежнему начинаются с обогащения.",
     "D": "Поля, допускающие null (nullable), позволяют при извлечении оставить отсутствующее значение пустым, а не выдумывать его. Догадки же здесь делаются в вызовах обогащения, которые идут раньше любого извлечения, и никакая настройка схемы не определяет, какой инструмент Claude вызывает первым."
    }

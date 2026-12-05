@@ -935,7 +935,7 @@
   },
   {
    "id": "q0038",
-   "v": 2,
+   "v": 3,
    "domain": "D3",
    "ts": "1.5",
    "objective": "O16",
@@ -943,47 +943,48 @@
    "select": 1,
    "kind": "fact",
    "difficulty": 1,
-   "stem": "A teammate commits a `PostToolUse` hook that runs a formatter script; the hook entry has no `matcher`. The debug log shows the script starting after every `Glob`, `Grep` and `Bash` call. Which `matcher` value starts the script after every file edit Claude makes and after no other tool call?",
+   "stem": "A teammate commits a `PostToolUse` hook that runs a formatter script; the hook entry has no `matcher`. The debug log shows the script starting after every `Read` and `Bash` call. Which `matcher` value starts the script after Claude's file edits and after no other tool call?",
    "options": {
     "A": "`\"matcher\": \"Bash\"`",
     "B": "`\"matcher\": \"*\"`",
     "C": "`\"matcher\": \"Edit|Write\"`",
-    "D": "`\"matcher\": \"**/*.ts\"`"
+    "D": "`\"matcher\": \"mcp__.*__write.*\"`"
    },
    "key": [
     "C"
    ],
    "why": {
-    "A": "On tool events the matcher is compared with the tool's name. `Bash` would start the script after shell commands only: the `Glob` and `Grep` runs disappear, but so does every run after a file edit.",
-    "B": "`*` matches every occurrence of the event, the same as leaving the matcher out. The script would keep starting after each `Glob`, `Grep` and `Bash` call, exactly as the debug log shows now.",
-    "C": "The matcher is compared with the name of the tool that was called. `Edit|Write` names the two file-editing tools, so the hook runs after their calls and no longer after `Glob`, `Grep` or `Bash`.",
-    "D": "A matcher on a tool event is tested against the tool's name, not against file paths, so a path glob cannot select the editing tools. Filtering by path can be done in the hook's script, which reads the file path from the tool input."
+    "A": "On tool events the matcher is compared with the tool's name. `Bash` would start the script after shell commands only: the runs after `Read` disappear, but so does every run after a file edit.",
+    "B": "`*` matches every occurrence of the event, the same as leaving the matcher out. The script would keep starting after each `Read` and `Bash` call, exactly as the debug log shows now.",
+    "C": "The matcher is compared with the name of the tool that was called. `Edit|Write` fires when Claude edits or writes a file with the `Edit` or `Write` tool, and no longer after `Read` or `Bash` calls.",
+    "D": "This regular expression matches MCP server tools whose names start with `write`. Claude's file edits are calls to the built-in `Edit` and `Write` tools, which have no `mcp__` prefix, so the formatter would stop running after them."
    },
    "traps": {
     "A": "«решает другую проблему (solves a different problem)»: хук только после команд оболочки, а не после правок",
     "B": "«повтор без изменений (retry without change)»: `*` — то же, что matcher не задан",
-    "D": "«ложная посылка о поведении (false technical premise)»: matcher сравнивается с именем инструмента, а не с путём"
+    "D": "«соседний механизм (neighbouring feature)»: шаблон `mcp__…` ловит только инструменты MCP-серверов, а файлы Claude правит встроенными `Edit` и `Write`"
    },
-   "rule_ru": "Без matcher хук `PostToolUse` срабатывает после каждого успешного вызова любого инструмента; его сужают полем matcher по имени инструмента (tool name). Для правок файлов это `Edit|Write`; путь к файлу matcher не проверяет.",
-   "trap": "«ложная посылка о поведении (false technical premise)»",
+   "rule_ru": "Matcher хука на событиях инструментов (`PostToolUse`) сравнивается с именем инструмента (tool name): правки файлов — `Edit|Write`, команды оболочки — `Bash`, инструменты MCP-серверов — `mcp__<server>__<tool>`. Без matcher или с `*` хук `PostToolUse` срабатывает после каждого успешного вызова любого инструмента.",
+   "trap": "«соседний механизм (neighbouring feature)»",
    "sources": [
     "https://code.claude.com/docs/en/hooks#matcher-patterns",
+    "https://code.claude.com/docs/en/hooks#match-mcp-tools",
     "https://code.claude.com/docs/en/hooks-guide#filter-hooks-with-matchers"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Коллега коммитит хук `PostToolUse`, который запускает скрипт форматтера; в записи хука нет `matcher`. Отладочный журнал показывает, что скрипт запускается после каждого вызова `Glob`, `Grep` и `Bash`. Какое значение `matcher` запускает скрипт после каждой правки файла, которую делает Claude, и ни после какого другого вызова инструмента?",
+   "updated": "2026-12-05",
+   "stem_ru": "Коллега коммитит хук `PostToolUse`, который запускает скрипт форматтера; в записи хука нет `matcher`. Отладочный журнал показывает, что скрипт запускается после каждого вызова `Read` и `Bash`. Какое значение `matcher` запускает скрипт после правок файлов, которые делает Claude, и ни после какого другого вызова инструмента?",
    "options_ru": {
     "A": "`\"matcher\": \"Bash\"`",
     "B": "`\"matcher\": \"*\"`",
     "C": "`\"matcher\": \"Edit|Write\"`",
-    "D": "`\"matcher\": \"**/*.ts\"`"
+    "D": "`\"matcher\": \"mcp__.*__write.*\"`"
    },
    "why_ru": {
-    "A": "Для событий инструментов matcher сравнивается с именем инструмента (tool name). `Bash` запускал бы скрипт только после команд оболочки: запуски после `Glob` и `Grep` исчезают, но исчезает и каждый запуск после правки файла.",
-    "B": "`*` соответствует каждому срабатыванию события — так же, как если matcher не указывать. Скрипт по-прежнему запускался бы после каждого вызова `Glob`, `Grep` и `Bash` — в точности как сейчас показывает отладочный журнал.",
-    "C": "Matcher сравнивается с именем вызванного инструмента (tool name). `Edit|Write` называет два инструмента правки файлов, поэтому хук выполняется после их вызовов и больше не выполняется после `Glob`, `Grep` или `Bash`.",
-    "D": "Matcher события инструмента проверяется по имени инструмента (tool name), а не по путям к файлам, поэтому glob-шаблон пути не может выбрать инструменты правки. Фильтровать по пути можно в скрипте хука, который читает путь к файлу из входных данных инструмента."
+    "A": "Для событий инструментов matcher сравнивается с именем инструмента (tool name). `Bash` запускал бы скрипт только после команд оболочки: запуски после `Read` исчезают, но исчезает и каждый запуск после правки файла.",
+    "B": "`*` соответствует каждому срабатыванию события — так же, как если matcher не указывать. Скрипт по-прежнему запускался бы после каждого вызова `Read` и `Bash` — в точности как сейчас показывает отладочный журнал.",
+    "C": "Matcher сравнивается с именем вызванного инструмента (tool name). `Edit|Write` срабатывает, когда Claude правит или записывает файл инструментом `Edit` или `Write`, и больше не срабатывает после вызовов `Read` или `Bash`.",
+    "D": "Это регулярное выражение соответствует инструментам MCP-серверов, имена которых начинаются с `write`. Файлы Claude правит вызовами встроенных инструментов `Edit` и `Write`, у которых нет префикса `mcp__`, поэтому после этих правок форматтер перестал бы запускаться."
    }
   },
   {

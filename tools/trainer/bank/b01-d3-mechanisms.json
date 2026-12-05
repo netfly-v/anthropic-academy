@@ -220,7 +220,7 @@
   },
   {
    "id": "q0005",
-   "v": 2,
+   "v": 3,
    "domain": "D3",
    "ts": "3.1",
    "objective": "O14",
@@ -232,45 +232,45 @@
    "options": {
     "A": "A `Read(./secrets/**)` deny rule in `.claude/settings.json`",
     "B": "A `Read(./secrets/**)` deny rule in `~/.claude/settings.json`",
-    "C": "A `Read(./secrets/**)` deny rule in `.claude/settings.local.json`",
-    "D": "A `Read(./secrets/**)` rule passed with `--disallowedTools` at launch"
+    "C": "A `disableBypassPermissionsMode` setting in `.claude/settings.json`",
+    "D": "A `disableBypassPermissionsMode` setting in `~/.claude/settings.json`"
    },
    "key": [
     "A"
    ],
    "why": {
-    "A": "Claude Code itself applies deny rules, before the read happens and in every permission mode, including the skipped prompts of the CI job. Committed in `.claude/settings.json`, the rule reaches the CI checkout and every developer's clone.",
+    "A": "Claude Code applies a deny rule itself, before the call runs and in every permission mode, `bypassPermissions` included. Committed in `.claude/settings.json`, the rule reaches the CI checkout and every developer's clone, so Claude's file tools are blocked from the key files in all these sessions.",
     "B": "The rule is the right mechanism, but `~/.claude/settings.json` exists only in one person's home directory. The CI runner and the other developers have no such rule, so their sessions could still open the key files.",
-    "C": "`.claude/settings.local.json` applies to one person in this one project and is kept out of git. The rule would exist in a single clone, not in the CI checkout and not for the other developers.",
-    "D": "A rule passed with `--disallowedTools` is a deny rule only for the run that is started with that flag. Every CI command and every developer would have to add it at each launch, and any session started without it could still open the key files."
+    "C": "With this setting, Claude Code ignores the CI job's `--dangerously-skip-permissions` and starts it in another mode, such as Manual. File reads inside the working directory need no approval in any mode, so the CI job and the developers could still open the key files.",
+    "D": "Set in `~/.claude/settings.json`, this locks only one person out of bypass mode. File reads inside the working directory need no approval in any mode anyway, so the CI job and the other developers could still open the key files."
    },
    "traps": {
     "B": "«личное вместо общего (personal instead of shared)»",
-    "C": "«личное вместо общего (personal instead of shared)»",
-    "D": "«не та область действия: один запуск (wrong scope: a single run)»"
+    "C": "«не та причина (wrong cause)»: виноват не режим обхода — чтение файлов в рабочем каталоге не требует подтверждения ни в одном режиме, а правило deny действует и в `bypassPermissions`",
+    "D": "«не та область действия (wrong scope)»: настройка в `~/.claude/settings.json` касается одного человека, а чтение файлов в рабочем каталоге и без режима обхода не требует подтверждения"
    },
-   "rule_ru": "То, чего не должно случиться никогда, запрещают правилом permissions.deny (deny rule): его применяет сам Claude Code, до чтения и в любом режиме разрешений. Чтобы запрет действовал у всех и в CI, правило кладут в закоммиченный .claude/settings.json (project scope), а не в ~/.claude/settings.json (user scope) или .claude/settings.local.json (local scope); флаг --disallowedTools действует только на тот запуск, которому передан.",
-   "trap": "«личное вместо общего (personal instead of shared)»",
+   "rule_ru": "То, чего не должно случиться никогда, запрещают правилом permissions.deny (deny rule): его применяет сам Claude Code, до вызова и в любом режиме разрешений, включая bypassPermissions. Чтобы запрет действовал у всех и в CI, правило кладут в закоммиченный .claude/settings.json (project scope), а не в ~/.claude/settings.json (user scope). Запрет режима обхода (disableBypassPermissionsMode) чтения не остановит: чтение файлов в рабочем каталоге не требует подтверждения ни в одном режиме.",
+   "trap": "«не та причина (wrong cause)»",
    "sources": [
-    "https://code.claude.com/docs/en/permissions",
-    "https://code.claude.com/docs/en/settings",
-    "https://code.claude.com/docs/en/best-practices",
-    "https://code.claude.com/docs/en/cli-reference"
+    "https://code.claude.com/docs/en/permissions#read-and-edit",
+    "https://code.claude.com/docs/en/permission-modes#available-modes",
+    "https://code.claude.com/docs/en/settings-reference#permissions-disablebypasspermissionsmode",
+    "https://code.claude.com/docs/en/settings#settings-files-and-who-they-affect"
    ],
    "created": "2026-12-04",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "stem_ru": "В каталоге `secrets/` вашего репозитория хранятся ключи шифрования клиентов, и в `CLAUDE.md` проекта сказано его не читать. Прошлой ночью задание CI, которое запускает Claude Code с `--dangerously-skip-permissions`, открыло файл ключа, когда искало одну настройку; в прошлом месяце то же самое сделали сессии двух разработчиков. Какое изменение прекратит эти чтения?",
    "options_ru": {
     "A": "Правило deny `Read(./secrets/**)` в `.claude/settings.json`",
     "B": "Правило deny `Read(./secrets/**)` в `~/.claude/settings.json`",
-    "C": "Правило deny `Read(./secrets/**)` в `.claude/settings.local.json`",
-    "D": "Правило `Read(./secrets/**)`, переданное через `--disallowedTools` при запуске"
+    "C": "Настройка `disableBypassPermissionsMode` в `.claude/settings.json`",
+    "D": "Настройка `disableBypassPermissionsMode` в `~/.claude/settings.json`"
    },
    "why_ru": {
-    "A": "Правила deny применяет сам Claude Code — до того, как чтение произойдёт, и в любом режиме разрешений (permission mode), в том числе когда запросы подтверждения пропущены, как в задании CI. Закоммиченное в `.claude/settings.json`, правило попадает и в рабочую копию CI, и в клон каждого разработчика.",
+    "A": "Правило deny применяет сам Claude Code — до того, как вызов выполнится, и в любом режиме разрешений (permission mode), включая `bypassPermissions`. Закоммиченное в `.claude/settings.json`, правило попадает и в рабочую копию CI, и в клон каждого разработчика, поэтому во всех этих сессиях файловым инструментам Claude закрыт доступ к файлам ключей.",
     "B": "Правило — верный механизм, но `~/.claude/settings.json` существует только в домашнем каталоге одного человека. У CI-раннера и у остальных разработчиков такого правила нет, поэтому их сессии по-прежнему могли бы открывать файлы ключей.",
-    "C": "`.claude/settings.local.json` действует для одного человека в одном этом проекте и в git не попадает. Правило существовало бы в единственном клоне: ни в рабочей копии CI, ни у остальных разработчиков его бы не было.",
-    "D": "Правило, переданное через `--disallowedTools`, — это правило deny только для того запуска, который начат с этим флагом. Его пришлось бы добавлять в каждую команду CI и каждому разработчику при каждом запуске, а любая сессия, начатая без него, по-прежнему могла бы открыть файлы ключей."
+    "C": "С этой настройкой Claude Code игнорирует `--dangerously-skip-permissions` в задании CI и запускает это задание в другом режиме, например в Manual. Чтение файлов внутри рабочего каталога не требует подтверждения ни в одном режиме, поэтому и задание CI, и разработчики по-прежнему могли бы открывать файлы ключей.",
+    "D": "Заданная в `~/.claude/settings.json`, эта настройка закрывает режим обхода (bypass mode) только для одного человека. Чтение файлов внутри рабочего каталога и так не требует подтверждения ни в одном режиме, поэтому и задание CI, и остальные разработчики по-прежнему могли бы открывать файлы ключей."
    }
   },
   {

@@ -169,7 +169,7 @@
   },
   {
    "id": "q0107",
-   "v": 2,
+   "v": 3,
    "domain": "D1",
    "ts": "1.4",
    "objective": "O1",
@@ -181,7 +181,7 @@
    "stem": "An invoice extraction service checks each model output against a JSON schema and a rule that the line items add up to the total. On a failure it re-prompts with the errors, up to three attempts. When the third attempt also fails, the loop exits and the invoice is silently missing from the nightly export, which the payment system loads automatically. Which change addresses this?",
    "options": {
     "A": "Recompute the total from the extracted line items in code whenever the sum check fails",
-    "B": "Export the invoice with its last output and list its validation errors in the exceptions report",
+    "B": "Hold the nightly export until every invoice in the batch passes validation",
     "C": "Send the invoice to a human review queue with its last output and its validation errors",
     "D": "Switch the extraction call to structured outputs with the invoice schema in `output_config.format`"
    },
@@ -190,17 +190,17 @@
    ],
    "why": {
     "A": "Overwriting the printed total with the sum of the extracted lines makes the record consistent but not correct: a missed or misread line item now passes, and the invoice goes to payment at the wrong amount. Schema failures still exhaust the attempts and vanish.",
-    "B": "Keeping a partial result and flagging it is sound when a person reads it before anything acts on it. Here the payment system loads the export automatically, so an output that failed validation goes into the payment run before anyone opens the exceptions report.",
+    "B": "Holding the batch keeps a failed invoice from vanishing, but that invoice will not pass until someone fixes it. Every valid invoice waits with it, the payment run stalls, and no person has been handed the document and its errors.",
     "C": "Running out of attempts is one of the ways the loop ends, and the service's code must give it an outcome. A person receives the document with the failed output and the errors, and the invoice reaches the export only once it is correct.",
     "D": "Structured outputs constrain the reply to the schema's shape and types, which removes malformed JSON. A rule that line items add up to the total is not something a JSON schema expresses, so those failures continue, and the third one still vanishes."
    },
    "traps": {
     "A": "«подогнать данные под проверку (making the data pass the check)»: пересчитанная сумма прячет пропущенную строку, и счёт оплачивается неверно",
-    "B": "«частичный результат выдан за готовый (partial result passed off as final)»: непроверенный вывод уходит в выгрузку, которую платёжная система грузит без человека",
+    "B": "«всё остановить из-за одного сбоя (halt everything on one failure)»: из-за одного счёта без исхода задерживается вся выгрузка, а сам счёт так никому и не передан",
     "D": "«решает другую проблему (solves a different problem)»: схема гарантирует форму ответа, а не правило суммы — сбои и молчаливые пропуски остаются"
    },
-   "rule_ru": "Исчерпанные попытки (retry limit) — тоже конец цикла, и исход ему задаёт код: документ уходит человеку (human review) с последним выводом и ошибками валидации и попадает в выгрузку только после проверки. Непроверенный вывод с пометкой годится, только если человек прочтёт его раньше, чем по нему что-то сделает автоматика. Пересчёт поля под проверку прячет ошибку извлечения, а строгий формат вывода (structured outputs) правило суммы не выражает.",
-   "trap": "«частичный результат выдан за готовый (partial result passed off as final)»",
+   "rule_ru": "Исчерпанные попытки (retry limit) — тоже конец цикла, и исход ему задаёт код: документ уходит человеку (human review) с последним выводом и ошибками валидации и попадает в выгрузку только после проверки, а остальные документы идут дальше. Задерживать всю выгрузку из-за одного сбоя (halt everything on one failure) не нужно; пересчёт поля под проверку прячет ошибку извлечения, а строгий формат вывода (structured outputs) правило суммы не выражает.",
+   "trap": "«всё остановить из-за одного сбоя (halt everything on one failure)»",
    "sources": [
     "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs",
     "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations",
@@ -212,13 +212,13 @@
    "stem_ru": "Сервис извлечения данных из счетов проверяет каждый вывод модели по JSON-схеме и по правилу, что позиции счёта в сумме дают итог. При неудаче он отправляет повторный промпт с ошибками, всего до трёх попыток. Когда и третья попытка не проходит, цикл завершается, и счёт молча не попадает в ночную выгрузку, которую платёжная система загружает автоматически. Какое изменение решает эту проблему?",
    "options_ru": {
     "A": "Пересчитывать итог в коде по извлечённым позициям всякий раз, когда проверка суммы не проходит",
-    "B": "Выгружать счёт с его последним выводом и перечислять его ошибки валидации в отчёте об исключениях",
+    "B": "Задерживать ночную выгрузку, пока каждый счёт в партии не пройдёт валидацию",
     "C": "Отправлять счёт в очередь на проверку человеком вместе с его последним выводом и ошибками валидации",
     "D": "Перевести вызов извлечения на структурированный вывод (structured outputs) со схемой счёта в `output_config.format`"
    },
    "why_ru": {
     "A": "Если заменить напечатанный итог суммой извлечённых строк, запись станет согласованной, но не верной: пропущенная или неверно прочитанная позиция теперь проходит проверку, и счёт уходит на оплату с неправильной суммой. Ошибки схемы по-прежнему исчерпывают попытки и бесследно исчезают.",
-    "B": "Сохранить частичный результат и пометить его — разумно, если человек прочтёт его раньше, чем на его основе что-то будет сделано. Здесь платёжная система загружает выгрузку автоматически, поэтому вывод, не прошедший валидацию, попадает в платёжный прогон раньше, чем кто-нибудь откроет отчёт об исключениях.",
+    "B": "Задержка партии не даёт счёту, не прошедшему валидацию, бесследно исчезнуть, но и проверку он не пройдёт, пока кто-нибудь его не исправит. Все корректные счета ждут вместе с ним, платёжный прогон встаёт, а документ с его ошибками так никому и не передан.",
     "C": "Исчерпание попыток — один из способов, которыми заканчивается цикл, и код сервиса обязан задать ему исход. Человек получает документ вместе с непрошедшим выводом и ошибками, а счёт попадает в выгрузку только после того, как станет верным.",
     "D": "Структурированный вывод (structured outputs) ограничивает ответ формой и типами схемы, и это устраняет некорректный JSON. Правило, что позиции в сумме дают итог, JSON-схемой не выражается, поэтому такие неудачи продолжаются, и третья по-прежнему бесследно исчезает."
    }
