@@ -770,58 +770,65 @@
    }
   },
   {
-   "id": "q0035",
-   "v": 2,
+   "id": "q0345",
+   "v": 1,
    "domain": "D3",
    "ts": "1.5",
    "objective": "O16",
    "scenario": "codegen",
    "select": 1,
-   "kind": "fact",
-   "difficulty": 1,
-   "stem": "Your `PostToolUse` hook runs a nine-minute test suite after every file edit, which stalls large refactorings. The team wants the suite to run once, when Claude is about to end its turn, and to keep Claude working while tests fail. Which hook event should run the suite?",
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "Your team's `/add-endpoint` skill tells Claude Code: \"After each file edit, run `npm test`.\" The suite takes six seconds. In sessions that used the skill last month, logs show a test run after 88% of file edits, and three times Claude built further edits on one that had already broken a test. The team now requires a test run after 100% of file edits. What should the team add?",
    "options": {
-    "A": "`PreToolUse`",
-    "B": "`SessionEnd`",
-    "C": "`PostToolUse`",
-    "D": "`Stop`"
+    "A": "An `allowed-tools: Bash(npm test *)` line in `SKILL.md`",
+    "B": "A `.claude/rules/endpoints.md` file with a `paths` glob",
+    "C": "A `test-runner` subagent in `.claude/agents/`",
+    "D": "A `PostToolUse` hook with matcher `Edit|Write`"
    },
    "key": [
     "D"
    ],
    "why": {
-    "A": "`PreToolUse` fires before a tool call executes, on the same per-call cadence as `PostToolUse`. The suite would start just as often as it does now, and before an edit it would test code that does not yet contain the change.",
-    "B": "`SessionEnd` fires when the session terminates. Its output is shown to the user only, so a failing suite would be noticed after the work had already been reported as finished.",
-    "C": "That is the current setup: `PostToolUse` fires after each successful tool call, so a twelve-file change starts the nine-minute suite twelve times. Nothing about this event makes it run once per turn.",
-    "D": "`Stop` fires when Claude finishes responding, and a blocking `Stop` hook prevents the stop: Claude receives the failure output as the reason and continues. The suite then runs once per turn, not once per edit."
+    "A": "`allowed-tools` governs tool permissions while the skill is active. It starts nothing by itself: whether to run the suite after an edit is still the model's choice, so some edits stay untested.",
+    "B": "A path-scoped rule loads into context when Claude works with a matching file. It is one more instruction the model reads and weighs, like the line in the skill, so the run still depends on Claude choosing to follow it.",
+    "C": "Claude delegates to a subagent when the subagent's description fits the task, and that delegation is again the model's decision. A separate context for test output adds machinery, but nothing makes a delegation follow every edit.",
+    "D": "`PostToolUse` fires after each successful tool call, and the matcher narrows it to the file-editing tools. Claude Code starts the suite itself, so the run no longer depends on whether the model follows the skill's instruction."
    },
    "traps": {
-    "A": "«верный приём не на той стадии (right technique, wrong stage)»: до вызова инструмента изменений ещё нет",
-    "B": "«верный приём не на той стадии (right technique, wrong stage)»: в конце сессии Claude уже не вернуть к работе",
-    "C": "«повтор без изменений (retry without change)»: это и есть нынешняя схема"
+    "A": "«решает другую проблему (solves a different problem)»: `allowed-tools` снимает запрос разрешения (permission prompt), а тесты не запускает",
+    "B": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: правило в `.claude/rules/` — та же инструкция для модели, только в другом файле",
+    "C": "«соседний механизм (neighbouring feature)»: субагент (subagent) даёт отдельный контекст, а делегировать ли ему — решает та же модель"
    },
-   "rule_ru": "Быстрые проверки изменённого файла — в `PostToolUse` на каждую правку, а долгий полный прогон — один раз в хуке `Stop`: он срабатывает, когда Claude заканчивает отвечать, и может не дать остановиться, пока тесты красные. `SessionEnd` срабатывает уже после работы.",
-   "trap": "«верный приём не на той стадии (right technique, wrong stage)»",
+   "rule_ru": "Шаг, который обязан выполняться после каждой правки файла (тесты, линтер, форматтер), ставят в хук `PostToolUse` с matcher `Edit|Write`: его запускает сам Claude Code (deterministic enforcement), слушается модель инструкции или нет. Текст в skill, CLAUDE.md или `.claude/rules/` — инструкция, которую модель взвешивает (probabilistic compliance); `allowed-tools` и субагент (subagent) запуск тестов не гарантируют.",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
    "sources": [
-    "https://code.claude.com/docs/en/hooks#hook-lifecycle",
-    "https://code.claude.com/docs/en/hooks#stop",
-    "https://code.claude.com/docs/en/hooks#exit-code-2-behavior-per-event",
-    "https://code.claude.com/docs/en/best-practices#enforce-the-check-with-a-stop-hook"
+    "https://code.claude.com/docs/en/hooks#posttooluse",
+    "https://code.claude.com/docs/en/hooks#run-tests-after-file-changes",
+    "https://code.claude.com/docs/en/hooks-guide#filter-hooks-with-matchers",
+    "https://code.claude.com/docs/en/hooks-guide#auto-format-code-after-edits",
+    "https://code.claude.com/docs/en/best-practices#enforce-steps-with-hooks",
+    "https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions",
+    "https://code.claude.com/docs/en/skills#claude-stops-following-a-skill",
+    "https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill",
+    "https://code.claude.com/docs/en/memory#path-specific-rules",
+    "https://code.claude.com/docs/en/sub-agents#understand-automatic-delegation"
    ],
-   "created": "2026-12-04",
-   "updated": "2026-12-04",
-   "stem_ru": "Ваш хук `PostToolUse` запускает девятиминутный набор тестов после каждой правки файла, и это стопорит большие рефакторинги. Команда хочет, чтобы набор запускался один раз — когда Claude собирается закончить свой ход — и заставлял Claude продолжать работу, пока тесты падают. Какое событие хука должно запускать набор?",
+   "created": "2026-12-08",
+   "updated": "2026-12-08",
+   "stem_ru": "Skill `/add-endpoint` вашей команды велит Claude Code: «После каждой правки файла запускай `npm test`». Набор тестов выполняется за шесть секунд. В сессиях, где этот skill использовался в прошлом месяце, журналы показывают запуск тестов после 88% правок файлов, и трижды Claude вносил дальнейшие правки поверх той, которая уже сломала тест. Теперь команда требует запуска тестов после 100% правок файлов. Что команде следует добавить?",
    "options_ru": {
-    "A": "`PreToolUse`",
-    "B": "`SessionEnd`",
-    "C": "`PostToolUse`",
-    "D": "`Stop`"
+    "A": "Строку `allowed-tools: Bash(npm test *)` в `SKILL.md`",
+    "B": "Файл `.claude/rules/endpoints.md` с glob-шаблоном в `paths`",
+    "C": "Субагента `test-runner` в `.claude/agents/`",
+    "D": "Хук `PostToolUse` с matcher `Edit|Write`"
    },
    "why_ru": {
-    "A": "`PreToolUse` срабатывает до выполнения вызова инструмента — с той же частотой, на каждый вызов, что и `PostToolUse`. Набор запускался бы так же часто, как сейчас, а перед правкой он проверял бы код, в котором изменения ещё нет.",
-    "B": "`SessionEnd` срабатывает, когда сессия завершается. Его вывод показывается только пользователю, поэтому упавший набор заметили бы уже после того, как о работе было сообщено как о законченной.",
-    "C": "Это нынешняя схема: `PostToolUse` срабатывает после каждого успешного вызова инструмента, поэтому изменение в двенадцати файлах запускает девятиминутный набор двенадцать раз. Ничто в этом событии не заставляет его выполняться один раз за ход.",
-    "D": "`Stop` срабатывает, когда Claude заканчивает отвечать, а блокирующий хук `Stop` не даёт остановиться: Claude получает вывод о сбое как причину и продолжает работу. Тогда набор запускается один раз за ход, а не один раз на каждую правку."
+    "A": "`allowed-tools` управляет разрешениями на инструменты (tool permissions), пока skill активен. Само по себе это поле ничего не запускает: запускать ли набор тестов после правки, по-прежнему решает модель, поэтому часть правок так и остаётся непроверенной.",
+    "B": "Правило, привязанное к путям (path-scoped rule), загружается в контекст, когда Claude работает с подходящим файлом. Это ещё одна инструкция, которую модель читает и взвешивает, — такая же, как строка в skill, — поэтому запуск тестов по-прежнему зависит от того, решит ли Claude ей следовать.",
+    "C": "Claude делегирует работу субагенту, когда описание субагента (description) подходит к задаче, и это делегирование — снова решение модели. Отдельный контекст для вывода тестов добавляет ещё один механизм, но ничто не заставляет делегирование следовать за каждой правкой.",
+    "D": "`PostToolUse` срабатывает после каждого успешного вызова инструмента, а matcher сужает срабатывание до инструментов правки файлов. Набор тестов запускает сам Claude Code, поэтому запуск больше не зависит от того, следует ли модель инструкции из skill."
    }
   },
   {
