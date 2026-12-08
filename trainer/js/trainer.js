@@ -156,16 +156,31 @@
       return list;
     }
     var groupKey = s.balance === "even" ? "objective" : "domain";
-    var groups = {};
-    pool.forEach(function (q) { (groups[q[groupKey]] = groups[q[groupKey]] || []).push(q); });
-    var spec = Object.keys(groups).map(function (k) {
-      var weight = s.balance === "even" ? 1 : (DOM[k] ? DOM[k].weight : 1);
-      return { key: k, size: groups[k].length, weight: weight };
-    });
+    // Делит m вопросов списка между группами (домены или цели) по весам и берёт из каждой группы по rank.
+    function take(list, m) {
+      var groups = {};
+      list.forEach(function (q) { (groups[q[groupKey]] = groups[q[groupKey]] || []).push(q); });
+      var spec = Object.keys(groups).map(function (k) {
+        var weight = s.balance === "even" ? 1 : (DOM[k] ? DOM[k].weight : 1);
+        return { key: k, size: groups[k].length, weight: weight };
+      });
+      var alloc = allocate(m, spec);
+      var out = [];
+      Object.keys(groups).forEach(function (k) { out = out.concat(rank(groups[k]).slice(0, alloc[k])); });
+      return out;
+    }
     var n = Math.min(s.count, pool.length);
-    var alloc = allocate(n, spec);
-    var picked = [];
-    Object.keys(groups).forEach(function (k) { picked = picked.concat(rank(groups[k]).slice(0, alloc[k])); });
+    var picked;
+    if (s.priority === "unseen") {
+      // Веса сначала делят только не виденные; виденные добирают остаток. Иначе квота домена без новых
+      // вопросов заполнялась бы виденными, пока новые из другого домена остаются за бортом.
+      var fresh = pool.filter(function (q) { return !entries(q).length; });
+      var seen = pool.filter(function (q) { return entries(q).length; });
+      picked = take(fresh, Math.min(n, fresh.length));
+      picked = picked.concat(take(seen, n - picked.length));
+    } else {
+      picked = take(pool, n);
+    }
     return shuffle(picked);
   }
 
