@@ -797,7 +797,7 @@
     "D": "`PostToolUse` fires after each successful tool call, and the matcher narrows it to the file-editing tools. Claude Code starts the suite itself, so the run no longer depends on whether the model follows the skill's instruction."
    },
    "traps": {
-    "A": "«решает другую проблему (solves a different problem)»: `allowed-tools` снимает запрос разрешения (permission prompt), а тесты не запускает",
+    "A": "«решает другую проблему (solves a different problem)»: `allowed-tools` управляет разрешениями на инструменты (tool permissions), а тесты не запускает",
     "B": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: правило в `.claude/rules/` — та же инструкция для модели, только в другом файле",
     "C": "«соседний механизм (neighbouring feature)»: субагент (subagent) даёт отдельный контекст, а делегировать ли ему — решает та же модель"
    },
