@@ -1,0 +1,900 @@
+{
+ "batch": "v2-b03",
+ "title": "V2 · D4: синхронный API или Message Batches, обратная связь по ошибкам",
+ "questions": [
+  {
+   "id": "q0368",
+   "v": 1,
+   "set": "v2",
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "ci",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 1,
+   "stem": "To cut costs, a team moved its pre-merge code review from the synchronous Messages API to the Message Batches API. The reviews are still accurate, but developers now sometimes wait several hours before they can merge. What is the most likely root cause?",
+   "options": {
+    "A": "Batch requests are served by a smaller, cheaper model than the one named in the request, which takes much longer to write each review",
+    "B": "Batch processing is asynchronous and can take up to 24 hours to finish, so the blocking pre-merge check gets no guaranteed completion time",
+    "C": "Batch results come back in an arbitrary order, so the CI job spends hours matching each finished review to its pull request",
+    "D": "Batch requests do not support streaming, so each review arrives only once it is completely written rather than token by token"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "The discount does not come from a weaker model: a batch request names its model like any Messages request and is billed at half the standard price. The delay comes from asynchronous processing, not from slower generation.",
+    "B": "A batch is processed asynchronously and may take up to 24 hours, with no latency guarantee, even though most finish sooner. A pre-merge check blocks a developer who is waiting, so it needs the synchronous API; Batches fit work that nobody waits for.",
+    "C": "Results can arrive in any order, but matching them is one lookup by `custom_id`, not hours of work. The developers wait because the batch itself has not finished; ordering would explain a mapping problem, not a delay.",
+    "D": "It is true that batch requests do not accept `stream: true`: results come back as a file, not as a stream. But streaming only shows the first words sooner; without it the finished review arrives no later, so it cannot add hours. The hours come from the batch's asynchronous processing window."
+   },
+   "traps": {
+    "A": "«скидка за счёт слабой модели (discount mistaken for a weaker model)»: модель та же, вдвое ниже только цена",
+    "C": "«решает другую проблему (solves a different problem)»: порядок результатов снимает `custom_id`, задержку он не объясняет",
+    "D": "«решает другую проблему (solves a different problem)»: стриминга (streaming) в пакетах нет, но он только раньше показывает начало ответа; готовый ответ без него не опаздывает, часы ожидания он не объясняет"
+   },
+   "rule_ru": "Message Batches API — вдвое дешевле, но асинхронно: результат в пределах до 24 часов, без гарантии по времени (no guaranteed latency SLA). Блокирующий процесс (blocking workflow), где человек ждёт ответа, например проверку перед слиянием (pre-merge check), оставляют на синхронном Messages API.",
+   "trap": "«решает другую проблему (solves a different problem)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#batch-limitations",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#faq",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#what-can-be-batched"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Чтобы сократить расходы, команда перевела код-ревью перед слиянием (pre-merge code review) с синхронного Messages API на Message Batches API. Ревью по-прежнему точные, но теперь разработчики иногда ждут несколько часов, прежде чем смогут выполнить слияние. Какова наиболее вероятная первопричина (root cause)?",
+   "options_ru": {
+    "A": "Запросы в пакете обслуживает меньшая и более дешёвая модель, чем указанная в запросе, и ей нужно гораздо больше времени на написание каждого ревью",
+    "B": "Пакетная обработка асинхронна и может занять до 24 часов, поэтому блокирующая проверка перед слиянием не получает гарантированного времени завершения",
+    "C": "Результаты пакета возвращаются в произвольном порядке, поэтому задание CI часами сопоставляет каждое готовое ревью с его пул-реквестом",
+    "D": "Запросы в пакете не поддерживают стриминг (streaming), поэтому каждое ревью приходит только тогда, когда написано целиком, а не токен за токеном"
+   },
+   "why_ru": {
+    "A": "Скидка берётся не за счёт более слабой модели: запрос пакета указывает модель так же, как любой запрос к Messages API, и оплачивается по половине стандартной цены. Задержку вызывает асинхронная обработка, а не более медленная генерация.",
+    "B": "Пакет обрабатывается асинхронно и может занять до 24 часов без гарантии по задержке (latency guarantee), хотя большинство пакетов завершается раньше. Проверка перед слиянием блокирует разработчика, который ждёт результата, поэтому ей нужен синхронный API; пакетная обработка подходит для работы, результата которой никто не ждёт.",
+    "C": "Результаты могут прийти в любом порядке, но сопоставить их — это один поиск по `custom_id`, а не часы работы. Разработчики ждут потому, что ещё не завершился сам пакет; порядок результатов объяснял бы проблему сопоставления, а не задержку.",
+    "D": "Запросы в пакете действительно не принимают `stream: true`: результаты возвращаются файлом, а не потоком. Но стриминг (streaming) лишь раньше показывает первые слова; без него готовое ревью приходит не позже, поэтому его отсутствие не может добавить часы ожидания. Часы набегают из-за окна асинхронной обработки пакета."
+   }
+  },
+  {
+   "id": "q0369",
+   "v": 1,
+   "set": "v2",
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "codegen",
+   "select": 1,
+   "kind": "decision",
+   "side": "other",
+   "difficulty": 1,
+   "stem": "A team uses Claude to generate unit tests for every module changed during the day. The job runs at night through the synchronous Messages API, and engineers look at the tests over the following days. Nobody waits for the output, and a delay of up to a day is acceptable. The team wants to cut the cost of this job. What should they do?",
+   "options": {
+    "A": "Keep the synchronous calls but send them in parallel, so that the nightly job finishes faster and costs less per run",
+    "B": "Keep the synchronous calls, because generated tests are part of the development workflow and such workflows have to stay real-time",
+    "C": "Move half of the modules to the Message Batches API and keep the rest synchronous, so that some tests are ready early",
+    "D": "Move the whole job to the Message Batches API, since the job is latency-tolerant and batch usage is billed at half price"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "Parallel calls shorten the run, but the bill depends on tokens, not on how long the job takes. Nobody waits for the output, so speed is not the need here, and the price per token stays the same.",
+    "B": "Real-time calls are needed when someone or something is blocked until the answer arrives. Here nobody waits and a day's delay is acceptable, so staying on the synchronous API only keeps the full price.",
+    "C": "Splitting the job keeps half of it at full price to buy early results that nobody needs: a delay of up to a day is acceptable for every module. The whole job can take the discount.",
+    "D": "Nobody waits for the tests and a delay of up to a day is acceptable, which is exactly the latency-tolerant work the Message Batches API is for. All usage in a batch is billed at 50% of the standard price."
+   },
+   "traps": {
+    "A": "«решает другую проблему (solves a different problem)»: параллельность ускоряет, а платят за токены",
+    "B": "«синхронный API там, где ответа не ждут (synchronous API for a latency-tolerant job)»",
+    "C": "«решает другую проблему (solves a different problem)»: половина задачи остаётся по полной цене ради срочности, которой нет"
+   },
+   "rule_ru": "Если результата никто не ждёт и задержка до суток допустима (latency-tolerant, non-blocking: ночная генерация тестов, отчёты, аудиты), задачу целиком переводят на Message Batches API — минус 50% стоимости. Синхронный API нужен там, где кто-то заблокирован до ответа или нужен цикл своих инструментов (multi-turn tool calling).",
+   "trap": "«синхронный API там, где ответа не ждут (synchronous API for a latency-tolerant job)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#pricing",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#faq",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Команда с помощью Claude генерирует юнит-тесты для каждого модуля, изменённого за день. Задание выполняется ночью через синхронный Messages API, а инженеры просматривают тесты в течение следующих дней. Результата никто не ждёт, и задержка до суток допустима. Команда хочет сократить стоимость этого задания. Что ей следует сделать?",
+   "options_ru": {
+    "A": "Оставить синхронные вызовы, но отправлять их параллельно, чтобы ночное задание завершалось быстрее и обходилось дешевле за каждый запуск",
+    "B": "Оставить синхронные вызовы, потому что сгенерированные тесты — часть процесса разработки, а такие процессы должны оставаться в режиме реального времени",
+    "C": "Перевести половину модулей на Message Batches API, а остальные оставить синхронными, чтобы часть тестов была готова раньше",
+    "D": "Перевести всё задание на Message Batches API, поскольку оно допускает задержку (latency-tolerant), а использование в пакетах оплачивается по половинной цене"
+   },
+   "why_ru": {
+    "A": "Параллельные вызовы сокращают время прогона, но счёт зависит от токенов, а не от того, сколько длится задание. Результата никто не ждёт, так что скорость здесь не нужна, а цена за токен остаётся прежней.",
+    "B": "Вызовы в реальном времени нужны, когда кто-то или что-то заблокировано до получения ответа. Здесь никто не ждёт и задержка на сутки допустима, поэтому, оставаясь на синхронном API, команда лишь сохраняет полную цену.",
+    "C": "Разделение задания оставляет половину по полной цене ради ранних результатов, которые никому не нужны: задержка до суток допустима для каждого модуля. Скидку может получить всё задание целиком.",
+    "D": "Тестов никто не ждёт, и задержка до суток допустима — это как раз та работа, допускающая задержку (latency-tolerant), для которой предназначен Message Batches API. Всё использование в пакете оплачивается по цене 50% от стандартной."
+   }
+  },
+  {
+   "id": "q0370",
+   "v": 1,
+   "set": "v2",
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 1,
+   "stem": "Contracts too long for one request are split into sections, and each section is sent as its own request in a Message Batch. Results may come back in any order. What should each request's `custom_id` contain so that the pipeline can reassemble every contract?",
+   "options": {
+    "A": "The contract number together with the section number, so each result maps back to exactly one section of one contract",
+    "B": "The run date together with the contract number, so every result of that contract is collected under one identifier",
+    "C": "A counter that restarts at 1 for each contract, since one contract's results stay next to each other in the file",
+    "D": "Any placeholder value, since the message `id` returned with each result already identifies the exact section it came from"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "`custom_id` is the field that ties each result to its request, and results can arrive in any order. An id built from the contract number and the section number is different for every request and tells the pipeline exactly which piece a result belongs to.",
+    "B": "With one id shared by all sections of a contract, the pipeline cannot tell which result is which section, and the results are not ordered; the run date is the same for all of them. Each request needs its own `custom_id`, and ids must be unique within a batch.",
+    "C": "Results can come back in any order, so the sections of one contract are not kept together. A counter that restarts for each contract also repeats across contracts, so a result carrying it cannot be traced to its contract.",
+    "D": "The message `id` is generated by the API for each response and says nothing about which document or section was sent. Only the `custom_id` you set travels from the request to its result."
+   },
+   "traps": {
+    "B": "«не уникальное значение (non-unique value)»: один id на все разделы договора не различает фрагменты, дата запуска у них общая",
+    "C": "«порядок результатов как гарантия (relying on result order)»: результаты пакета приходят в любом порядке",
+    "D": "«соседнее поле (neighbouring field)»: `id` сообщения создаёт API, с исходным документом он не связан"
+   },
+   "rule_ru": "Результаты пакета приходят в любом порядке; пару «запрос — ответ» связывает только `custom_id` (correlating request/response pairs). У каждого запроса свой уникальный `custom_id`, по которому находится исходный кусок: документ разбит на части — в id и номер документа, и номер части.",
+   "trap": "«не уникальное значение (non-unique value)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#prepare-and-create-your-batch",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#retrieving-batch-results",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#best-practices-for-effective-batching",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#troubleshooting-common-issues"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Договоры, слишком длинные для одного запроса, разбивают на разделы, и каждый раздел отправляют отдельным запросом в пакете (Message Batch). Результаты могут вернуться в любом порядке. Что должен содержать `custom_id` каждого запроса, чтобы конвейер мог заново собрать каждый договор?",
+   "options_ru": {
+    "A": "Номер договора вместе с номером раздела, чтобы каждый результат сопоставлялся ровно с одним разделом одного договора",
+    "B": "Дату запуска вместе с номером договора, чтобы все результаты этого договора собирались под одним идентификатором",
+    "C": "Счётчик, который для каждого договора начинается заново с 1, поскольку результаты одного договора остаются в файле рядом друг с другом",
+    "D": "Любое значение-заглушку, поскольку `id` сообщения, возвращаемый с каждым результатом, уже указывает точный раздел, к которому относится результат"
+   },
+   "why_ru": {
+    "A": "`custom_id` — это поле, которое связывает каждый результат с его запросом, а результаты могут прийти в любом порядке. Идентификатор из номера договора и номера раздела у каждого запроса свой и точно сообщает конвейеру, к какой части относится результат.",
+    "B": "Если у всех разделов договора один общий идентификатор, конвейер не может отличить, какой результат относится к какому разделу, а результаты не упорядочены; дата запуска у всех одинакова. Каждому запросу нужен свой `custom_id`, и идентификаторы должны быть уникальными в пределах пакета (unique within a batch).",
+    "C": "Результаты могут вернуться в любом порядке, поэтому разделы одного договора не обязательно идут подряд. К тому же счётчик, который начинается заново для каждого договора, повторяется в разных договорах, и по результату с таким значением нельзя определить, к какому договору он относится.",
+    "D": "`id` сообщения генерирует API для каждого ответа, и он ничего не говорит о том, какой документ или раздел был отправлен. От запроса к его результату доходит только `custom_id`, который задаёте вы."
+   }
+  },
+  {
+   "id": "q0371",
+   "v": 1,
+   "set": "v2",
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "research",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 2,
+   "stem": "A research service must deliver a summary of every newly published paper within 40 hours of its publication. Summaries are produced through the Message Batches API, where a batch can take up to 24 hours. Which submission schedule meets the deadline even in the worst case?",
+   "options": {
+    "A": "Submit one batch every 24 hours, because the 24-hour processing window still leaves 16 hours of the 40-hour deadline in reserve",
+    "B": "Submit one batch every 40 hours, because the deadline is counted separately from the publication time of each individual paper",
+    "C": "Submit one batch every 12 hours, because a paper waits at most 12 hours and processing adds at most 24 more",
+    "D": "Submit one batch every 20 hours, because most batches finish within an hour and only rarely need the full processing window"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "The reserve is used up by the wait before submission: a paper published just after a batch goes out waits almost 24 hours, and processing may add 24 more. That is 48 hours in the worst case, past the 40-hour deadline.",
+    "B": "A paper published right after a submission would wait almost 40 hours before it is even sent, leaving no time for processing. The deadline has to cover both the wait and up to 24 hours of processing.",
+    "C": "Worst case, a paper is published right after a submission and waits almost 12 hours; its batch may then take up to 24 hours. That is 36 hours, inside the 40-hour deadline: the interval must not exceed the deadline minus 24 hours.",
+    "D": "Typical completion within an hour is not a guarantee: a batch may take the full 24 hours. With a 20-hour interval the worst case is 20 + 24 = 44 hours, past the deadline."
+   },
+   "traps": {
+    "A": "«интервал равен окну обработки (interval equal to the processing window)»: 24 + 24 = 48 часов",
+    "B": "«интервал без худшего случая (interval without the worst case)»: на обработку времени не остаётся",
+    "D": "«типичное время вместо гарантии (typical latency instead of a guaranteed SLA)»: 20 + 24 = 44 часа"
+   },
+   "rule_ru": "Частоту отправки пакетов считают по худшему случаю (worst case): ожидание до следующей отправки + до 24 часов обработки ≤ срок (SLA). Интервал ≤ SLA − 24 часа: при сроке 40 часов — не реже чем раз в 16 часов, то есть раз в 12 часов подходит, раз в 20 — нет.",
+   "trap": "«интервал без худшего случая (interval without the worst case)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#batch-limitations",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#faq"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Исследовательский сервис должен выдавать сводку по каждой только что опубликованной статье в течение 40 часов после её публикации. Сводки готовятся через Message Batches API, где обработка пакета может занять до 24 часов. Какое расписание отправки укладывается в срок даже в худшем случае (worst case)?",
+   "options_ru": {
+    "A": "Отправлять один пакет каждые 24 часа, потому что 24-часовое окно обработки всё равно оставляет в запасе 16 часов из 40-часового срока",
+    "B": "Отправлять один пакет каждые 40 часов, потому что срок отсчитывается отдельно от момента публикации каждой отдельной статьи",
+    "C": "Отправлять один пакет каждые 12 часов, потому что статья ждёт не больше 12 часов, а обработка добавляет ещё не больше 24",
+    "D": "Отправлять один пакет каждые 20 часов, потому что большинство пакетов завершается в течение часа и лишь изредка им нужно всё окно обработки"
+   },
+   "why_ru": {
+    "A": "Запас съедает ожидание до отправки: статья, опубликованная сразу после того, как ушёл пакет, ждёт почти 24 часа, а обработка может добавить ещё 24. В худшем случае это 48 часов — больше 40-часового срока.",
+    "B": "Статья, опубликованная сразу после отправки, ждала бы почти 40 часов, прежде чем её вообще отправят, и на обработку не осталось бы времени. Срок должен покрывать и ожидание, и до 24 часов обработки.",
+    "C": "В худшем случае (worst case) статья публикуется сразу после отправки и ждёт почти 12 часов; затем её пакет может обрабатываться до 24 часов. Итого 36 часов — в пределах 40-часового срока: интервал не должен превышать срок минус 24 часа.",
+    "D": "Типичное завершение в течение часа — не гарантия: пакет может занять все 24 часа. При интервале 20 часов худший случай — 20 + 24 = 44 часа, это больше срока."
+   }
+  },
+  {
+   "id": "q0372",
+   "v": 1,
+   "set": "v2",
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "devprod",
+   "select": 1,
+   "kind": "decision",
+   "side": "other",
+   "difficulty": 2,
+   "stem": "A documentation job sent 6,000 legacy source files as one Message Batch, one request per file, each with its own `custom_id`. 130 requests failed because the files were too long for the model's context window. The job resubmitted those 130 requests unchanged, and all of them failed again. What should the job do instead?",
+   "options": {
+    "A": "Resubmit only the failed files, split into chunks that fit the context window, with a new `custom_id` value for every chunk",
+    "B": "Resubmit the 130 failed files as a separate, smaller batch that leaves each request a larger share of the context window",
+    "C": "Resubmit the 130 failed files with a much higher `max_tokens` value to give the model more room for long source files",
+    "D": "Resubmit all 6,000 files in a new batch with chunking applied to every file to keep all summaries in one consistent run"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "The requests failed because their input exceeds the context window, so the same input fails every time. Splitting the 130 files, found by `custom_id`, into chunks that fit removes the cause, and the 5,870 finished results are kept.",
+    "B": "Each request in a batch is processed independently with its own full context window; the size of the batch does not change it. A smaller batch with the same oversized files fails for the same reason.",
+    "C": "`max_tokens` caps the output, not the input. These files are too long to be read at all, so a higher output limit does not help; the input has to be made smaller.",
+    "D": "Only 130 requests failed; 5,870 results are already complete and paid for. Rerunning everything pays for them a second time, when the failed files can be found by `custom_id` and fixed on their own."
+   },
+   "traps": {
+    "B": "«повтор без изменений (retry without change)»: размер пакета не меняет окно контекста одного запроса, вход остаётся тем же",
+    "C": "«не тот лимит (output limit instead of context window)»: `max_tokens` ограничивает ответ, а не вход",
+    "D": "«заплатить дважды за готовое (paying twice for finished work)»: 5 870 готовых результатов пересчитываются зря"
+   },
+   "rule_ru": "Сбой части пакета (batch failures): по `custom_id` находят только упавшие запросы и отправляют заново только их, устранив причину (appropriate modifications). Слишком длинный документ режут на части (chunking); повтор без изменений упадёт так же, а перезапуск всего пакета — вторая оплата готового.",
+   "trap": "«повтор без изменений (retry without change)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#retrieving-batch-results",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#troubleshooting-common-issues",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#how-the-message-batches-api-works",
+    "https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-overflow-behavior"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Задание по документированию отправило 6000 исходных файлов унаследованного (legacy) кода одним пакетом (Message Batch): по одному запросу на файл, у каждого свой `custom_id`. 130 запросов завершились ошибкой, потому что файлы были слишком длинными для контекстного окна модели. Задание отправило эти 130 запросов повторно без изменений, и все они снова завершились ошибкой. Что заданию следует сделать вместо этого?",
+   "options_ru": {
+    "A": "Повторно отправить только файлы с ошибкой, разбив их на фрагменты, которые помещаются в контекстное окно, и задав каждому фрагменту новое значение `custom_id`",
+    "B": "Повторно отправить 130 файлов с ошибкой отдельным, меньшим пакетом, в котором каждому запросу достаётся большая доля контекстного окна",
+    "C": "Повторно отправить 130 файлов с ошибкой с гораздо большим значением `max_tokens`, чтобы дать модели больше места для длинных исходных файлов",
+    "D": "Повторно отправить все 6000 файлов новым пакетом, применив разбиение на фрагменты к каждому файлу, чтобы все сводки остались в одном согласованном прогоне"
+   },
+   "why_ru": {
+    "A": "Запросы завершились ошибкой потому, что их вход превышает контекстное окно, а значит, тот же вход будет давать ошибку каждый раз. Разбиение 130 файлов, найденных по `custom_id`, на помещающиеся в окно фрагменты (chunking) устраняет причину, а 5870 готовых результатов сохраняются.",
+    "B": "Каждый запрос в пакете обрабатывается независимо, со своим полным контекстным окном; размер пакета этого не меняет. Меньший пакет с теми же слишком большими файлами завершится ошибкой по той же причине.",
+    "C": "`max_tokens` ограничивает вывод, а не вход. Эти файлы слишком длинные, чтобы их вообще можно было прочитать, поэтому более высокий лимит вывода не поможет; уменьшить нужно вход.",
+    "D": "Ошибкой завершились только 130 запросов; 5870 результатов уже готовы и оплачены. Перезапуск всего пакета оплачивает их второй раз, хотя файлы с ошибкой можно найти по `custom_id` и исправить отдельно."
+   }
+  },
+  {
+   "id": "q0373",
+   "v": 1,
+   "set": "v2",
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "support",
+   "select": 1,
+   "kind": "decision",
+   "side": "prompt",
+   "difficulty": 2,
+   "stem": "A support team plans to classify 200,000 archived tickets by root cause through the Message Batches API. The prompt was written yesterday and has not been tried on any tickets yet. A full run can take up to a day, and every request that completes is billed. What should the team do first?",
+   "options": {
+    "A": "Submit all 200,000 tickets now and, if the labels look wrong, rerun the whole batch with a corrected prompt at the batch discount",
+    "B": "Submit the full batch on a larger, more capable model to compensate for whatever the new prompt leaves unclear or underspecified",
+    "C": "Send all 200,000 tickets through the synchronous API and watch the labels for mistakes while the run is still in progress",
+    "D": "Run the prompt on a small, varied sample of tickets, fix the problems it reveals, and only then submit the full batch"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "An untested prompt may mislabel a large share of tickets, and every mislabelled ticket is still a completed, billed request; the rerun is paid again and may take another day. Half price does not make two full runs cheaper than one small test.",
+    "B": "A larger model raises the price of every request and still follows a prompt nobody has checked. The open question is whether the prompt works, and only running it on real tickets answers that.",
+    "C": "The synchronous API shows results sooner, but at full price, and every ticket processed before someone spots a mistake is already paid for. Checking the prompt needs a small sample, not the whole archive.",
+    "D": "The prompt has never been tried, so its mistakes are unknown. A small, varied sample exposes them for the price of a few requests; refining the prompt first raises first-pass success on the large batch and avoids paying for reruns."
+   },
+   "traps": {
+    "A": "«большой пакет раньше доработки промпта (large batch before the prompt is refined)»: ошибки промпта оплачиваются на всём объёме и ещё раз при повторе",
+    "B": "«решает другую проблему (solves a different problem)»: сильная модель не заменяет проверку промпта",
+    "C": "«решает другую проблему (solves a different problem)»: весь объём синхронно — полная цена за то, что проверяется на выборке"
+   },
+   "rule_ru": "Перед большим пакетом промпт доводят на небольшой разнообразной выборке (prompt refinement on a sample set), обычно синхронными запросами, и только потом отправляют весь объём: выше доля успеха с первого прохода (first-pass success), не нужно платить за повторные прогоны.",
+   "trap": "«большой пакет раньше доработки промпта (large batch before the prompt is refined)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#best-practices-for-effective-batching",
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#eval-design-principles",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#pricing"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Команда поддержки планирует через Message Batches API классифицировать 200 000 архивных тикетов по первопричине. Промпт написали вчера, и ни на одном тикете его ещё не пробовали. Полный прогон может занять до суток, и каждый завершённый запрос оплачивается. Что команде следует сделать в первую очередь?",
+   "options_ru": {
+    "A": "Отправить все 200 000 тикетов сейчас, а если метки покажутся неверными, перезапустить весь пакет с исправленным промптом со скидкой для пакетов",
+    "B": "Отправить полный пакет на более крупной и мощной модели, чтобы компенсировать всё, что новый промпт оставляет неясным или недостаточно определённым",
+    "C": "Отправить все 200 000 тикетов через синхронный API и следить за ошибками в метках, пока прогон ещё идёт",
+    "D": "Прогнать промпт на небольшой разнообразной выборке тикетов, исправить проблемы, которые она выявит, и только потом отправить полный пакет"
+   },
+   "why_ru": {
+    "A": "Непроверенный промпт может неверно разметить значительную долю тикетов, а каждый неверно размеченный тикет — всё равно завершённый и оплаченный запрос; повторный прогон оплачивается заново и может занять ещё сутки. Половинная цена не делает два полных прогона дешевле одной небольшой проверки.",
+    "B": "Более крупная модель повышает цену каждого запроса и всё равно следует промпту, который никто не проверял. Открытый вопрос — работает ли промпт, и ответить на него может только прогон на реальных тикетах.",
+    "C": "Синхронный API показывает результаты раньше, но по полной цене, и каждый тикет, обработанный до того, как кто-то заметит ошибку, уже оплачен. Для проверки промпта нужна небольшая выборка, а не весь архив.",
+    "D": "Промпт ни разу не пробовали, поэтому его ошибки неизвестны. Небольшая разнообразная выборка выявит их по цене нескольких запросов; если сначала доработать промпт, на большом пакете вырастет доля успеха с первого прохода (first-pass success) и не придётся платить за повторные прогоны."
+   }
+  },
+  {
+   "id": "q0374",
+   "v": 1,
+   "set": "v2",
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "support",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 2,
+   "stem": "Overnight, an agent works through e-mailed refund requests. For each one it calls `get_customer` and then `lookup_order`, tools the team's backend executes, and each result decides the next call. To save money, the team wants to send every e-mail as one Message Batch request. Why does this plan fail?",
+   "options": {
+    "A": "Batch requests reject the `tools` parameter entirely, so Claude can answer them only with plain text and without any tool calls",
+    "B": "Batch requests yield a single response each, so the backend has no way to return a tool result for Claude to continue with",
+    "C": "Batch requests are processed in an arbitrary order, so the second tool call may run before the first one has finished",
+    "D": "Batch requests get prompt-cache hits only on a best-effort basis, so the shared system prompt may miss the discount for some e-mails"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "Tool definitions are allowed in batch requests; a single tool call whose input is simply read from the result works fine. What a batch request cannot do is continue after a client tool call, because nobody can hand the tool result back.",
+    "B": "Tools executed by your backend need a round trip: Claude stops with a `tool_use` block and continues only when a new request brings the `tool_result`. A batch request is one request and one response, so the loop cannot run inside it; this agent needs the synchronous API.",
+    "C": "The order of results concerns separate requests in the batch, not steps inside one request. The plan fails earlier: within a single batch request there is no second tool call at all, because the first result never comes back.",
+    "D": "Cache hits in a batch are indeed best-effort, so the saving on a shared prompt varies from run to run. That is a cost detail and does not stop the plan; the plan fails because no tool result can be returned inside a batch request."
+   },
+   "traps": {
+    "A": "«запрет шире, чем он есть (reading the tool limit too broadly)»: описать инструменты в пакете можно, нельзя вернуть `tool_result` посреди запроса",
+    "C": "«решает другую проблему (solves a different problem)»: порядок касается разных запросов, а не шагов внутри одного",
+    "D": "«решает другую проблему (solves a different problem)»: попадания в кеш (cache hits) в пакете не гарантированы, но это вопрос цены, а не причина сбоя"
+   },
+   "rule_ru": "Один запрос пакета — один ответ: вернуть `tool_result` своего (клиентского) инструмента посреди запроса нельзя (no multi-turn tool calling within a batch request). Агент, который вызывает свои инструменты по цепочке, работает через синхронный Messages API; в пакет годится запрос без цикла своих инструментов (данные подставлены заранее или один вызов-извлечение). Серверные инструменты (server tools, например web search) свой цикл выполняют и в пакете.",
+   "trap": "«запрет шире, чем он есть (reading the tool limit too broadly)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#what-can-be-batched",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#how-the-message-batches-api-works",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#server-tools-and-the-agentic-loop",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#using-prompt-caching-with-message-batches"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Ночью агент разбирает запросы на возврат средств, пришедшие по электронной почте. Для каждого он вызывает `get_customer`, а затем `lookup_order` — инструменты, которые выполняет бэкенд команды, — и каждый результат определяет следующий вызов. Чтобы сэкономить, команда хочет отправлять каждое письмо одним запросом в пакете (Message Batch). Почему этот план не сработает?",
+   "options_ru": {
+    "A": "Запросы в пакете полностью отвергают параметр `tools`, поэтому Claude может отвечать на них только обычным текстом, без каких-либо вызовов инструментов",
+    "B": "Каждый запрос в пакете даёт единственный ответ, поэтому у бэкенда нет способа вернуть результат инструмента, с которым Claude мог бы продолжить работу",
+    "C": "Запросы в пакете обрабатываются в произвольном порядке, поэтому второй вызов инструмента может выполниться раньше, чем завершится первый",
+    "D": "Запросы в пакете получают попадания в кеш промптов только по возможности (best-effort), поэтому общий системный промпт для некоторых писем может остаться без скидки"
+   },
+   "why_ru": {
+    "A": "Определения инструментов в запросах пакета разрешены; одиночный вызов инструмента, входные данные которого просто считываются из результата, работает нормально. Чего запрос в пакете не может, так это продолжить работу после вызова клиентского инструмента (client tool), потому что вернуть результат инструмента некому.",
+    "B": "Инструментам, которые выполняет ваш бэкенд, нужен обмен запросом и ответом (round trip): Claude останавливается на блоке `tool_use` и продолжает, только когда новый запрос приносит `tool_result`. Запрос в пакете — это один запрос и один ответ, поэтому цикл внутри него выполняться не может; этому агенту нужен синхронный API.",
+    "C": "Порядок результатов касается отдельных запросов в пакете, а не шагов внутри одного запроса. План ломается раньше: внутри одного запроса пакета второго вызова инструмента вообще нет, потому что первый результат так и не возвращается.",
+    "D": "Попадания в кеш (cache hits) в пакете действительно происходят лишь по возможности, поэтому экономия на общем промпте меняется от прогона к прогону. Это деталь стоимости, и она не мешает плану; план не работает потому, что внутри запроса пакета нельзя вернуть результат инструмента."
+   }
+  },
+  {
+   "id": "q0375",
+   "v": 1,
+   "set": "v2",
+   "domain": "D4",
+   "ts": "4.5",
+   "objective": "O21",
+   "scenario": "support",
+   "select": 1,
+   "kind": "decision",
+   "side": "other",
+   "difficulty": 2,
+   "stem": "A support platform runs four Claude workloads on the synchronous Messages API. To cut costs, the team will move one of them to the Message Batches API, which is half the price but can take up to 24 hours to return results, with no guaranteed completion time. Which workload should they move?",
+   "options": {
+    "A": "The summaries shown to an operator during a phone call, because most batches finish quickly and a short wait is acceptable there",
+    "B": "The refund agent that calls backend tools in several rounds, because each tool round can simply wait for the next batch",
+    "C": "The weekly quality audit of closed conversations, because its report is read days later and nobody is waiting for it",
+    "D": "The policy check that each reply must pass before it is sent, because replies can be queued until the batch ends"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "The operator needs the summary while the caller is on the line. Most batches do finish quickly, but there is no guarantee, and a summary that may arrive hours later is useless during the call.",
+    "B": "A multi-round tool loop does not fit in one batch request, and running one batch per round could stretch a single refund over days. An agent that calls backend tools step by step stays on the synchronous API.",
+    "C": "The audit covers closed conversations and its report is read days later, so nobody is blocked while it runs. That is the latency-tolerant, non-blocking kind of work where the 50% batch discount costs nothing in practice.",
+    "D": "No reply can go out until the check passes, so the check is a blocking step: the customer and the agent wait on it. Queuing replies for up to 24 hours trades the service itself for the discount."
+   },
+   "traps": {
+    "A": "«типичное время вместо гарантии (typical latency instead of a guaranteed SLA)»: оператор ждёт сводку во время звонка",
+    "B": "«цикл инструментов внутри пакета (tool loop inside a batch)»: на каждый круг — отдельный пакет и до 24 часов",
+    "D": "«скидка вместо требования к задержке (discount over the latency requirement)»: блокирующая проверка держит ответы клиентам до суток"
+   },
+   "rule_ru": "Вопрос для выбора режима: ждёт ли кто-то результата? Не ждёт (еженедельный аудит, ночной отчёт) — Message Batches API, вдвое дешевле. Ждёт человек или следующий шаг процесса (оператор на звонке, блокирующая проверка), либо нужен цикл своих инструментов — синхронный Messages API.",
+   "trap": "«типичное время вместо гарантии (typical latency instead of a guaranteed SLA)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#batch-limitations",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#faq",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Платформа поддержки выполняет четыре задачи с Claude через синхронный Messages API. Чтобы сократить расходы, команда переведёт одну из них на Message Batches API — он вдвое дешевле, но на возврат результатов может уйти до 24 часов, без гарантированного времени завершения. Какую задачу команде следует перевести?",
+   "options_ru": {
+    "A": "Сводки, которые показывают оператору во время телефонного звонка, потому что большинство пакетов завершается быстро, а короткое ожидание там допустимо",
+    "B": "Агента возвратов, который вызывает инструменты бэкенда в несколько кругов, потому что каждый круг вызова инструментов может просто дождаться следующего пакета",
+    "C": "Еженедельный аудит качества закрытых диалогов, потому что его отчёт читают через несколько дней и никто его не ждёт",
+    "D": "Проверку соответствия политике, которую каждый ответ должен пройти перед отправкой, потому что ответы можно держать в очереди, пока пакет не завершится"
+   },
+   "why_ru": {
+    "A": "Сводка нужна оператору, пока звонящий на линии. Большинство пакетов действительно завершается быстро, но гарантии нет, а сводка, которая может прийти через несколько часов, во время звонка бесполезна.",
+    "B": "Цикл вызовов инструментов в несколько кругов не помещается в один запрос пакета, а отдельный пакет на каждый круг может растянуть один возврат на несколько дней. Агент, который пошагово вызывает инструменты бэкенда, остаётся на синхронном API.",
+    "C": "Аудит охватывает закрытые диалоги, а его отчёт читают через несколько дней, поэтому, пока он выполняется, никто не заблокирован. Это работа, которая допускает задержку и никого не блокирует (latency-tolerant, non-blocking), и за 50%-ную скидку пакетов здесь на практике ничем не приходится расплачиваться.",
+    "D": "Ни один ответ не может уйти, пока проверка не пройдена, поэтому проверка — блокирующий шаг: её ждут и клиент, и агент. Держать ответы в очереди до 24 часов — значит пожертвовать самим сервисом ради скидки."
+   }
+  },
+  {
+   "id": "q0376",
+   "v": 1,
+   "set": "v2",
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 1,
+   "stem": "An invoice extraction fails validation in code: `invoice_date` came back as \"March 5th\" where the pipeline requires `YYYY-MM-DD`. The full date is printed clearly on the invoice. The pipeline will send one follow-up request so the model can correct itself. What should that request contain?",
+   "options": {
+    "A": "The original prompt and invoice again without any changes, since a second attempt usually produces a different and valid result",
+    "B": "A note that validation failed, the invoice and a request to redo every field, since a fresh pass avoids repeating the mistake",
+    "C": "The invoice, the failed extraction and the specific validation error, since the model then knows exactly what it must correct",
+    "D": "The failed extraction and the specific validation error without the invoice, since resending the document only repeats the input cost"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "The same request gives the model no new information, so it can repeat the same format mistake. A retry helps when it tells the model what was wrong with the previous attempt.",
+    "B": "A generic 'validation failed' note leaves the model guessing which field broke which rule, and redoing every field blindly can repeat the same format. The validator already knows the field and the rule, and passing that on is what makes the retry work.",
+    "C": "A format mismatch is the kind of error a retry can fix, provided the model sees the source, its own failed output and the exact error: which field, what was returned, what format is required. The Messages API is stateless by default, so all three have to be in the request.",
+    "D": "The value 'March 5th' has no year, so the model has to read the invoice again to build `YYYY-MM-DD`. The API keeps no memory of the earlier request; without the document the model can only guess the missing part."
+   },
+   "traps": {
+    "A": "«повтор без изменений (retry without change)»",
+    "B": "«общая ошибка вместо конкретной (generic error instead of the specific validation error)»",
+    "D": "«нет в запросе — не значит нет в документе (missing from the request, not from the source)»: без документа модели не из чего исправлять"
+   },
+   "rule_ru": "Повтор с обратной связью (retry with error feedback): в повторный запрос кладут исходный документ, неудачное извлечение и конкретную ошибку валидации (specific validation error) — поле, что получено, что требуется. Ошибки формата и структуры так исправляются; «попробуй ещё раз» без подробностей — ненадёжно.",
+   "trap": "«повтор без изменений (retry without change)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#chain-complex-prompts",
+    "https://platform.claude.com/docs/en/build-with-claude/working-with-messages#multiple-conversational-turns"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Извлечение данных из счёта не проходит валидацию в коде: `invoice_date` вернулся как «March 5th», а конвейер требует `YYYY-MM-DD`. Полная дата чётко напечатана в счёте. Конвейер отправит один дополнительный запрос, чтобы модель могла сама себя исправить. Что должен содержать этот запрос?",
+   "options_ru": {
+    "A": "Снова исходный промпт и счёт без каких-либо изменений, поскольку вторая попытка обычно даёт другой и корректный результат",
+    "B": "Пометку о том, что валидация не пройдена, счёт и просьбу переделать каждое поле, поскольку новый проход позволяет не повторить ошибку",
+    "C": "Счёт, неудачное извлечение и конкретную ошибку валидации, поскольку тогда модель точно знает, что ей нужно исправить",
+    "D": "Неудачное извлечение и конкретную ошибку валидации без счёта, поскольку повторная отправка документа лишь повторяет расходы на вход"
+   },
+   "why_ru": {
+    "A": "Тот же самый запрос не даёт модели новой информации, поэтому она может повторить ту же ошибку формата. Повтор помогает, когда сообщает модели, что было не так в предыдущей попытке.",
+    "B": "Общая пометка «валидация не пройдена» оставляет модель гадать, какое поле нарушило какое правило, а повторное извлечение всех полей вслепую может воспроизвести тот же формат. Валидатор уже знает поле и правило, и именно передача этих сведений делает повтор успешным.",
+    "C": "Несоответствие формата — как раз такая ошибка, которую повтор может исправить, если модель видит источник, свой неудачный вывод и точную ошибку: какое поле, что вернулось, какой формат требуется. По умолчанию Messages API не хранит состояние (stateless), поэтому все три элемента должны быть в запросе.",
+    "D": "В значении «March 5th» нет года, поэтому, чтобы собрать `YYYY-MM-DD`, модели нужно снова прочитать счёт. API не помнит предыдущий запрос; без документа модель может только угадывать недостающую часть."
+   }
+  },
+  {
+   "id": "q0377",
+   "v": 1,
+   "set": "v2",
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "decision",
+   "side": "other",
+   "difficulty": 2,
+   "stem": "A pipeline extracts fields from scanned warranty cards, and `purchase_date` is required. When the field fails validation, the pipeline retries with the specific error. On some cards the customer left the date box blank, and each retry returns either nothing or an invented date. What should the team change for these cards?",
+   "options": {
+    "A": "Stop retrying and record the date as missing for follow-up, because a retry cannot extract what the card does not contain",
+    "B": "Raise the retry limit from two to five attempts, because repeated error feedback eventually guides the model to the right date",
+    "C": "Add few-shot examples of filled-in cards to the prompt, because examples show the model where the date is usually written",
+    "D": "State in the retry message that the date is mandatory, because a firmer instruction keeps the model from skipping the field"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "The date box is blank, so the information is not in the source at all. Retries fix format and structure errors, not missing information; the honest output is 'missing', passed on for follow-up, instead of more attempts that end in an invented date.",
+    "B": "More attempts repeat the same situation: the card still has no date. Each extra retry costs a request and raises the chance that the model fills the field with an invented value.",
+    "C": "Examples help the model find a value that is printed in an unusual place or format. Here there is nothing to find, because the box is empty, so examples cannot produce the date.",
+    "D": "Pressing the model to fill a field whose value does not exist pushes it to fabricate one. A firmer instruction addresses reluctance, not absence of information, and an invented date is worse than an empty one."
+   },
+   "traps": {
+    "B": "«повтор без изменений (retry without change)»: новых сведений в повторе нет",
+    "C": "«few-shot вместо недостающих данных (few-shot instead of missing data)»",
+    "D": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: давление на обязательное поле ведёт к выдуманному значению"
+   },
+   "rule_ru": "Предел повторов (limits of retry): повтор с текстом ошибки исправляет формат и структуру, но не добывает того, чего нет в документе (information absent from the source). Тогда повторы прекращают: значение помечают как отсутствующее и передают дальше (человеку или за недостающим источником), иначе модель его выдумает.",
+   "trap": "«повтор без изменений (retry without change)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Конвейер извлекает поля из отсканированных гарантийных талонов, и `purchase_date` — обязательное поле. Когда поле не проходит валидацию, конвейер повторяет запрос с конкретной ошибкой. На некоторых талонах покупатель оставил графу даты пустой, и каждый повтор возвращает либо ничего, либо выдуманную дату. Что команде следует изменить для таких талонов?",
+   "options_ru": {
+    "A": "Прекратить повторы и записывать дату как отсутствующую для дальнейшей обработки, потому что повтор не может извлечь то, чего на талоне нет",
+    "B": "Поднять лимит повторов с двух до пяти попыток, потому что повторная обратная связь об ошибке в конце концов приводит модель к правильной дате",
+    "C": "Добавить в промпт few-shot примеры заполненных талонов, потому что примеры показывают модели, где обычно пишут дату",
+    "D": "Указать в сообщении повтора, что дата обязательна, потому что более твёрдая инструкция не даёт модели пропустить поле"
+   },
+   "why_ru": {
+    "A": "Графа даты пуста, значит, этой информации в источнике нет вообще. Повторы исправляют ошибки формата и структуры, а не отсутствие информации (information absent from the source); честный результат — «отсутствует» с передачей на дальнейшую обработку, а не новые попытки, которые заканчиваются выдуманной датой.",
+    "B": "Новые попытки повторяют ту же ситуацию: на талоне по-прежнему нет даты. Каждый лишний повтор стоит запроса и повышает вероятность того, что модель заполнит поле выдуманным значением.",
+    "C": "Примеры помогают модели найти значение, напечатанное в необычном месте или формате. Здесь искать нечего, потому что графа пуста, так что примеры не могут дать дату.",
+    "D": "Давление на модель, чтобы она заполнила поле, значения для которого не существует, подталкивает её это значение выдумать. Более твёрдая инструкция помогает против нежелания, а не против отсутствия информации, а выдуманная дата хуже пустой."
+   }
+  },
+  {
+   "id": "q0378",
+   "v": 1,
+   "set": "v2",
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 2,
+   "stem": "An invoice pipeline extracts data through a tool with a strict JSON schema, so every output parses and contains all required fields. Still, in 4% of invoices the extracted line items do not add up to the extracted total. Why does the schema not prevent this?",
+   "options": {
+    "A": "The tool is not forced through `tool_choice`, so the model sometimes bypasses the schema and returns values nobody has checked",
+    "B": "The schema sets no `minimum` or `maximum` on the amounts, so out-of-range numbers pass through and break the sums",
+    "C": "Strict mode checks JSON syntax only, so individual amounts can still arrive with the wrong type and add up incorrectly",
+    "D": "A schema fixes structure and types only, so values can be well-formed and still inconsistent with each other"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "`tool_choice` decides whether the tool is called, and here every output already parses with all required fields, so the tool is being called. Forcing it would not make the numbers agree.",
+    "B": "A range limits one value at a time; it cannot state that line items must add up to the total. A wrong amount inside the allowed range still passes, so the relation between fields has to be checked after extraction.",
+    "C": "Strict mode guarantees more than syntax: field types and required fields are enforced too. The amounts here are valid numbers; what is wrong is their meaning, which no schema setting checks.",
+    "D": "A schema, even a strict one, guarantees the shape: valid JSON, required fields, correct types. Whether the values are right and consistent, such as items adding up to the total, is a semantic question that needs a separate validation step in code."
+   },
+   "traps": {
+    "A": "«tool_choice вместо проверки значений (tool_choice does not validate values)»: он решает только, будет ли вызван инструмент",
+    "B": "«диапазон вместо пересчёта суммы (range check instead of recomputing the sum)»: границы проверяют одно значение, а не связь между полями",
+    "C": "«гарантия strict уже, чем есть (underrating what strict mode guarantees)»: типы и обязательные поля strict гарантирует, смысл значений — нет"
+   },
+   "rule_ru": "Схема гарантирует форму, а не смысл: tool use со строгой JSON Schema убирает ошибки синтаксиса и типов (schema syntax errors), но не смысловые ошибки (semantic validation errors) — суммы не сходятся, значение не в том поле. Их ловит отдельная проверка в коде после извлечения.",
+   "trap": "«диапазон вместо пересчёта суммы (range check instead of recomputing the sum)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Конвейер обработки счетов извлекает данные через инструмент со строгой JSON-схемой, поэтому каждый вывод успешно разбирается и содержит все обязательные поля. И всё же в 4% счетов извлечённые позиции в сумме не сходятся с извлечённым итогом. Почему схема этого не предотвращает?",
+   "options_ru": {
+    "A": "Инструмент не задан принудительно через `tool_choice`, поэтому модель иногда обходит схему и возвращает значения, которые никто не проверял",
+    "B": "Схема не задаёт для сумм `minimum` или `maximum`, поэтому числа вне диапазона проходят дальше и ломают итоги",
+    "C": "Строгий режим проверяет только синтаксис JSON, поэтому отдельные суммы всё ещё могут прийти с неверным типом и неправильно складываться",
+    "D": "Схема фиксирует только структуру и типы, поэтому значения могут быть правильно оформлены и всё же не согласовываться друг с другом"
+   },
+   "why_ru": {
+    "A": "`tool_choice` решает, будет ли вызван инструмент, а здесь каждый вывод и так разбирается и содержит все обязательные поля, то есть инструмент вызывается. Принудительный вызов не заставит числа сойтись.",
+    "B": "Диапазон ограничивает одно значение за раз; выразить, что позиции должны в сумме давать итог, он не может. Неверная сумма внутри допустимого диапазона всё равно проходит, поэтому связь между полями нужно проверять после извлечения.",
+    "C": "Строгий режим (strict mode) гарантирует больше, чем синтаксис: типы полей и обязательные поля тоже соблюдаются принудительно. Суммы здесь — корректные числа; неверен их смысл, а смысл не проверяет никакая настройка схемы.",
+    "D": "Схема, даже строгая, гарантирует форму: валидный JSON, обязательные поля, правильные типы. Верны ли значения и согласуются ли они между собой, например сходятся ли позиции с итогом, — смысловой (semantic) вопрос, для которого нужен отдельный шаг проверки в коде."
+   }
+  },
+  {
+   "id": "q0379",
+   "v": 1,
+   "set": "v2",
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "research",
+   "select": 1,
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "In a research system, the document-analysis subagent extracts key figures from annual reports into a JSON schema. Some reports state two different values for the same figure, for example headcount in the summary and in a table. The subagent silently returns one of them, so the conflict is never seen downstream. What should the team change?",
+   "options": {
+    "A": "Instruct the subagent to return the value that appears first in the report and apply this rule to every conflict",
+    "B": "Add a `conflict_detected` boolean to the schema, return both values, and let code route these reports to a reviewer",
+    "C": "Rerun the extraction on each report until two runs return the same value, and then store that value as the correct figure",
+    "D": "Have the subagent rate its `confidence` in each figure and drop the values it is unsure about before the synthesis step"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "A fixed rule still picks one value silently, and the first mention is not more reliable than the table. The inconsistency in the source stays hidden from everyone downstream.",
+    "B": "The report itself is inconsistent, so the extraction should say so instead of choosing. A `conflict_detected` flag with both values is structured output that code can check and route to a reviewer; nothing is hidden or invented.",
+    "C": "Both values really are in the report, so repeated runs can agree on either one without making it right. Agreement between runs measures the model's consistency, not which statement in the source is correct.",
+    "D": "A self-reported score is not calibrated and does not show that two values exist. Dropping low-score figures removes data, while the need is to surface the conflict together with both values."
+   },
+   "traps": {
+    "A": "«произвольный выбор вместо отметки о конфликте (arbitrary pick instead of flagging the conflict)»",
+    "C": "«повтор без изменений (retry without change)»: противоречие в самом источнике повтором не снять",
+    "D": "«уверенность модели без калибровки (uncalibrated self-confidence)»"
+   },
+   "rule_ru": "Противоречие в самом источнике не выбирают молча и не «лечат» повтором: схема получает явную отметку (`conflict_detected`) и оба значения, а код отправляет такие документы на проверку. Тот же приём — `calculated_total` рядом со `stated_total` (self-correction validation flow).",
+   "trap": "«произвольный выбор вместо отметки о конфликте (arbitrary pick instead of flagging the conflict)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "В исследовательской системе субагент анализа документов извлекает ключевые показатели из годовых отчётов по JSON-схеме. В некоторых отчётах для одного и того же показателя указаны два разных значения, например численность персонала в кратком обзоре и в таблице. Субагент молча возвращает одно из них, поэтому ниже по цепочке (downstream) конфликт так никто и не видит. Что команде следует изменить?",
+   "options_ru": {
+    "A": "Поручить субагенту возвращать значение, которое встречается в отчёте первым, и применять это правило к каждому конфликту",
+    "B": "Добавить в схему булево поле `conflict_detected`, возвращать оба значения и дать коду направлять такие отчёты проверяющему",
+    "C": "Повторять извлечение по каждому отчёту, пока два прогона не вернут одно и то же значение, а затем сохранять это значение как верный показатель",
+    "D": "Поручить субагенту выставлять каждому показателю оценку `confidence` и до этапа синтеза отбрасывать значения, в которых он не уверен"
+   },
+   "why_ru": {
+    "A": "Фиксированное правило всё равно молча выбирает одно значение, а первое упоминание ничем не надёжнее таблицы. Противоречие в источнике остаётся скрытым от всех ниже по цепочке.",
+    "B": "Противоречив сам отчёт, поэтому извлечение должно сообщить об этом, а не выбирать. Флаг `conflict_detected` вместе с обоими значениями — это структурированный вывод (structured output), который код может проверить и направить проверяющему; ничего не скрыто и не выдумано.",
+    "C": "Оба значения действительно есть в отчёте, поэтому повторные прогоны могут сойтись на любом из них, но верным оно от этого не станет. Совпадение прогонов измеряет постоянство модели, а не то, какое утверждение в источнике верно.",
+    "D": "Самооценка модели не откалибрована и не показывает, что значений два. Отбрасывание показателей с низкой оценкой удаляет данные, а нужно показать конфликт вместе с обоими значениями."
+   }
+  },
+  {
+   "id": "q0380",
+   "v": 1,
+   "set": "v2",
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "devprod",
+   "select": 1,
+   "kind": "decision",
+   "side": "other",
+   "difficulty": 2,
+   "stem": "A nightly agent scans a legacy codebase and files a ticket for each suspected bug, with `file`, `line` and `message`. Engineers close almost half of the tickets as \"not a bug\". The team wants to fix the prompt but cannot see which code constructs trigger the tickets that get closed. What should they add?",
+   "options": {
+    "A": "A rating of the agent's `confidence` in each ticket, so that the tickets it is unsure about are hidden from engineers by default",
+    "B": "A second Claude instance that re-checks every ticket, so that doubtful ones are removed before the engineers ever see them",
+    "C": "A weekly count of closed tickets per directory, so the team can see which parts of the codebase raise false alarms",
+    "D": "A `detected_pattern` field naming the construct behind each ticket, so the closed tickets can be grouped and counted by pattern"
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "A self-reported score is not calibrated, and hiding tickets by it can hide real bugs. It also does not answer the team's question: which constructs produce the false alarms.",
+    "B": "A second pass adds cost and filters tickets one by one, but the prompt that produces the false alarms stays as it is. The team still cannot see what to change in it.",
+    "C": "A count per directory shows where closed tickets pile up, not which code construct triggers them, and the tickets already carry `file`. Two false alarms in one directory can come from different constructs, while the prompt criteria are written per construct.",
+    "D": "The team cannot see what triggers the closed tickets. A `detected_pattern` field records the code construct behind each finding, so closed tickets can be counted by pattern and the prompt criteria fixed for the patterns closed most often."
+   },
+   "traps": {
+    "A": "«уверенность модели без калибровки (uncalibrated self-confidence)»",
+    "B": "«инфраструктура раньше первого шага (over-engineering before the first step)»: второй экземпляр фильтрует, но не показывает, что чинить",
+    "C": "«решает другую проблему (solves a different problem)»: счёт по каталогам показывает место, а не конструкцию кода, из-за которой появился тикет"
+   },
+   "rule_ru": "Чтобы понять, что чинить в промпте, каждая находка несёт структурные метаданные — поле `detected_pattern` (какая конструкция кода её вызвала). Отклонённые находки группируют по этому полю (analysis of dismissal patterns) и правят критерии для самых частых шаблонов. Оценка уверенности и второй проход этого не показывают.",
+   "trap": "«уверенность модели без калибровки (uncalibrated self-confidence)»",
+   "sources": [
+    "https://code.claude.com/docs/en/code-review-customize#choose-what-to-write-in-review-md",
+    "https://code.claude.com/docs/en/code-review-pull-requests#respond-to-findings",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation#deploy-your-prompt"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Ночной агент сканирует унаследованную (legacy) кодовую базу и на каждый предполагаемый баг заводит тикет с `file`, `line` и `message`. Почти половину тикетов инженеры закрывают как «не баг». Команда хочет исправить промпт, но не видит, какие конструкции кода вызывают тикеты, которые потом закрывают. Что ей следует добавить?",
+   "options_ru": {
+    "A": "Оценку `confidence` агента для каждого тикета, чтобы тикеты, в которых он не уверен, по умолчанию скрывались от инженеров",
+    "B": "Второй экземпляр Claude, который перепроверяет каждый тикет, чтобы сомнительные удалялись ещё до того, как их увидят инженеры",
+    "C": "Еженедельный подсчёт закрытых тикетов по каталогам, чтобы команда видела, какие части кодовой базы дают ложные срабатывания",
+    "D": "Поле `detected_pattern` с названием конструкции, стоящей за каждым тикетом, чтобы закрытые тикеты можно было группировать и подсчитывать по шаблону"
+   },
+   "why_ru": {
+    "A": "Самооценка модели не откалибрована, и, скрывая тикеты по ней, можно скрыть настоящие баги. К тому же она не отвечает на вопрос команды: какие конструкции дают ложные срабатывания.",
+    "B": "Второй проход добавляет расходы и отсеивает тикеты по одному, а промпт, который порождает ложные срабатывания, остаётся прежним. Команда по-прежнему не видит, что в нём менять.",
+    "C": "Подсчёт по каталогам показывает, где скапливаются закрытые тикеты, но не то, какая конструкция кода их вызывает, а `file` в тикетах и так есть. Два ложных срабатывания в одном каталоге могут идти от разных конструкций, а критерии в промпте пишутся по конструкциям.",
+    "D": "Команда не видит, что вызывает закрытые тикеты. Поле `detected_pattern` записывает конструкцию кода, стоящую за каждой находкой, поэтому закрытые тикеты можно подсчитать по шаблонам (dismissal patterns) и исправить критерии в промпте для тех шаблонов, по которым тикеты закрывают чаще всего."
+   }
+  },
+  {
+   "id": "q0381",
+   "v": 1,
+   "set": "v2",
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "support",
+   "select": 1,
+   "kind": "decision",
+   "side": "prompt",
+   "difficulty": 2,
+   "stem": "A support agent's wrong resolutions are logged with the customer intent and an error type. Over a month, 60% of the errors fall into one pattern: warranty claims are handled as ordinary returns. The current prompt does not explain how to tell the two apart. What should the team do first?",
+   "options": {
+    "A": "Train a separate classifier model to label every incoming request as warranty or return and pass its decision on to the agent",
+    "B": "Add explicit criteria and a few examples that distinguish warranty claims from ordinary returns to the agent's prompt",
+    "C": "Escalate every warranty and return request to a human agent until the model can be shown to handle these cases",
+    "D": "Rewrite the whole system prompt in more careful wording to address the general weakness that the error rate suggests"
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "A separate classifier is new infrastructure to train and maintain for a gap the prompt has never tried to close. When the prompt simply lacks the distinction, adding it is the proportionate first step.",
+    "B": "The log shows where the errors are, and the prompt says nothing about that distinction. Explicit criteria plus a few examples for exactly this case use the error pattern to improve the prompt, which is what the feedback loop is for.",
+    "C": "Sending both request types to people gives up automation for a large share of contacts before the cheap fix is tried. The pattern points to a missing explanation, not to a limit of the model.",
+    "D": "The errors are not spread evenly; 60% sit in one known confusion. A general rewrite ignores that evidence and may change behaviour that works, without adding the missing warranty-versus-return criteria."
+   },
+   "traps": {
+    "A": "«инфраструктура раньше первого шага (over-engineering before the first step)»",
+    "C": "«остановиться вместо направить (stop instead of redirect)»: эскалация всех таких обращений вместо правки промпта",
+    "D": "«широкая правка вместо конкретного правила (broad rewrite instead of a specific rule)»"
+   },
+   "rule_ru": "Журнал ошибок с типами показывает, где ошибки скапливаются (error pattern); первый соразмерный шаг — добавить в промпт явные критерии и несколько примеров именно для этого случая (explicit criteria, few-shot examples). Классификатор на этом шаге — лишняя инфраструктура (over-engineering), эскалация всех таких обращений — отказ от автоматизации, переписывание всего промпта — мимо найденного шаблона.",
+   "trap": "«инфраструктура раньше первого шага (over-engineering before the first step)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#account-specifically-for-expected-edge-cases",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#be-clear-and-direct"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Неверные решения агента поддержки записываются в журнал вместе с намерением клиента и типом ошибки. За месяц 60% ошибок укладываются в один шаблон: гарантийные обращения обрабатываются как обычные возвраты. Текущий промпт не объясняет, как отличать их друг от друга. Что команде следует сделать в первую очередь?",
+   "options_ru": {
+    "A": "Обучить отдельную модель-классификатор, которая помечает каждое входящее обращение как гарантийное или как возврат и передаёт своё решение агенту",
+    "B": "Добавить в промпт агента явные критерии и несколько примеров, которые отличают гарантийные обращения от обычных возвратов",
+    "C": "Эскалировать каждое гарантийное обращение и каждый запрос на возврат оператору-человеку, пока не удастся показать, что модель справляется с такими случаями",
+    "D": "Переписать весь системный промпт более аккуратными формулировками, чтобы устранить общую слабость, на которую указывает доля ошибок"
+   },
+   "why_ru": {
+    "A": "Отдельный классификатор — новая инфраструктура: её нужно обучать и поддерживать, и всё это ради пробела, который промпт даже не пытался закрыть. Когда в промпте просто нет этого различия, соразмерный первый шаг — добавить его.",
+    "B": "Журнал показывает, где сосредоточены ошибки, а промпт ничего не говорит об этом различии. Явные критерии и несколько примеров именно для этого случая используют шаблон ошибок (error pattern) для улучшения промпта — для этого и нужен цикл обратной связи (feedback loop).",
+    "C": "Передавая оба типа обращений людям, команда отказывается от автоматизации для большой доли контактов ещё до того, как попробовала дешёвое исправление. Шаблон указывает на недостающее объяснение, а не на предел возможностей модели.",
+    "D": "Ошибки распределены неравномерно: 60% приходятся на одну известную путаницу. Общее переписывание игнорирует это свидетельство и может изменить поведение, которое работает, так и не добавив недостающих критериев, отличающих гарантию от возврата."
+   }
+  },
+  {
+   "id": "q0382",
+   "v": 1,
+   "set": "v2",
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "ci",
+   "select": 1,
+   "kind": "decision",
+   "side": "other",
+   "difficulty": 2,
+   "stem": "A CI job has Claude generate test cases for every pull request. Developers delete about a third of the generated tests, but nothing is recorded about why they do it. After two prompt rewrites based on guesses, the deletion rate has not changed. The team wants the next prompt change to work. What should they do first?",
+   "options": {
+    "A": "Add more few-shot examples of good tests to the prompt, since examples are the most reliable way to improve generated output",
+    "B": "Have Claude rate its confidence in each generated test, so that low-confidence tests are removed before developers see them",
+    "C": "Record a structured reason with each deleted test, so that deletions can be counted by pattern and the prompt fixed there",
+    "D": "Track the weekly deletion rate on a dashboard, so that the effect of every new prompt version becomes visible at once"
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "Examples help once the team knows which kind of test goes wrong. Without that, choosing examples is a third guess after two failed rewrites; the reasons for deletion have to be known first.",
+    "B": "A self-reported score is not calibrated against what developers actually delete, and removing tests by it teaches the team nothing about the cause. The prompt would keep producing the same unwanted tests.",
+    "C": "Nothing is recorded about why tests are deleted, so prompt changes are guesses. A structured reason on each deletion — a category, the kind of test, the rule it broke — lets the team count deletions by pattern and change the prompt where they cluster.",
+    "D": "The team already knows the rate and that it did not move. One aggregate number shows that something is wrong, not what; it cannot tell which kinds of tests are deleted or why."
+   },
+   "traps": {
+    "A": "«правка вслепую (fix without error data)»: примеры подбирают, когда известен шаблон ошибок",
+    "B": "«уверенность модели без калибровки (uncalibrated self-confidence)»",
+    "D": "«общая цифра вместо сегмента (aggregate metric instead of segment)»"
+   },
+   "rule_ru": "Обратная связь начинается с записи: по каждой ошибке или отклонению сохраняют структурные метаданные (structured error metadata) — категорию причины, тип объекта, нарушенное правило. Потом считают по шаблонам и правят промпт, схему или примеры там, где ошибки скапливаются. Общий процент и самооценка модели причин не показывают.",
+   "trap": "«общая цифра вместо сегмента (aggregate metric instead of segment)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation#deploy-your-prompt",
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#grade-your-evaluations",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Задание CI поручает Claude генерировать тест-кейсы для каждого пул-реквеста. Разработчики удаляют примерно треть сгенерированных тестов, но о том, почему они это делают, ничего не записывается. После двух переписываний промпта, основанных на догадках, доля удалений не изменилась. Команда хочет, чтобы следующее изменение промпта сработало. Что ей следует сделать в первую очередь?",
+   "options_ru": {
+    "A": "Добавить в промпт больше few-shot примеров хороших тестов, поскольку примеры — самый надёжный способ улучшить сгенерированный результат",
+    "B": "Поручить Claude оценивать свою уверенность в каждом сгенерированном тесте, чтобы тесты с низкой уверенностью удалялись до того, как их увидят разработчики",
+    "C": "Записывать структурированную причину для каждого удалённого теста, чтобы удаления можно было подсчитать по шаблонам и исправить промпт именно там",
+    "D": "Отслеживать еженедельную долю удалений на дашборде, чтобы эффект каждой новой версии промпта был виден сразу"
+   },
+   "why_ru": {
+    "A": "Примеры помогают, когда команда уже знает, какие тесты получаются неудачными. Без этого подбор примеров — третья догадка после двух неудачных переписываний; сначала нужно узнать причины удалений.",
+    "B": "Самооценка модели не откалибрована по тому, что разработчики на самом деле удаляют, а удаление тестов по ней ничего не говорит команде о причине. Промпт продолжал бы выдавать те же ненужные тесты.",
+    "C": "О том, почему удаляют тесты, ничего не записывается, поэтому изменения промпта — это догадки. Структурированная причина при каждом удалении (structured error metadata) — категория, вид теста, нарушенное правило — позволяет подсчитать удаления по шаблонам и менять промпт там, где они скапливаются.",
+    "D": "Команда уже знает долю удалений и то, что она не сдвинулась. Одна общая цифра (aggregate metric) показывает, что что-то не так, но не что именно; по ней не понять, какие тесты удаляют и почему."
+   }
+  },
+  {
+   "id": "q0383",
+   "v": 1,
+   "set": "v2",
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O22",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "decision",
+   "side": "prompt",
+   "difficulty": 2,
+   "stem": "A validator rejects extractions of supplier quotes when `quantity` is not a number with a unit. A retry with the specific error fixes each rejected quote. However, the error log shows the same pattern in 30% of new quotes every week: informal quantities such as \"a dozen\" or \"approx. 2 t\". What is the best fix?",
+   "options": {
+    "A": "Add normalization rules and a few examples of informal quantities to the prompt, and keep the retry for rare cases",
+    "B": "Leave the prompt unchanged and raise the retry limit to three attempts for all quotes that fail the quantity check",
+    "C": "Make `quantity` an optional field in the schema and let the validator accept the quotes that leave this field empty",
+    "D": "Send every quote with an informal quantity to a human reviewer and take these quotes out of the automatic flow"
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "The same error recurs in 30% of new quotes, so it is a pattern, not an accident. Normalization rules and a few examples in the prompt teach the model the conversion up front; the retry stays as a safety net for rare cases instead of a second request on a third of all quotes.",
+    "B": "The retry already works, so a higher limit changes nothing; the first attempt keeps failing on every third quote. Paying for a second request each time treats the symptom and does not feed the pattern back into the prompt.",
+    "C": "Optional fields are for information a document may lack. Here the quantity is present, only written informally; making the field optional lets the model skip it and loses data that can be extracted.",
+    "D": "The retry shows that the model can produce the right value once it is told what is expected. Human review for 30% of quotes is a heavy, permanent cost for something a prompt rule and examples can fix."
+   },
+   "traps": {
+    "B": "«лечить каждый случай вместо шаблона (per-item retry instead of fixing the pattern)»",
+    "C": "«решает другую проблему (solves a different problem)»: optional — для отсутствующих данных, а здесь они есть",
+    "D": "«остановиться вместо направить (stop instead of redirect)»: человек вместо правила в промпте"
+   },
+   "rule_ru": "Разовую ошибку формата исправляет повтор с текстом ошибки; ошибку, которая повторяется шаблоном (recurring error pattern), устраняют у источника: правила нормализации и примеры в промпте (format normalization rules, few-shot examples). Повтор остаётся страховкой, а не постоянной второй оплатой.",
+   "trap": "«лечить каждый случай вместо шаблона (per-item retry instead of fixing the pattern)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency#constrain-with-examples",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Валидатор отклоняет извлечения из коммерческих предложений поставщиков, когда `quantity` — не число с единицей измерения. Повтор с конкретной ошибкой исправляет каждое отклонённое предложение. Однако журнал ошибок каждую неделю показывает один и тот же шаблон в 30% новых предложений: неформальные количества вроде «a dozen» или «approx. 2 t». Какое исправление лучше всего?",
+   "options_ru": {
+    "A": "Добавить в промпт правила нормализации и несколько примеров неформальных количеств, а повтор оставить для редких случаев",
+    "B": "Оставить промпт без изменений и поднять лимит повторов до трёх попыток для всех предложений, не прошедших проверку количества",
+    "C": "Сделать `quantity` необязательным полем схемы и разрешить валидатору принимать предложения, в которых это поле пустое",
+    "D": "Отправлять каждое предложение с неформальным количеством проверяющему-человеку и выводить такие предложения из автоматического потока"
+   },
+   "why_ru": {
+    "A": "Одна и та же ошибка повторяется в 30% новых предложений, значит, это шаблон (recurring error pattern), а не случайность. Правила нормализации и несколько примеров в промпте заранее учат модель преобразованию; повтор остаётся страховкой для редких случаев, а не вторым запросом на треть всех предложений.",
+    "B": "Повтор и так работает, поэтому более высокий лимит ничего не меняет; первая попытка по-прежнему проваливается на каждом третьем предложении. Платить каждый раз за второй запрос — значит лечить симптом, не перенося выявленный шаблон обратно в промпт.",
+    "C": "Необязательные поля предназначены для информации, которой в документе может не быть. Здесь количество есть, только записано неформально; если сделать поле необязательным, модель сможет его пропускать, и пропадут данные, которые можно извлечь.",
+    "D": "Повтор показывает, что модель может выдать правильное значение, как только ей скажут, чего от неё ждут. Ручная проверка 30% предложений — тяжёлые постоянные расходы на то, что можно исправить правилом и примерами в промпте."
+   }
+  }
+ ]
+}
