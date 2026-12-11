@@ -1,0 +1,898 @@
+{
+ "batch": "v2-b02",
+ "title": "V2 · D2: tool_choice и порядок вызовов, описания инструментов",
+ "questions": [
+  {
+   "id": "q0384",
+   "set": "v2",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O9",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 1,
+   "stem": "A receipts pipeline defines one tool, `record_receipt`, and sends each receipt in a single request with no `tool_choice` field. In 6% of responses Claude describes the receipt in plain text and stops with `end_turn` without calling the tool, so the loader fails. What is the most likely root cause?",
+   "options": {
+    "A": "The default `tool_choice` is `auto`, which lets Claude decide in each response whether to call the tool or to answer in prose.",
+    "B": "The tool definition lacks `strict: true`, which Claude needs before it treats a call to `record_receipt` as a required part of each response.",
+    "C": "The `max_tokens` limit of the request is too low, which cuts the plain text off before Claude reaches the `tool_use` block of its answer.",
+    "D": "The single request carries no conversation history, which leaves Claude without an earlier tool call to copy as a pattern for this one."
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "No `tool_choice` is sent, so the default `auto` applies: Claude decides on each response whether to call a tool or reply in text, and a text reply is a valid outcome. That explains the 6% of prose answers; requiring the call with `any` or the tool's name removes them, where forced tool use is supported.",
+    "B": "`strict: true` makes the input of a tool call match the tool's JSON Schema. It does not decide whether a call happens, so its absence can explain malformed inputs, not responses that contain no tool call at all.",
+    "C": "A response cut off by `max_tokens` comes back truncated with `stop_reason: \"max_tokens\"`. Here the responses stop with `end_turn`: Claude finishes a prose description instead of calling the tool, so the limit is not what removes the call.",
+    "D": "Each receipt is a single request, so there is no earlier turn to carry over. History matters in multi-turn conversations; it does not change the fact that `auto` permits a text answer."
+   },
+   "traps": {
+    "B": "«соседний механизм (neighbouring feature)»: `strict: true` отвечает за форму входных данных вызова, а не за то, будет ли вызов",
+    "C": "«решает другую проблему (solves a different problem)»: обрыв по `max_tokens` даёт обрезанный ответ, а здесь ответ целый, просто текстом",
+    "D": "«механизм, которого нет в условии (mechanism the scenario does not have)»: запросы одиночные, истории диалога здесь нет"
+   },
+   "rule_ru": "Поле `tool_choice` не задано — действует `auto`: модель сама решает, вызвать инструмент или ответить текстом (text instead of a tool call). Если ответ текстом ломает следующий шаг, вызов нужно требовать: `any` или инструмент по имени (forced tool selection). `strict: true` и `max_tokens` на это не влияют.",
+   "trap": "«соседний механизм (neighbouring feature)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#when-claude-uses-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
+    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#max-tokens"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Конвейер обработки чеков определяет один инструмент, `record_receipt`, и отправляет каждый чек одним запросом без поля `tool_choice`. В 6% ответов Claude описывает чек обычным текстом и завершает ответ с `end_turn`, не вызвав инструмент, поэтому загрузчик падает. Какова наиболее вероятная первопричина?",
+   "options_ru": {
+    "A": "Значение `tool_choice` по умолчанию — `auto`, и оно позволяет Claude в каждом ответе решать, вызвать инструмент или ответить обычным текстом.",
+    "B": "В определении инструмента нет `strict: true`, а оно нужно Claude, чтобы считать вызов `record_receipt` обязательной частью каждого ответа.",
+    "C": "Лимит `max_tokens` в запросе слишком мал, и обычный текст обрывается раньше, чем Claude доходит до блока `tool_use` в своём ответе.",
+    "D": "Одиночный запрос не содержит истории диалога, поэтому у Claude нет более раннего вызова инструмента, который можно было бы взять за образец для этого."
+   },
+   "why_ru": {
+    "A": "Поле `tool_choice` не передаётся, поэтому действует значение по умолчанию `auto`: в каждом ответе Claude сам решает, вызвать инструмент или ответить текстом, и ответ текстом — допустимый исход. Этим и объясняются 6% ответов обычным текстом; если требовать вызов через `any` или по имени инструмента, они исчезнут — там, где поддерживается принудительный вызов инструмента (forced tool use).",
+    "B": "`strict: true` заставляет входные данные вызова соответствовать JSON Schema инструмента. Оно не решает, состоится ли вызов, поэтому его отсутствие может объяснить некорректно сформированные входные данные, но не ответы, в которых вызова инструмента нет вовсе.",
+    "C": "Ответ, оборванный по `max_tokens`, возвращается обрезанным, со `stop_reason: \"max_tokens\"`. Здесь же ответы завершаются с `end_turn`: Claude дописывает описание обычным текстом вместо вызова инструмента, так что вызов пропадает не из-за лимита.",
+    "D": "Каждый чек отправляется отдельным одиночным запросом, поэтому никакого предыдущего хода, который можно было бы перенести, нет. История важна в многоходовых диалогах, но она не меняет того, что `auto` допускает ответ текстом."
+   }
+  },
+  {
+   "id": "q0385",
+   "set": "v2",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O9",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 1,
+   "stem": "A mailroom pipeline defines three extraction tools: `extract_lease`, `extract_utility_bill` and `extract_bank_statement`. The document type is not known before the request. The loader rejects any response without a tool call, and Claude should pick the tool that matches the document. Which `tool_choice` fits?",
+   "options": {
+    "A": "`{\"type\": \"auto\"}`, because Claude then reads the document and decides for itself which of the three extraction tools matches its type.",
+    "B": "`{\"type\": \"tool\", \"name\": \"extract_lease\"}`, because forcing a tool by name guarantees a tool call in every response of the pipeline.",
+    "C": "`{\"type\": \"any\"}`, because it makes a tool call mandatory in every reply and leaves the selection among the three schemas to Claude itself.",
+    "D": "`strict: true` on all three tools with `tool_choice` left at `auto`, because strict mode guarantees a schema-valid tool call in every response."
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "`auto` lets Claude decide whether to call a tool at all, so a text reply stays possible. The loader rejects any response without a tool call, and this setting keeps exactly those responses.",
+    "B": "Forcing one tool by name guarantees a call, but it is a call to `extract_lease` every time. Utility bills and bank statements would be pushed into the lease schema, because the document type is not known when the request is built.",
+    "C": "The type is unknown before the request and a text reply breaks the loader, so the call must be required while the choice of tool stays with Claude. `any` does exactly that: Claude must use one of the provided tools, and no particular one is fixed (where forced tool use is supported).",
+    "D": "`strict: true` makes the input of a tool call match its schema when a call is made. Under `auto` Claude may still answer in text, so the guarantee the loader needs, a call in every response, is missing."
+   },
+   "traps": {
+    "A": "«`auto` не гарантирует вызов (auto does not guarantee a tool call)»: при `auto` модель может ответить текстом, а загрузчик такие ответы отвергает",
+    "B": "«выбор по имени, когда инструмент заранее неизвестен (forced tool when the right tool is not known in advance)»: вызов гарантирован, но всегда один и тот же — счета и выписки попадут в схему договора аренды",
+    "D": "«соседний механизм (neighbouring feature)»: `strict: true` — про форму входных данных вызова, а не про обязательность вызова"
+   },
+   "rule_ru": "Схем извлечения несколько, тип документа заранее неизвестен, а ответ текстом недопустим — `tool_choice: {\"type\": \"any\"}`: вызов обязателен, инструмент выбирает модель (must call a tool, can choose which). `auto` допускает текст; выбор по имени (forced tool selection) подходит, только когда нужный инструмент известен до запроса.",
+   "trap": "«`auto` не гарантирует вызов (auto does not guarantee a tool call)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#when-claude-uses-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Конвейер обработки входящей корреспонденции определяет три инструмента извлечения: `extract_lease`, `extract_utility_bill` и `extract_bank_statement`. Тип документа до запроса неизвестен. Загрузчик отвергает любой ответ без вызова инструмента, а Claude должен выбрать инструмент, соответствующий документу. Какой `tool_choice` подходит?",
+   "options_ru": {
+    "A": "`{\"type\": \"auto\"}`, потому что тогда Claude читает документ и сам решает, какой из трёх инструментов извлечения соответствует его типу.",
+    "B": "`{\"type\": \"tool\", \"name\": \"extract_lease\"}`, потому что принудительный выбор инструмента по имени гарантирует вызов инструмента в каждом ответе конвейера.",
+    "C": "`{\"type\": \"any\"}`, потому что он делает вызов инструмента обязательным в каждом ответе и оставляет выбор между тремя схемами самому Claude.",
+    "D": "`strict: true` у всех трёх инструментов при `tool_choice`, оставленном на `auto`, потому что строгий режим (strict mode) гарантирует соответствующий схеме вызов инструмента в каждом ответе."
+   },
+   "why_ru": {
+    "A": "`auto` позволяет Claude решать, вызывать ли инструмент вообще, поэтому ответ текстом остаётся возможным. Загрузчик отвергает любой ответ без вызова инструмента, а эта настройка оставляет возможными как раз такие ответы.",
+    "B": "Принудительный выбор одного инструмента по имени (forced tool selection) гарантирует вызов, но это каждый раз вызов `extract_lease`. Счета за коммунальные услуги и банковские выписки загонялись бы в схему договора аренды, потому что при формировании запроса тип документа неизвестен.",
+    "C": "Тип до запроса неизвестен, а ответ текстом ломает загрузчик, поэтому вызов нужно сделать обязательным, оставив выбор инструмента за Claude. Именно это и делает `any`: Claude обязан использовать один из переданных инструментов, а какой именно — не задано (там, где поддерживается принудительный вызов инструмента — forced tool use).",
+    "D": "`strict: true` заставляет входные данные вызова соответствовать схеме, когда вызов происходит. При `auto` Claude по-прежнему может ответить текстом, поэтому гарантии, которая нужна загрузчику, — вызова в каждом ответе — нет."
+   }
+  },
+  {
+   "id": "q0386",
+   "set": "v2",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.3",
+   "objective": "O9",
+   "scenario": "ci",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 1,
+   "stem": "A CI job gives Claude three tools: `read_file`, `run_linter` and `post_review`. The job's last request must return a `post_review` call, because the pipeline parses its input. The team set `tool_choice` to `{\"type\": \"any\"}` on that request, yet in some runs Claude calls `read_file` again. What is the best fix?",
+   "options": {
+    "A": "Add `strict: true` to `post_review` and leave `any` in place, so that Claude prefers the tool whose input the pipeline parses.",
+    "B": "Force `post_review` by name in `tool_choice` for that request, since `any` only demands some call and leaves the pick to the model.",
+    "C": "Switch to `auto` and tell Claude in the prompt to finish with `post_review`, since a clear instruction steers its choice of tool.",
+    "D": "Keep `any` and move `post_review` to the top of the `tools` array, so that Claude reaches it before `read_file` and `run_linter`."
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "`strict: true` makes the input of a `post_review` call match its schema once the tool is called. It does not control which tool Claude picks, so `read_file` remains a valid choice under `any`.",
+    "B": "The pipeline needs one specific call, `post_review`, and `any` only requires that some tool is called while Claude picks which. Naming the tool in `tool_choice` makes Claude call that tool, which is the guarantee this request needs (where forced tool use is supported).",
+    "C": "`auto` is weaker than `any`: Claude may call another tool or answer in text, and a prompt instruction only makes the right call more likely. An instruction steers what Claude picks under `auto`, but it does not make a specific call mandatory; a named tool in `tool_choice` does.",
+    "D": "The position of a tool in the `tools` array is not a selection rule; Claude picks a tool from the definitions and the conversation. Under `any` every listed tool stays allowed, so `read_file` can still be called."
+   },
+   "traps": {
+    "A": "«соседний механизм (neighbouring feature)»: `strict: true` — про форму входных данных, а не про выбор инструмента",
+    "C": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: при `auto` возможен и текст, и другой инструмент; инструкция только повышает вероятность",
+    "D": "«несуществующий механизм (non-existent mechanism)»: порядок в массиве `tools` не определяет, какой инструмент будет вызван"
+   },
+   "rule_ru": "Нужен вызов конкретного инструмента — `tool_choice: {\"type\": \"tool\", \"name\": \"…\"}` (forced tool selection). `any` гарантирует только то, что какой-то инструмент будет вызван, а какой именно — решает модель (must call a tool, can choose which).",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#when-claude-uses-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Задание CI даёт Claude три инструмента: `read_file`, `run_linter` и `post_review`. Последний запрос задания должен вернуть вызов `post_review`, потому что конвейер разбирает входные данные этого вызова. Команда задала в этом запросе `tool_choice` равным `{\"type\": \"any\"}`, но в некоторых запусках Claude снова вызывает `read_file`. Как лучше всего это исправить?",
+   "options_ru": {
+    "A": "Добавить `strict: true` в `post_review` и оставить `any`, чтобы Claude отдавал предпочтение инструменту, входные данные которого разбирает конвейер.",
+    "B": "Принудительно выбрать `post_review` по имени в `tool_choice` для этого запроса, поскольку `any` лишь требует какого-нибудь вызова и оставляет выбор модели.",
+    "C": "Переключиться на `auto` и указать Claude в промпте закончить вызовом `post_review`, поскольку чёткая инструкция направляет его выбор инструмента.",
+    "D": "Оставить `any` и переместить `post_review` в начало массива `tools`, чтобы Claude доходил до него раньше, чем до `read_file` и `run_linter`."
+   },
+   "why_ru": {
+    "A": "`strict: true` заставляет входные данные вызова `post_review` соответствовать схеме, когда инструмент уже вызван. Какой инструмент выберет Claude, оно не определяет, поэтому `read_file` при `any` остаётся допустимым выбором.",
+    "B": "Конвейеру нужен один конкретный вызов — `post_review`, а `any` лишь требует, чтобы был вызван какой-нибудь инструмент, и оставляет Claude выбор, какой именно. Если назвать инструмент в `tool_choice`, Claude вызовет именно его, а это и есть гарантия, которая нужна этому запросу (там, где поддерживается принудительный вызов инструмента — forced tool use).",
+    "C": "`auto` слабее, чем `any`: Claude может вызвать другой инструмент или ответить текстом, а инструкция в промпте лишь делает нужный вызов более вероятным. Инструкция направляет выбор Claude при `auto`, но не делает конкретный вызов обязательным; это делает инструмент, названный по имени в `tool_choice`.",
+    "D": "Позиция инструмента в массиве `tools` не является правилом выбора: Claude выбирает инструмент, исходя из определений и хода диалога. При `any` все перечисленные инструменты остаются разрешёнными, поэтому `read_file` по-прежнему может быть вызван."
+   }
+  },
+  {
+   "id": "q0387",
+   "set": "v2",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.3",
+   "objective": "O9",
+   "scenario": "research",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 2,
+   "stem": "A research agent runs its own loop on the Messages API. Every task must start with a `load_source_list` call; after that, Claude decides which tools to call and when to write the report. Sometimes it skips the list and searches with guessed source IDs. How should the loop set `tool_choice`?",
+   "options": {
+    "A": "Force `load_source_list` by name on every request of the loop, so that the list is loaded again before each search the agent runs.",
+    "B": "Send `{\"type\": \"any\"}` on the first request and `auto` on the following ones, so that every task opens with a tool call.",
+    "C": "Send `{\"type\": \"any\"}` on every request of the loop, so that Claude cannot skip a tool call at any step of the research task.",
+    "D": "Force `load_source_list` by name on the first request and send `auto` on the following ones, so that Claude can finish in text."
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "A forced tool applies to the request that carries it, so forcing on every request makes Claude call `load_source_list` on every turn. It could not call a search tool or write the report, and the loop would not finish.",
+    "B": "`any` guarantees that the first response is a tool call, but Claude still picks which tool. The task could open with a search on guessed IDs again, which is exactly the failure described.",
+    "C": "`any` requires a tool call in every response but leaves the choice of tool to Claude, so a task could still open with a search on guessed IDs. Sent on every request, it also rules out a response without a tool call, so the loop could not end with the text report.",
+    "D": "The first call is mandatory and known in advance, so the first request forces `load_source_list` by name (where forced tool use is supported). The later steps need Claude's judgement and must be able to end in a text report, so the following requests go back to `auto`."
+   },
+   "traps": {
+    "A": "«принудительный вызов на каждом шаге (forcing a tool on every turn)»: модель обязана вызывать один и тот же инструмент, цикл не дойдёт до отчёта",
+    "B": "«`any` вместо имени (any instead of a named tool)»: вызов будет, но не обязательно `load_source_list`",
+    "C": "«принудительный вызов на каждом шаге (forcing a tool on every turn)»: `any` в каждом запросе не задаёт, какой инструмент будет первым, и не даёт закончить текстовым отчётом"
+   },
+   "rule_ru": "Обязательный первый шаг — инструмент по имени (forced tool selection) только в первом запросе, дальше `auto`: модель сама выбирает инструменты и может закончить текстом. Принуждать на каждом шаге нельзя — цикл не завершится; `any` не задаёт, какой инструмент будет первым.",
+   "trap": "«принудительный вызов на каждом шаге (forcing a tool on every turn)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#when-claude-uses-tools"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Исследовательский агент работает в собственном цикле поверх Messages API. Каждая задача должна начинаться с вызова `load_source_list`; после этого Claude сам решает, какие инструменты вызывать и когда писать отчёт. Иногда он пропускает список и ищет по угаданным идентификаторам источников. Как цикл должен задавать `tool_choice`?",
+   "options_ru": {
+    "A": "Принудительно выбирать `load_source_list` по имени в каждом запросе цикла, чтобы список загружался заново перед каждым поиском, который выполняет агент.",
+    "B": "Отправлять `{\"type\": \"any\"}` в первом запросе и `auto` в следующих, чтобы каждая задача начиналась с вызова инструмента.",
+    "C": "Отправлять `{\"type\": \"any\"}` в каждом запросе цикла, чтобы Claude не мог пропустить вызов инструмента ни на одном шаге исследовательской задачи.",
+    "D": "Принудительно выбрать `load_source_list` по имени в первом запросе и отправлять `auto` в следующих, чтобы Claude мог закончить текстом."
+   },
+   "why_ru": {
+    "A": "Принудительный выбор инструмента (forced tool selection) действует в том запросе, который его содержит, поэтому принуждение в каждом запросе заставляет Claude вызывать `load_source_list` на каждом ходу. Он не смог бы вызвать инструмент поиска или написать отчёт, и цикл бы не завершился.",
+    "B": "`any` гарантирует, что первый ответ будет вызовом инструмента, но какой именно инструмент — по-прежнему выбирает Claude. Задача снова могла бы начаться с поиска по угаданным идентификаторам, а это и есть описанный сбой.",
+    "C": "`any` требует вызова инструмента в каждом ответе, но оставляет выбор инструмента за Claude, поэтому задача всё равно могла бы начаться с поиска по угаданным идентификаторам. Если отправлять его в каждом запросе, он к тому же исключает ответ без вызова инструмента, и цикл не смог бы закончиться текстовым отчётом.",
+    "D": "Первый вызов обязателен и известен заранее, поэтому первый запрос принудительно выбирает `load_source_list` по имени (там, где поддерживается принудительный вызов инструмента — forced tool use). Дальнейшим шагам нужно суждение Claude, и они должны иметь возможность закончиться текстовым отчётом, поэтому следующие запросы возвращаются к `auto`."
+   }
+  },
+  {
+   "id": "q0388",
+   "set": "v2",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.3",
+   "objective": "O9",
+   "scenario": "support",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 2,
+   "stem": "A helpdesk agent runs a tool loop. To stop answers from memory, the team sends `tool_choice: {\"type\": \"any\"}` on every request. Now no conversation ends with a reply: after the lookups return, Claude keeps calling tools until the iteration cap stops the loop. What is the most likely root cause?",
+   "options": {
+    "A": "The iteration cap is set too low, so the loop is cut off before Claude has finished its lookups and written the reply.",
+    "B": "The `any` setting demands a tool call in each response, so Claude cannot return the text answer that would end the run.",
+    "C": "The tool results go back as plain user text, so Claude cannot match them to its calls and repeats the same lookups.",
+    "D": "The tool descriptions are too brief, so Claude cannot tell which lookup answers the question and tries them all in turn."
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "The cap is only what finally stops the run. With a higher cap Claude would still have to call a tool in every response, so the loop would run longer and end the same way.",
+    "B": "With `any`, Claude must use one of the provided tools in the response, so a text-only answer is not allowed. The loop continues while `stop_reason` is `tool_use` and ends when Claude answers without a tool call (`end_turn`); that response cannot come while every request sends `any`.",
+    "C": "Returning results as `tool_result` blocks matters, but nothing in the scenario says they are sent as plain text. Even with correctly formatted results, `any` on every request still forbids the final text reply.",
+    "D": "Brief descriptions cause wrong tool choices, not an endless run. Here the lookups return and the reply is still missing, because the request setting does not allow a response without a tool call."
+   },
+   "traps": {
+    "A": "«лечить симптом (treating the symptom)»: лимит итераций — страховка; причина в том, что ответ текстом запрещён",
+    "C": "«механизм, которого нет в условии (mechanism the scenario does not have)»: о неправильном формате `tool_result` в условии ничего нет",
+    "D": "«решает другую проблему (solves a different problem)»: слабые описания дают неверный выбор инструмента, а не бесконечный цикл"
+   },
+   "rule_ru": "`any` (как и инструмент по имени) в каждом запросе цикла — ошибка: модель обязана вызывать инструмент и не может дать финальный текстовый ответ (`end_turn`), цикл упирается в лимит итераций. Принуждать — только на первом шаге, дальше `auto`.",
+   "trap": "«лечить симптом (treating the symptom)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools",
+    "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Агент службы поддержки работает в цикле с инструментами. Чтобы агент не отвечал по памяти, команда отправляет `tool_choice: {\"type\": \"any\"}` в каждом запросе. Теперь ни один разговор не заканчивается ответом: после того как поиски вернули результаты, Claude продолжает вызывать инструменты, пока цикл не остановит лимит итераций. Какова наиболее вероятная первопричина?",
+   "options_ru": {
+    "A": "Лимит итераций слишком мал, поэтому цикл обрывается раньше, чем Claude успевает закончить поиски и написать ответ.",
+    "B": "Настройка `any` требует вызова инструмента в каждом ответе, поэтому Claude не может вернуть текстовый ответ, который завершил бы запуск.",
+    "C": "Результаты инструментов возвращаются как обычный текст пользователя, поэтому Claude не может сопоставить их со своими вызовами и повторяет те же поиски.",
+    "D": "Описания инструментов слишком краткие, поэтому Claude не может понять, какой поиск отвечает на вопрос, и по очереди пробует их все."
+   },
+   "why_ru": {
+    "A": "Лимит — лишь то, что в итоге останавливает запуск. С более высоким лимитом Claude всё равно должен был бы вызывать инструмент в каждом ответе, поэтому цикл работал бы дольше и закончился бы так же.",
+    "B": "При `any` Claude обязан использовать в ответе один из переданных инструментов, поэтому ответ только текстом не допускается. Цикл продолжается, пока `stop_reason` равен `tool_use`, и завершается, когда Claude отвечает без вызова инструмента (`end_turn`); такой ответ не может прийти, пока каждый запрос отправляет `any`.",
+    "C": "Возвращать результаты блоками `tool_result` действительно важно, но в условии нет ничего о том, что их отправляют обычным текстом. Даже при правильно оформленных результатах `any` в каждом запросе по-прежнему запрещает финальный текстовый ответ.",
+    "D": "Краткие описания приводят к неверному выбору инструмента, а не к бесконечному запуску. Здесь поиски возвращают результаты, а ответа всё равно нет, потому что настройка запроса не допускает ответа без вызова инструмента."
+   }
+  },
+  {
+   "id": "q0389",
+   "set": "v2",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.3",
+   "objective": "O9",
+   "scenario": "support",
+   "select": 1,
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "A team is building a support agent that can issue account credits with `issue_credit`. Finance requires that no credit is issued unless `check_eligibility` has approved that customer in the same session; a single violation is an audit finding. In testing, the agent follows this rule from the system prompt in 97% of sessions. What should the team do?",
+   "options": {
+    "A": "Add a check in the tool-execution code that rejects `issue_credit` until `check_eligibility` has returned an approval for the customer, so the order holds every time.",
+    "B": "Rewrite the `issue_credit` description to open with the eligibility rule from finance, so the requirement sits exactly where Claude reads it when it is choosing the tool.",
+    "C": "Send `tool_choice: {\"type\": \"any\"}` on every request of the loop, so the agent cannot skip its tool calls and reply to the customer from memory.",
+    "D": "Have a second model review each finished session for credits issued without an approval, so the violations are caught and reported to finance on the same day."
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "A single violation is an audit finding, so the order of the two calls must hold in every session, not in 97% of them. A check in the code that executes tool calls rejects `issue_credit` until `check_eligibility` has approved that customer, whatever the model decides.",
+    "B": "A description is text the model reads when it chooses a tool, like the system prompt rule the agent already follows only 97% of the time. Moving the rule into the description keeps it a request to the model, not a guarantee.",
+    "C": "`any` guarantees that each response contains some tool call; it says nothing about which tool or in what order. The agent could still call `issue_credit` first, and on every request `any` would also keep the conversation from ending in a text reply.",
+    "D": "A review after the session finds a credit that has already been issued, so the violation has happened. The requirement is to prevent the credit, and that needs a check before `issue_credit` runs."
+   },
+   "traps": {
+    "B": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: описание инструмента — тоже текст для модели, а не гарантия порядка",
+    "C": "«решает другую проблему (solves a different problem)»: `any` гарантирует вызов какого-то инструмента, а не порядок вызовов",
+    "D": "«необратимое действие раньше проверок (irreversible action first)»: проверка после сессии находит уже выданный кредит"
+   },
+   "rule_ru": "Обязательный порядок вызовов, за которым стоят деньги или комплаенс, обеспечивают кодом: программная проверка (programmatic prerequisite) отклоняет зависимый вызов, пока предварительный не дал нужный результат. Системный промпт, описание инструмента и few-shot — вероятностные; `tool_choice: any` порядок не задаёт.",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#when-claude-uses-tools",
+    "https://code.claude.com/docs/en/agent-sdk/hooks",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Команда создаёт агента поддержки, который может зачислять средства на счёт клиента с помощью `issue_credit`. Финансовый отдел требует, чтобы ни одно зачисление не проводилось, если `check_eligibility` не одобрил этого клиента в той же сессии; даже одно нарушение — это замечание аудита. В тестах агент соблюдает это правило из системного промпта в 97% сессий. Что следует сделать команде?",
+   "options_ru": {
+    "A": "Добавить в код, выполняющий инструменты, проверку, которая отклоняет `issue_credit`, пока `check_eligibility` не вернул одобрение для этого клиента, чтобы порядок соблюдался каждый раз.",
+    "B": "Переписать описание `issue_credit`, начав его с правила финансового отдела о праве на зачисление, чтобы требование стояло ровно там, где Claude читает его, выбирая инструмент.",
+    "C": "Отправлять `tool_choice: {\"type\": \"any\"}` в каждом запросе цикла, чтобы агент не мог пропустить вызовы инструментов и ответить клиенту по памяти.",
+    "D": "Поручить второй модели проверять каждую завершённую сессию на зачисления, проведённые без одобрения, чтобы нарушения выявлялись и передавались финансовому отделу в тот же день."
+   },
+   "why_ru": {
+    "A": "Даже одно нарушение — это замечание аудита, поэтому порядок двух вызовов должен соблюдаться в каждой сессии, а не в 97% из них. Проверка в коде, который выполняет вызовы инструментов (programmatic prerequisite), отклоняет `issue_credit`, пока `check_eligibility` не одобрил этого клиента, что бы ни решила модель.",
+    "B": "Описание — это текст, который модель читает, выбирая инструмент, как и правило в системном промпте, которое агент и сейчас соблюдает лишь в 97% случаев. Перенос правила в описание оставляет его просьбой к модели, а не гарантией.",
+    "C": "`any` гарантирует, что в каждом ответе есть какой-нибудь вызов инструмента, но ничего не говорит о том, какого инструмента и в каком порядке. Агент по-прежнему мог бы первым вызвать `issue_credit`, а `any` в каждом запросе к тому же не дал бы разговору закончиться текстовым ответом.",
+    "D": "Проверка после сессии находит уже проведённое зачисление, то есть нарушение уже произошло. Требуется не допустить зачисления, а для этого нужна проверка до того, как выполнится `issue_credit`."
+   }
+  },
+  {
+   "id": "q0390",
+   "set": "v2",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.3",
+   "objective": "O9",
+   "scenario": "research",
+   "select": 1,
+   "kind": "decision",
+   "side": "prompt",
+   "difficulty": 2,
+   "stem": "A research assistant has `search_wiki` (internal, fast) and `search_web`. The team prefers the wiki first for company topics, but for questions about outside news going straight to the web is correct. A wrong order only costs a few seconds, and nothing downstream depends on it. Today the agent picks the web for most company questions. What should the team do first?",
+   "options": {
+    "A": "Force `search_wiki` by name on the first request of every task, which makes the wiki lookup happen before any search on the web.",
+    "B": "Add a check in code that rejects `search_web` until `search_wiki` has run, which enforces the same order of calls in every single task.",
+    "C": "Send `tool_choice: {\"type\": \"any\"}` on every request, which makes the agent call one of the two search tools before it answers.",
+    "D": "State the preferred order and its exception in the system prompt, which leaves the judgement on each task to Claude under `auto`."
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "Forcing `search_wiki` on the first request removes the judgement the team wants: questions about outside news would start with a wiki lookup too. A forced call fits a step that is mandatory in every task, and this one is not.",
+    "B": "A code gate enforces the order without exception, but the team describes a valid exception and nothing downstream depends on the order. Hard enforcement of a preference blocks the correct web-first path and is more machinery than the problem needs.",
+    "C": "`any` only guarantees that some tool is called; Claude would still pick `search_web` for company questions. On every request it would also prevent the text answer that ends the loop.",
+    "D": "A wrong order only costs a few seconds and going straight to the web is correct for outside news, so the order is a preference that needs judgement, not a guarantee. Under `auto` Claude chooses tools from their descriptions and the system prompt, so stating the preference and its exception in the prompt is the proportionate first step."
+   },
+   "traps": {
+    "A": "«жёсткий запрет для правила с исключением (hard enforcement for a guideline with an exception)»: принудительный первый вызов отправит в вики и вопросы о внешних новостях",
+    "B": "«инфраструктура раньше первого шага (over-engineering before the first step)»: программная блокировка для предпочтения, от которого ничего не зависит",
+    "C": "«решает другую проблему (solves a different problem)»: `any` гарантирует вызов, но не выбор нужного инструмента"
+   },
+   "rule_ru": "Порядок вызовов — предпочтение с исключениями, ошибка стоит мало и требует суждения: первый шаг — описать правило и исключение в системном промпте и описаниях инструментов, оставив `auto` (proportionate first step). Принудительный вызов и проверка в коде — для обязательных шагов, где нужна гарантия (деньги, комплаенс).",
+   "trap": "«жёсткий запрет для правила с исключением (hard enforcement for a guideline with an exception)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#when-claude-uses-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "У исследовательского ассистента есть `search_wiki` (внутренний, быстрый) и `search_web`. Для тем о компании команда предпочитает сначала вики, но для вопросов о внешних новостях правильно сразу идти в веб. Неверный порядок стоит лишь нескольких секунд, и ничто на следующих этапах от него не зависит. Сейчас агент выбирает веб для большинства вопросов о компании. Что команде следует сделать в первую очередь?",
+   "options_ru": {
+    "A": "Принудительно выбирать `search_wiki` по имени в первом запросе каждой задачи, что заставляет поиск в вики происходить раньше любого поиска в вебе.",
+    "B": "Добавить в код проверку, которая отклоняет `search_web`, пока не выполнился `search_wiki`, что обеспечивает один и тот же порядок вызовов в каждой без исключения задаче.",
+    "C": "Отправлять `tool_choice: {\"type\": \"any\"}` в каждом запросе, что заставляет агента вызвать один из двух инструментов поиска, прежде чем ответить.",
+    "D": "Указать предпочтительный порядок и исключение из него в системном промпте, что оставляет суждение по каждой задаче за Claude при `auto`."
+   },
+   "why_ru": {
+    "A": "Принудительный выбор `search_wiki` в первом запросе убирает суждение, которого хочет команда: вопросы о внешних новостях тоже начинались бы с поиска в вики. Принудительный вызов (forced tool selection) подходит для шага, обязательного в каждой задаче, а этот шаг таким не является.",
+    "B": "Шлюз в коде (code gate) обеспечивает порядок без исключений, но команда описывает обоснованное исключение, и ничто на следующих этапах от порядка не зависит. Жёсткое принуждение к предпочтению блокирует правильный путь «сначала веб» и требует больше механизмов, чем нужно для этой проблемы.",
+    "C": "`any` гарантирует лишь то, что будет вызван какой-нибудь инструмент; для вопросов о компании Claude по-прежнему выбирал бы `search_web`. В каждом запросе он к тому же не дал бы получить текстовый ответ, которым завершается цикл.",
+    "D": "Неверный порядок стоит лишь нескольких секунд, а для внешних новостей правильно сразу идти в веб, поэтому порядок — это предпочтение, для которого нужно суждение, а не гарантия. При `auto` Claude выбирает инструменты по их описаниям и системному промпту, поэтому указать в промпте предпочтение и исключение из него — соразмерный первый шаг (proportionate first step)."
+   }
+  },
+  {
+   "id": "q0391",
+   "set": "v2",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.3",
+   "objective": "O9",
+   "scenario": "support",
+   "select": 1,
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "A dispatcher sends each incoming customer message to Claude in one independent request with three tools: `route_to_billing`, `route_to_tech` and `route_to_sales`. There is no loop and no follow-up turn, and the dispatcher fails on a response without a tool call. A colleague warns that requiring a tool call on every request is a mistake. What should the team do?",
+   "options": {
+    "A": "Send `auto` on every request, because requiring a tool call each time would stop Claude from ever finishing its work on a message.",
+    "B": "Force `route_to_tech` by name on every request, because a tool forced by name leaves Claude no way to answer in plain text.",
+    "C": "Send `{\"type\": \"any\"}` on every request, because it requires a call in each response and leaves the choice of route to Claude.",
+    "D": "Force a tool call only on the first message of each chat and send `auto` after it, because forcing is meant for the opening step."
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "`auto` lets Claude answer in text, and the dispatcher fails on exactly that response. The rule about not forcing every turn protects the final text answer of an agent loop, and these single-step requests have no such answer.",
+    "B": "A named tool does rule out a text reply, but it also sends every message to the tech queue. `any` rules out text as well and leaves the choice of route to Claude.",
+    "C": "Each message is one independent request and the dispatcher fails without a tool call, so a call must be required while Claude picks the route: that is `any` (where forced tool use is supported). The warning about forcing on every request applies to agent loops, where a text response is needed to finish; here there is no loop.",
+    "D": "Every message is an independent request, so there is no first turn followed by later turns of one loop. With `auto` on the later messages Claude may reply in text, and the dispatcher fails on such a response."
+   },
+   "traps": {
+    "A": "«правило вне своего условия (rule applied outside its condition)»: «не принуждать на каждом шаге» относится к циклу агента, а здесь запросы одиночные",
+    "B": "«выбор по имени, когда инструмент заранее неизвестен (forced tool when the right tool is not known in advance)»: текст исключён, но все обращения уйдут в одну очередь",
+    "D": "«правило вне своего условия (rule applied outside its condition)»: схема «первый запрос принудительно, дальше `auto`» — для цикла; здесь `auto` снова допускает текст"
+   },
+   "rule_ru": "Одиночный запрос без цикла, ответ текстом недопустим, инструмент выбирает модель — `tool_choice: {\"type\": \"any\"}` в каждом запросе. Правило «принуждать только на первом шаге, дальше `auto`» относится к циклу агента (agentic loop), которому нужен финальный текстовый ответ.",
+   "trap": "«правило вне своего условия (rule applied outside its condition)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Диспетчер отправляет каждое входящее сообщение клиента в Claude одним независимым запросом с тремя инструментами: `route_to_billing`, `route_to_tech` и `route_to_sales`. Цикла нет, последующих ходов тоже нет, а диспетчер падает на ответе без вызова инструмента. Коллега предупреждает, что требовать вызов инструмента в каждом запросе — ошибка. Что следует сделать команде?",
+   "options_ru": {
+    "A": "Отправлять `auto` в каждом запросе, потому что требование вызова инструмента каждый раз не дало бы Claude когда-либо закончить работу над сообщением.",
+    "B": "Принудительно выбирать `route_to_tech` по имени в каждом запросе, потому что инструмент, выбранный принудительно по имени, не оставляет Claude возможности ответить обычным текстом.",
+    "C": "Отправлять `{\"type\": \"any\"}` в каждом запросе, потому что он требует вызова в каждом ответе и оставляет выбор маршрута за Claude.",
+    "D": "Принудительно требовать вызов инструмента только на первом сообщении каждого чата, а после него отправлять `auto`, потому что принуждение предназначено для начального шага."
+   },
+   "why_ru": {
+    "A": "`auto` позволяет Claude ответить текстом, а диспетчер падает именно на таком ответе. Правило «не принуждать на каждом ходу» защищает финальный текстовый ответ цикла агента (agentic loop), а у этих одношаговых запросов такого ответа нет.",
+    "B": "Инструмент, названный по имени, действительно исключает ответ текстом, но заодно отправляет каждое сообщение в очередь техподдержки. `any` тоже исключает текст и при этом оставляет выбор маршрута за Claude.",
+    "C": "Каждое сообщение — один независимый запрос, а диспетчер падает без вызова инструмента, поэтому вызов нужно сделать обязательным, оставив выбор маршрута за Claude: это и есть `any` (там, где поддерживается принудительный вызов инструмента — forced tool use). Предупреждение о принуждении в каждом запросе относится к циклам агента, где для завершения нужен текстовый ответ; здесь цикла нет.",
+    "D": "Каждое сообщение — независимый запрос, поэтому здесь нет первого хода, за которым следовали бы последующие ходы одного цикла. При `auto` на последующих сообщениях Claude может ответить текстом, а диспетчер падает на таком ответе."
+   }
+  },
+  {
+   "id": "q0392",
+   "set": "v2",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.1",
+   "objective": "O8",
+   "scenario": "devprod",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 1,
+   "stem": "A developer-productivity agent has two tools, `search_runbooks` and `search_incidents`. Their descriptions are \"Searches documents\" and \"Searches records\", and both take a free-text query. For about a third of how-to questions the agent calls `search_incidents`. What is the most likely root cause?",
+   "options": {
+    "A": "The agent has more tools than it can choose from reliably, so its tool selection degrades as the list of tools keeps growing.",
+    "B": "The tool results carry too little detail, so Claude cannot learn from its earlier calls which tool fits which kind of question.",
+    "C": "The descriptions say too little to tell the tools apart, so Claude has no reliable basis for choosing one of them over the other.",
+    "D": "The `tool_choice` is left at `auto`, so the request does not state which tool to use and Claude has to guess for each question."
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "Too many tools does degrade selection, but this agent has two. The problem here is that the two definitions give Claude nothing to separate them by.",
+    "B": "A tool result arrives after the tool has been chosen, so richer results cannot fix the choice for the next new question. The information Claude needs before the call belongs in the description.",
+    "C": "The two descriptions do not say what each tool searches or when to use it, and both tools take the same input. Descriptions are the main information Claude uses to choose a tool, so minimal ones leave the choice between similar tools unreliable.",
+    "D": "`auto` means Claude decides whether to call a tool and which one, and it decides from the tool definitions it is given. Leaving `auto` on is normal for an agent; it is not what makes two vague tools look alike."
+   },
+   "traps": {
+    "A": "«механизм, которого нет в условии (mechanism the scenario does not have)»: «слишком много инструментов» — про агента с десятками инструментов, а здесь их всего два",
+    "B": "«не тот этап (wrong stage)»: результат приходит уже после выбора инструмента",
+    "D": "«ложная посылка о поведении (false technical premise)»: при `auto` модель выбирает как раз по определениям инструментов"
+   },
+   "rule_ru": "Описание инструмента — главное, по чему модель выбирает инструмент (descriptions drive tool selection). Короткие и похожие описания дают ненадёжный выбор между похожими инструментами (misrouting): при двух инструментах с такими описаниями причина — в описаниях, а не в `tool_choice` и не в результатах вызовов.",
+   "trap": "«не тот этап (wrong stage)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use#claude-calls-the-wrong-tool",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#when-claude-uses-tools"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "У агента продуктивности разработчиков есть два инструмента: `search_runbooks` и `search_incidents`. Их описания — «Ищет документы» и «Ищет записи», и оба принимают текстовый запрос в свободной форме. Примерно на треть вопросов вида «как сделать…» агент вызывает `search_incidents`. Какова наиболее вероятная первопричина?",
+   "options_ru": {
+    "A": "У агента больше инструментов, чем он может надёжно выбирать, поэтому его выбор ухудшается по мере того, как список инструментов продолжает расти.",
+    "B": "Результаты инструментов содержат слишком мало подробностей, поэтому Claude не может понять по своим прежним вызовам, какой инструмент подходит для какого типа вопросов.",
+    "C": "Описания говорят слишком мало, чтобы различить инструменты, поэтому у Claude нет надёжного основания предпочесть один из них другому.",
+    "D": "`tool_choice` оставлен на `auto`, поэтому запрос не указывает, какой инструмент использовать, и Claude приходится угадывать для каждого вопроса."
+   },
+   "why_ru": {
+    "A": "Слишком большое число инструментов действительно ухудшает выбор, но у этого агента их два. Проблема здесь в том, что два определения не дают Claude ничего, по чему их можно различить.",
+    "B": "Результат инструмента приходит уже после того, как инструмент выбран, поэтому более подробные результаты не исправят выбор для следующего нового вопроса. Сведения, которые нужны Claude до вызова, должны быть в описании.",
+    "C": "Ни одно из двух описаний не говорит, что ищет инструмент и когда его использовать, а вход у обоих инструментов одинаковый. Описания — главная информация, по которой Claude выбирает инструмент (tool selection), поэтому при минимальных описаниях выбор между похожими инструментами остаётся ненадёжным.",
+    "D": "`auto` означает, что Claude решает, вызывать ли инструмент и какой именно, и решает он по переданным ему определениям инструментов. Оставлять `auto` для агента нормально; не из-за этого два расплывчато описанных инструмента выглядят одинаково."
+   }
+  },
+  {
+   "id": "q0393",
+   "set": "v2",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.1",
+   "objective": "O8",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "decision",
+   "side": "prompt",
+   "difficulty": 2,
+   "stem": "An extraction agent has `parse_table` and `parse_form`. Their descriptions are nearly identical: \"Parses a section of a document\" and \"Parses a document section\". In a quarter of cases the agent sends tables to `parse_form` and gets empty fields back. The team wants the smallest change that addresses the cause. What should they do first?",
+   "options": {
+    "A": "Rewrite both descriptions to state what each tool parses, what input it expects and when to use it rather than the other.",
+    "B": "Train a small classifier on labelled sections and let it pick the parsing tool in code before each new request reaches the agent.",
+    "C": "Send `tool_choice: {\"type\": \"any\"}` on each request to make the agent call one of the two parsing tools for every section.",
+    "D": "Extend both tools to return a section-type field and let the agent switch tools when a result comes back with empty fields."
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "The two descriptions are nearly identical, so Claude has no basis for telling the tools apart; that is the cause. Stating what each tool parses, what input it expects and when to use it rather than the other fixes the cause with the smallest change.",
+    "B": "A trained classifier needs labelled data and new code to replace a choice Claude can make itself once the descriptions differ. It is more infrastructure than a first step calls for while the descriptions are still duplicates.",
+    "C": "`any` guarantees that one of the tools is called, and the agent already calls one. It does not help Claude choose the right one, so tables would still go to `parse_form`.",
+    "D": "A section-type field in the result arrives after the wrong tool has run, so every mistake costs an extra call. The agent should be able to choose correctly before the call, and that information belongs in the descriptions."
+   },
+   "traps": {
+    "B": "«инфраструктура раньше первого шага (over-engineering before the first step)»: классификатор до того, как исправлены описания",
+    "C": "«решает другую проблему (solves a different problem)»: `any` гарантирует вызов, а не верный выбор инструмента",
+    "D": "«не тот этап (wrong stage)»: поле в результате приходит после вызова не того инструмента"
+   },
+   "rule_ru": "Агент путает похожие инструменты с почти одинаковыми описаниями — первый шаг: переписать описания (что делает, какой вход ожидает, когда использовать вместо соседнего — disambiguation). Классификатор или роутер до этого — избыточная инфраструктура; `tool_choice` выбор не улучшает.",
+   "trap": "«инфраструктура раньше первого шага (over-engineering before the first step)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use#claude-calls-the-wrong-tool",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "У агента извлечения данных есть `parse_table` и `parse_form`. Их описания почти одинаковы: «Разбирает раздел документа» и «Разбирает раздел в документе». В четверти случаев агент отправляет таблицы в `parse_form` и получает обратно пустые поля. Команде нужно наименьшее изменение, которое устраняет причину. Что ей следует сделать в первую очередь?",
+   "options_ru": {
+    "A": "Переписать оба описания так, чтобы в них было указано, что разбирает каждый инструмент, какой вход он ожидает и когда использовать его, а не другой.",
+    "B": "Обучить небольшой классификатор на размеченных разделах и поручить ему выбирать инструмент разбора в коде до того, как каждый новый запрос дойдёт до агента.",
+    "C": "Отправлять `tool_choice: {\"type\": \"any\"}` в каждом запросе, чтобы агент вызывал один из двух инструментов разбора для каждого раздела.",
+    "D": "Доработать оба инструмента, чтобы они возвращали поле с типом раздела, и позволить агенту сменить инструмент, когда результат приходит с пустыми полями."
+   },
+   "why_ru": {
+    "A": "Два описания почти одинаковы, поэтому у Claude нет основания различать инструменты — в этом и причина. Если указать, что разбирает каждый инструмент, какой вход он ожидает и когда использовать его, а не другой, причина устраняется наименьшим изменением.",
+    "B": "Обученному классификатору нужны размеченные данные и новый код, чтобы заменить выбор, который Claude может сделать сам, как только описания станут различаться. Пока описания остаются дубликатами, это больше инфраструктуры, чем требует первый шаг (over-engineering).",
+    "C": "`any` гарантирует, что будет вызван один из инструментов, а агент и так вызывает один из них. Выбрать правильный инструмент он Claude не помогает, поэтому таблицы по-прежнему уходили бы в `parse_form`.",
+    "D": "Поле с типом раздела в результате приходит уже после того, как отработал не тот инструмент, поэтому каждая ошибка стоит лишнего вызова. Агент должен уметь выбрать правильно до вызова, а сведения для этого должны быть в описаниях."
+   }
+  },
+  {
+   "id": "q0394",
+   "set": "v2",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.1",
+   "objective": "O8",
+   "scenario": "research",
+   "select": 1,
+   "kind": "decision",
+   "side": "prompt",
+   "difficulty": 2,
+   "stem": "A research agent has `process_source` and `process_document`. In practice `process_source` handles only web pages and `process_document` only uploaded PDFs, but neither the names nor the descriptions say so, and the agent mixes them up. What is the best fix?",
+   "options": {
+    "A": "Add few-shot examples of correct calls to the system prompt and let the agent learn which tool handles web pages and which PDFs.",
+    "B": "Put a keyword router in front of the agent and force the tool by name, taking the choice between the two away from Claude.",
+    "C": "Lower the `temperature` of the requests and make the agent repeat the same tool choice each time it sees a similar source.",
+    "D": "Rename `process_source` to `extract_web_page` and describe each tool's own input, removing the overlap in names and descriptions."
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "Few-shot examples add tokens to every request and work around definitions that stay vague. The cause is that the tools do not say what they handle, and that is fixed in the names and descriptions.",
+    "B": "A keyword router replaces Claude's own choice with extra code that must be maintained and can misfire on wording. It is over-engineered while the names and descriptions have not been fixed.",
+    "C": "A lowered `temperature` returns a 400 error on Claude 4.7 and later models and on API version `2026-10-21`; where it is accepted, it makes output more consistent, not more correct. With definitions that do not separate the tools, the agent would repeat the same wrong choice.",
+    "D": "The overlap is in the tool definitions: neither name nor description says which source each tool handles. A web-specific name and a description of each tool's own input remove the overlap in the text Claude reads when it selects a tool."
+   },
+   "traps": {
+    "A": "«обход причины (working around the cause)»: примеры в промпте не убирают пересечение в самих определениях инструментов",
+    "B": "«инфраструктура раньше первого шага (over-engineering before the first step)»: роутер по ключевым словам вместо правки имён и описаний",
+    "C": "«решает другую проблему (solves a different problem)»: температура влияет на повторяемость, а не на правильность выбора"
+   },
+   "rule_ru": "Инструменты пересекаются по смыслу — переименовать и дать описание под конкретное назначение (functional overlap): имя и описание модель читает при выборе. Few-shot, роутер и температура причину не убирают.",
+   "trap": "«обход причины (working around the cause)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use#claude-calls-the-wrong-tool",
+    "https://www.anthropic.com/engineering/writing-tools-for-agents",
+    "https://platform.claude.com/docs/en/api/migration-2026-10-21#sampling-parameters"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "У исследовательского агента есть `process_source` и `process_document`. На практике `process_source` обрабатывает только веб-страницы, а `process_document` — только загруженные PDF, но ни имена, ни описания об этом не говорят, и агент их путает. Как лучше всего это исправить?",
+   "options_ru": {
+    "A": "Добавить в системный промпт few-shot примеры правильных вызовов и дать агенту усвоить по ним, какой инструмент обрабатывает веб-страницы, а какой — PDF.",
+    "B": "Поставить перед агентом маршрутизатор по ключевым словам и принудительно выбирать инструмент по имени, забрав у Claude выбор между двумя инструментами.",
+    "C": "Понизить `temperature` запросов и заставить агента повторять один и тот же выбор инструмента всякий раз, когда он видит похожий источник.",
+    "D": "Переименовать `process_source` в `extract_web_page` и описать собственный вход каждого инструмента, устранив пересечение в именах и описаниях."
+   },
+   "why_ru": {
+    "A": "Few-shot примеры добавляют токены в каждый запрос и обходят определения, которые так и остаются расплывчатыми. Причина в том, что инструменты не говорят, что они обрабатывают, а это исправляется в именах и описаниях.",
+    "B": "Маршрутизатор по ключевым словам заменяет собственный выбор Claude дополнительным кодом, который нужно поддерживать и который может ошибаться из-за формулировок. Пока имена и описания не исправлены, это избыточное решение (over-engineering).",
+    "C": "Пониженная `temperature` возвращает ошибку 400 на моделях Claude 4.7 и более поздних и в версии API `2026-10-21`; там, где её принимают, она делает вывод более единообразным, но не более правильным. При определениях, которые не разграничивают инструменты, агент повторял бы один и тот же неверный выбор.",
+    "D": "Пересечение — в определениях инструментов: ни имя, ни описание не говорят, какой источник обрабатывает каждый инструмент. Имя, указывающее на веб, и описание собственного входа каждого инструмента убирают пересечение (functional overlap) в том тексте, который Claude читает, выбирая инструмент."
+   }
+  },
+  {
+   "id": "q0395",
+   "set": "v2",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.1",
+   "objective": "O8",
+   "scenario": "ci",
+   "select": 1,
+   "kind": "decision",
+   "side": "prompt",
+   "difficulty": 2,
+   "stem": "A PR-review agent in CI has `post_comment` and `request_changes`, each with a detailed description of when to use it. The system prompt also says: \"Security matters: use `request_changes` for anything about security.\" Now the agent blocks pull requests whose text merely mentions that a security review already passed. What should the team change?",
+   "options": {
+    "A": "Rewrite the `request_changes` description in more detail, so that it lists every case in which a pull request has to be blocked.",
+    "B": "Reword the system prompt line as a condition on the diff itself, so that the word alone no longer triggers the tool.",
+    "C": "Add a filter in code that drops `request_changes` calls on such pull requests, so that a mention of security cannot block them.",
+    "D": "Remove `request_changes` from the agent's tools, so that it can only post comments and a human decides on every block."
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "The description already says when to use `request_changes`; the misfire comes from a different text. Rewriting the description in more detail leaves the system prompt rule in place, and the rule keeps overriding it.",
+    "B": "The descriptions are detailed, and the agent misfires exactly when the word security appears, so the cause is the keyword rule in the system prompt. Rewording that rule as a condition, such as an unresolved vulnerability in the diff, removes the unintended link between a word and the tool.",
+    "C": "A filter that drops `request_changes` calls on such pull requests also drops the justified blocks, and it adds code to cancel out one sentence of the prompt. The proportionate fix is to correct the sentence.",
+    "D": "Removing the tool stops the false blocks and every correct one too. The agent needs the tool; what is wrong is the instruction that tells it when to call it."
+   },
+   "traps": {
+    "A": "«правка не того текста (fixing the wrong text)»: описание уже подробное, причина — правило по ключевому слову в системном промпте",
+    "C": "«инфраструктура раньше первого шага (over-engineering before the first step)»: фильтр в коде вместо правки одной строки промпта, заодно режет обоснованные блокировки",
+    "D": "«остановиться вместо направить (stop instead of redirect)»: убрать инструмент — потерять и верные блокировки"
+   },
+   "rule_ru": "Описания подробные, а инструмент срабатывает на слово — искать в системном промпте правило по ключевому слову (keyword-sensitive instruction): оно создаёт непредусмотренную связь слова с инструментом и перебивает описания. Правило переписать как условие, а не как ключевое слово.",
+   "trap": "«правка не того текста (fixing the wrong text)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview#when-claude-uses-tools",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#tool-use-system-prompt",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "У агента ревью пул-реквестов в CI есть `post_comment` и `request_changes`, у каждого — подробное описание того, когда его использовать. В системном промпте также сказано: «Безопасность важна: используй `request_changes` для всего, что касается безопасности». Теперь агент блокирует пул-реквесты, в тексте которых всего лишь упоминается, что ревью безопасности уже пройдено. Что команде следует изменить?",
+   "options_ru": {
+    "A": "Переписать описание `request_changes` подробнее, чтобы в нём были перечислены все случаи, в которых пул-реквест нужно заблокировать.",
+    "B": "Переформулировать строку системного промпта как условие, относящееся к самому диффу, чтобы одно лишь слово больше не запускало инструмент.",
+    "C": "Добавить в код фильтр, который отбрасывает вызовы `request_changes` для таких пул-реквестов, чтобы упоминание безопасности не могло их заблокировать.",
+    "D": "Убрать `request_changes` из инструментов агента, чтобы он мог только оставлять комментарии, а решение о каждой блокировке принимал человек."
+   },
+   "why_ru": {
+    "A": "В описании уже сказано, когда использовать `request_changes`; ложное срабатывание вызывает другой текст. Если переписать описание подробнее, правило в системном промпте останется на месте и по-прежнему будет перевешивать описание.",
+    "B": "Описания подробные, а агент ошибается именно тогда, когда появляется слово «безопасность», поэтому причина — правило по ключевому слову (keyword-sensitive instruction) в системном промпте. Если переформулировать это правило как условие, например наличие неустранённой уязвимости в диффе, исчезает непредусмотренная связь между словом и инструментом.",
+    "C": "Фильтр, отбрасывающий вызовы `request_changes` для таких пул-реквестов, отбрасывает и обоснованные блокировки, а кроме того, добавляет код ради того, чтобы нейтрализовать одно предложение промпта. Соразмерное исправление — поправить само предложение.",
+    "D": "Удаление инструмента прекращает ложные блокировки, но вместе с ними и все верные. Инструмент агенту нужен; неправильна инструкция, которая говорит ему, когда этот инструмент вызывать."
+   }
+  },
+  {
+   "id": "q0396",
+   "set": "v2",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.1",
+   "objective": "O8",
+   "scenario": "devprod",
+   "select": 1,
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "A coding agent built on the Messages API has a `delete_branch` tool. Its description says clearly that protected branches such as `main` and `release/*` must not be deleted. Last month the agent deleted a release branch anyway. The team requires that this cannot happen again, whatever the model decides. What should they do?",
+   "options": {
+    "A": "Rewrite the description to put the protected branches first in capital letters, because Claude weighs the opening of a description most heavily.",
+    "B": "Have a second model review the agent's branch operations every night, because an independent reviewer catches a deleted release branch the same day.",
+    "C": "Validate the branch name in the tool's code and refuse `main` and `release/*`, because a description guides the model but cannot block a call.",
+    "D": "Rename the tool to `delete_unprotected_branch`, because Claude reads the name of a tool before its description when it decides what to call."
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "A louder description is still a description: it makes the mistake less likely, not impossible. The requirement is that the deletion cannot happen, and wording cannot provide that.",
+    "B": "A nightly review finds the deletion after the branch is gone. The requirement is that the deletion cannot happen, which needs a check before the tool acts, not a report afterwards.",
+    "C": "The team needs a guarantee that holds whatever the model decides, and a description is only guidance the model reads when it chooses a tool. A check in the tool's own code rejects a protected branch name on every call.",
+    "D": "A clearer name helps Claude select the right tool, but it does not check the branch that is passed in. The tool would still delete a release branch when called with one."
+   },
+   "traps": {
+    "A": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: описание — подсказка для выбора, а не блокировка",
+    "B": "«необратимое действие раньше проверок (irreversible action first)»: ночной обзор находит уже удалённую ветку",
+    "D": "«решает другую проблему (solves a different problem)»: имя помогает выбрать инструмент, но не проверяет аргумент вызова"
+   },
+   "rule_ru": "Описание инструмента направляет выбор модели, но ничего не запрещает: правило «так быть не должно, что бы ни решила модель» реализуют проверкой в коде инструмента (validation in the tool's code) или программным запретом вызова. Усиление формулировок и переименование — вероятностные меры.",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works#the-agentic-loop-client-tools",
+    "https://code.claude.com/docs/en/agent-sdk/hooks"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "У агента для написания кода, построенного на Messages API, есть инструмент `delete_branch`. В его описании ясно сказано, что защищённые ветки, такие как `main` и `release/*`, удалять нельзя. В прошлом месяце агент всё равно удалил релизную ветку. Команда требует, чтобы это не могло повториться, что бы ни решила модель. Что ей следует сделать?",
+   "options_ru": {
+    "A": "Переписать описание, поставив защищённые ветки в самое начало заглавными буквами, потому что Claude придаёт наибольший вес началу описания.",
+    "B": "Поручить второй модели каждую ночь проверять операции агента с ветками, потому что независимый проверяющий обнаружит удалённую релизную ветку в тот же день.",
+    "C": "Проверять имя ветки в коде инструмента и отклонять `main` и `release/*`, потому что описание направляет модель, но не может заблокировать вызов.",
+    "D": "Переименовать инструмент в `delete_unprotected_branch`, потому что, решая, что вызвать, Claude читает имя инструмента раньше его описания."
+   },
+   "why_ru": {
+    "A": "Более «громкое» описание — всё равно описание: оно делает ошибку менее вероятной, но не невозможной. Требование в том, чтобы удаление не могло произойти, а формулировки этого обеспечить не могут.",
+    "B": "Ночная проверка находит удаление, когда ветки уже нет. Требование в том, чтобы удаление не могло произойти, а для этого нужна проверка до того, как инструмент сработает, а не отчёт после.",
+    "C": "Команде нужна гарантия, которая действует, что бы ни решила модель, а описание — лишь подсказка, которую модель читает, выбирая инструмент. Проверка в собственном коде инструмента (programmatic enforcement) отклоняет имя защищённой ветки при каждом вызове.",
+    "D": "Более понятное имя помогает Claude выбрать нужный инструмент, но не проверяет переданную ветку. Инструмент по-прежнему удалил бы релизную ветку, если бы его вызвали с ней."
+   }
+  },
+  {
+   "id": "q0397",
+   "set": "v2",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.1",
+   "objective": "O8",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 1,
+   "stem": "An invoice-extraction agent has `get_po` next to a similar `search_pos` tool and often calls the wrong one. The team is rewriting the `get_po` description. Which version gives Claude the most reliable basis for choosing this tool?",
+   "options": {
+    "A": "Looks up purchase orders, similar to `search_pos` but faster and more reliable. Use it first for every task that involves a purchase order.",
+    "B": "Calls the `GET /v2/po/{id}` endpoint of the ERP service through the internal gateway, with a 30-second timeout and up to two retries.",
+    "C": "Returns purchase order data such as supplier, line items, totals, currency, dates and status as one JSON object with nested arrays.",
+    "D": "Returns one purchase order by exact number, e.g. `PO-20417`. Use when an invoice states a PO number; for a supplier name use `search_pos`."
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "Praise and a blanket \"use it first\" give no input format and no real boundary with `search_pos`, although the text mentions that tool. They push Claude to use `get_po` for every purchase order task, including the ones that need a search by name.",
+    "B": "The endpoint, gateway and retry settings describe how the tool is implemented. Claude needs to know when to call the tool rather than `search_pos` and which number to pass, and a path with `{id}` says neither.",
+    "C": "The list of returned fields says what comes back, but not what input the tool takes or when to prefer it to `search_pos`. Both tools return purchase order data, so this text does not separate them.",
+    "D": "Claude chooses between similar tools from their descriptions, so the description has to say what the tool does, what input it expects and when to use it rather than the neighbour. This version gives the input format with an example and names the case that belongs to `search_pos`."
+   },
+   "traps": {
+    "A": "«похвала вместо границ (praise instead of boundaries)»: «быстрее и надёжнее, брать первым всегда» не говорит ни о входе, ни о том, когда нужен соседний инструмент",
+    "B": "«детали реализации вместо назначения (implementation detail instead of purpose)»: эндпоинт и таймауты не помогают выбрать инструмент",
+    "C": "«что возвращает, но не когда использовать (WHAT without WHEN)»: оба инструмента возвращают данные заказа, граница не названа"
+   },
+   "rule_ru": "Хорошее описание инструмента отвечает на вопросы: что делает, какой вход ожидает (формат и пример), когда использовать его, а когда — соседний инструмент (WHEN, boundaries). Похвала, детали реализации и один только список полей результата выбору не помогают.",
+   "trap": "«что возвращает, но не когда использовать (WHAT without WHEN)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use#claude-calls-the-wrong-tool"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "У агента извлечения данных из счетов есть `get_po`, а рядом — похожий инструмент `search_pos`, и агент часто вызывает не тот. Команда переписывает описание `get_po`. Какая версия даёт Claude самое надёжное основание для выбора этого инструмента?",
+   "options_ru": {
+    "A": "Ищет заказы на закупку; похож на `search_pos`, но быстрее и надёжнее. Используйте его первым в каждой задаче, связанной с заказом на закупку.",
+    "B": "Вызывает эндпоинт `GET /v2/po/{id}` сервиса ERP через внутренний шлюз с таймаутом 30 секунд и не более чем двумя повторными попытками.",
+    "C": "Возвращает данные заказа на закупку, такие как поставщик, позиции, итоговые суммы, валюта, даты и статус, одним объектом JSON с вложенными массивами.",
+    "D": "Возвращает один заказ на закупку по точному номеру, например `PO-20417`. Используйте, когда в счёте указан номер заказа; для запроса по имени поставщика используйте `search_pos`."
+   },
+   "why_ru": {
+    "A": "Похвала и безоговорочное «используйте его первым» не дают ни формата входа, ни настоящей границы с `search_pos`, хотя этот инструмент в тексте упомянут. Они подталкивают Claude использовать `get_po` в любой задаче с заказом на закупку, включая те, где нужен поиск по имени.",
+    "B": "Эндпоинт, шлюз и настройки повторов описывают, как инструмент реализован. Claude нужно знать, когда вызывать этот инструмент, а не `search_pos`, и какой номер передать, а путь с `{id}` не говорит ни того, ни другого.",
+    "C": "Список возвращаемых полей говорит, что придёт в ответе, но не говорит, какой вход принимает инструмент и когда предпочесть его `search_pos`. Оба инструмента возвращают данные заказов на закупку, поэтому этот текст их не разграничивает.",
+    "D": "Claude выбирает между похожими инструментами по их описаниям, поэтому описание должно говорить, что делает инструмент, какой вход он ожидает и когда использовать его, а не соседний. Эта версия даёт формат входа с примером и называет случай, который относится к `search_pos`."
+   }
+  },
+  {
+   "id": "q0398",
+   "set": "v2",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.1",
+   "objective": "O8",
+   "scenario": "codegen",
+   "select": 1,
+   "kind": "decision",
+   "side": "prompt",
+   "difficulty": 2,
+   "stem": "Your team connected its own MCP server to Claude Code. Its `query_schema` tool returns exact table and column definitions from the live database, but its description is just \"Schema tool\". Claude Code keeps searching old migration files with its built-in tools instead and reports outdated columns. What should the team do first?",
+   "options": {
+    "A": "Expand the tool's description on the server to say what it gives back and when to prefer it to a search through files.",
+    "B": "Add a `PreToolUse` hook to block the built-in tools from searching migration files and push Claude Code towards the MCP tool.",
+    "C": "Deny the built-in search tools in the project settings and leave `query_schema` as the only way Claude Code can look things up.",
+    "D": "Move the server entry from user scope to the project `.mcp.json` and load the tool in every session started in the repository."
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "Claude decides whether to use a tool from its description, and \"Schema tool\" says neither what the tool returns nor when it beats reading files. Expanding the description on the server is the proportionate first step: it fixes the cause without restricting anything.",
+    "B": "A hook that blocks searches of migration files also blocks legitimate work with those files, and it acts only after Claude has already picked a built-in tool. Its deny reason can point Claude to `query_schema`, but the two-word description that causes the wrong choice stays as it is, so this is enforcement for a problem of tool selection.",
+    "C": "Denying the built-in search tools removes them for every task in the project, not only for schema questions. It breaks ordinary code search to make up for a two-word description.",
+    "D": "The scope of the server entry decides who gets the server, and the team's sessions already have the tool. Moving the entry to `.mcp.json` changes nothing about how Claude chooses between this tool and file search."
+   },
+   "traps": {
+    "B": "«инфраструктура раньше первого шага (over-engineering before the first step)»: хук-блокировка вместо правки описания; мешает и обычной работе с миграциями",
+    "C": "«жёсткий запрет вместо описания (hard block instead of a description)»: запрет встроенного поиска ломает поиск по коду во всём проекте",
+    "D": "«не та область действия (wrong scope)»: scope сервера решает, у кого он есть, а не когда Claude выбирает инструмент"
+   },
+   "rule_ru": "Claude Code предпочитает встроенные инструменты более сильному MCP-инструменту — первый шаг: расширить описание MCP-инструмента (что возвращает, когда использовать вместо поиска по файлам; enhance MCP tool descriptions). Хуки, запреты в permissions и смена scope причину не убирают: хук срабатывает уже после неверного выбора, запрет ломает обычный поиск по коду, а scope решает, у кого есть сервер.",
+   "trap": "«инфраструктура раньше первого шага (over-engineering before the first step)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
+    "https://code.claude.com/docs/en/mcp#tool-search-for-mcp-server-authors",
+    "https://code.claude.com/docs/en/permissions",
+    "https://www.anthropic.com/engineering/writing-tools-for-agents",
+    "https://code.claude.com/docs/en/hooks#pretooluse"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Ваша команда подключила к Claude Code собственный MCP-сервер. Его инструмент `query_schema` возвращает точные определения таблиц и столбцов из действующей базы данных, но его описание — просто «Инструмент схемы». Claude Code же вместо него продолжает искать по старым файлам миграций своими встроенными инструментами и приводит устаревшие столбцы. Что команде следует сделать в первую очередь?",
+   "options_ru": {
+    "A": "Расширить описание инструмента на сервере: указать, что он возвращает и когда его следует предпочесть поиску по файлам.",
+    "B": "Добавить хук `PreToolUse`, чтобы запретить встроенным инструментам искать по файлам миграций и подтолкнуть Claude Code к MCP-инструменту.",
+    "C": "Запретить встроенные инструменты поиска в настройках проекта и оставить `query_schema` единственным способом, которым Claude Code может что-либо искать.",
+    "D": "Перенести запись о сервере из пользовательской области действия (user scope) в проектный `.mcp.json` и загружать инструмент в каждой сессии, запущенной в репозитории."
+   },
+   "why_ru": {
+    "A": "Claude решает, использовать ли инструмент, по его описанию, а «Инструмент схемы» не говорит ни о том, что инструмент возвращает, ни о том, когда он лучше чтения файлов. Расширить описание на сервере — соразмерный первый шаг (proportionate first step): он устраняет причину, ничего не ограничивая.",
+    "B": "Хук, блокирующий поиск по файлам миграций, блокирует и законную работу с этими файлами, и срабатывает он только после того, как Claude уже выбрал встроенный инструмент. Причина отказа в хуке может направить Claude к `query_schema`, но описание из двух слов, из-за которого выбор неверен, остаётся прежним, так что это принудительная мера (enforcement) для проблемы выбора инструмента.",
+    "C": "Запрет встроенных инструментов поиска убирает их для всех задач в проекте, а не только для вопросов о схеме. Это ломает обычный поиск по коду ради того, чтобы компенсировать описание из двух слов.",
+    "D": "Область действия (scope) записи о сервере определяет, у кого этот сервер есть, а в сессиях команды инструмент уже есть. Перенос записи в `.mcp.json` ничего не меняет в том, как Claude выбирает между этим инструментом и поиском по файлам."
+   }
+  },
+  {
+   "id": "q0399",
+   "set": "v2",
+   "v": 1,
+   "domain": "D2",
+   "ts": "2.1",
+   "objective": "O8",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "decision",
+   "side": "other",
+   "difficulty": 2,
+   "stem": "A contract agent has one generic tool, `process_contract`, with a free-text `instruction` parameter. The agent uses it for three unrelated jobs: listing parties and dates, comparing two versions and translating a clause. Its description already covers all three, yet the agent sends vague instructions and gets results in unpredictable shapes. What is the best fix?",
+   "options": {
+    "A": "Lengthen the single description with more detail on each of the three jobs, so that the agent writes more precise instructions for them.",
+    "B": "Split it into three purpose-specific tools with their own descriptions, parameters and outputs, so that every call has a defined contract.",
+    "C": "Add few-shot examples of good instructions to the system prompt, so that the agent copies their wording for each of the three jobs.",
+    "D": "Set `tool_choice` to force `process_contract` by name, so that every request to the agent comes back with a call to the tool."
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "The description already covers all three jobs, and the problem remains. More prose does not give a free-text parameter a defined input or the result a fixed shape.",
+    "B": "One generic tool with a free-text instruction serves three unrelated jobs, so neither its input nor its output has a defined shape. Splitting it into purpose-specific tools gives each job its own description, parameters and output format, which removes the vague instructions and the unpredictable results. Grouping related operations behind a structured `action` parameter is a different case: these jobs are unrelated and the parameter is free text.",
+    "C": "Examples of good instructions may improve the wording the agent sends, but the tool still accepts any text and returns results in any shape. The contract of the tool is what is missing, and prompt examples do not create one.",
+    "D": "Forcing the tool guarantees that it is called, and the agent already calls it. `tool_choice` does not define how the instruction is written or what shape the result has."
+   },
+   "traps": {
+    "A": "«описание вместо разделения (longer description instead of splitting)»: описание уже покрывает все три задачи, а у входа и выхода по-прежнему нет формы",
+    "C": "«обход причины (working around the cause)»: примеры улучшают формулировки, но контракт входа и выхода не появляется",
+    "D": "«решает другую проблему (solves a different problem)»: `tool_choice` гарантирует вызов, а не качество входа и форму результата"
+   },
+   "rule_ru": "Один универсальный инструмент со свободным текстовым параметром для несвязанных задач — разделить на инструменты под конкретную задачу с определённым входом и выходом (purpose-specific tools, input/output contracts). Если описание уже подробное, а результат непредсказуем, дело в границах инструмента, а не в тексте.",
+   "trap": "«описание вместо разделения (longer description instead of splitting)»",
+   "sources": [
+    "https://www.anthropic.com/engineering/writing-tools-for-agents",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "У агента для работы с договорами есть один универсальный инструмент, `process_contract`, с параметром `instruction` в виде свободного текста. Агент использует его для трёх не связанных между собой задач: перечислить стороны и даты, сравнить две версии и перевести пункт договора. Его описание уже охватывает все три задачи, однако агент отправляет расплывчатые инструкции и получает результаты непредсказуемой формы. Как лучше всего это исправить?",
+   "options_ru": {
+    "A": "Удлинить единственное описание, добавив подробностей по каждой из трёх задач, чтобы агент писал для них более точные инструкции.",
+    "B": "Разделить его на три инструмента под конкретные задачи, каждый со своим описанием, параметрами и выходными данными, чтобы у каждого вызова был определённый контракт.",
+    "C": "Добавить в системный промпт few-shot примеры хороших инструкций, чтобы агент копировал их формулировки для каждой из трёх задач.",
+    "D": "Задать в `tool_choice` принудительный выбор `process_contract` по имени, чтобы каждый запрос к агенту возвращался с вызовом этого инструмента."
+   },
+   "why_ru": {
+    "A": "Описание уже охватывает все три задачи, а проблема остаётся. Больше текста не даст параметру в свободной форме определённого входа, а результату — фиксированной формы.",
+    "B": "Один универсальный инструмент со свободной текстовой инструкцией обслуживает три не связанные между собой задачи, поэтому ни у его входа, ни у выхода нет определённой формы. Разделение на инструменты под конкретные задачи (purpose-specific tools) даёт каждой задаче своё описание, параметры и формат вывода, а это убирает и расплывчатые инструкции, и непредсказуемые результаты. Объединение связанных операций за структурированным параметром `action` — другой случай: здесь задачи не связаны между собой, а параметр — свободный текст.",
+    "C": "Примеры хороших инструкций могут улучшить формулировки, которые отправляет агент, но инструмент по-прежнему принимает любой текст и возвращает результаты любой формы. Не хватает именно контракта инструмента, а примеры в промпте его не создают.",
+    "D": "Принудительный выбор инструмента гарантирует, что он будет вызван, а агент и так его вызывает. `tool_choice` не определяет ни того, как написана инструкция, ни того, какой формы будет результат."
+   }
+  }
+ ]
+}
