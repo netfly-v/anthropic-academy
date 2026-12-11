@@ -1003,7 +1003,7 @@
     "A": "The decisive condition is \"regardless of what the model decides\". The SDK runs a `PostToolUse` hook callback after the matching tool returns its result, so the formatting step no longer depends on the model following an instruction.",
     "B": "Repeating or rewording the instruction keeps formatting a matter of model compliance, which already fails one time in ten. Prompt changes can raise the rate; they cannot make it certain.",
     "C": "A custom tool only gives the model another action it may choose; whether it is called after each write is still the model's decision. The requirement rules that out.",
-    "D": "`PreToolUse` fires when the tool call is requested, before the file has been written, so there is nothing on disk to format yet. That event is for blocking or modifying a call."
+    "D": "`PreToolUse` fires when the tool call is requested, before the tool runs, so the new content is not on disk yet: Prettier would see the old file or no file, and the unformatted content is written afterwards. That event is for blocking or modifying a call."
    },
    "traps": {
     "B": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: повтор инструкции оставляет форматирование на усмотрение модели",
@@ -1032,7 +1032,7 @@
     "A": "Решающее условие — «независимо от того, что решит модель». SDK запускает колбэк хука `PostToolUse` после того, как подходящий инструмент вернёт результат, поэтому шаг форматирования больше не зависит от того, выполнит ли модель инструкцию.",
     "B": "Повтор или переформулировка инструкции оставляет форматирование вопросом соблюдения инструкции моделью (compliance), а оно уже нарушается в одном случае из десяти. Правки промпта могут повысить долю выполнения, но не могут сделать его гарантированным.",
     "C": "Собственный инструмент лишь даёт модели ещё одно действие, которое она может выбрать; будет ли он вызван после каждой записи, по-прежнему решает модель. Требование это исключает.",
-    "D": "`PreToolUse` срабатывает, когда вызов инструмента запрошен, до того как файл записан, поэтому на диске ещё нечего форматировать. Это событие — для блокировки или изменения вызова."
+    "D": "`PreToolUse` срабатывает, когда вызов инструмента запрошен, до выполнения инструмента, поэтому нового содержимого на диске ещё нет: Prettier увидит старый файл или не увидит никакого, а неотформатированный текст запишется уже после. Это событие — для блокировки или изменения вызова."
    }
   }
  ]
