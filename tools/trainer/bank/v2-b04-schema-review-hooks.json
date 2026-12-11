@@ -1,0 +1,1039 @@
+{
+ "batch": "v2-b04",
+ "title": "V2 · схема извлечения, маршрутизация на проверку, PostToolUse-хуки",
+ "questions": [
+  {
+   "id": "q0400",
+   "set": "v2",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O23",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 1,
+   "stem": "A recruiting pipeline extracts fields from CVs, and its tool schema defines `graduation_year` as a required integer. Applicants without a degree list no graduation year, yet their records come back with plausible years that appear nowhere in the CV. What is the most likely root cause?",
+   "options": {
+    "A": "The tool definition lacks `strict: true`, so the model is free to return a value of the wrong type for the `graduation_year` field.",
+    "B": "The prompt contains no few-shot examples of CVs, so the model cannot tell where each layout prints the applicant's graduation year.",
+    "C": "The field is required and cannot be `null`, so the model has to supply some year even when the CV states none.",
+    "D": "The `max_tokens` limit is set too low, so the response is cut off before the model can reach the `graduation_year` field."
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "The symptom is a well-typed integer that the CV does not state, not a value of the wrong type. `strict: true` guarantees that the output matches the schema; the schema would still demand an integer here, so the invented year would remain.",
+    "B": "Examples help the model find a value that is printed in an unusual place. These CVs print no graduation year at all, so there is nothing to find, and the schema still demands a number.",
+    "C": "A required, non-nullable field must hold a value in every output. When the document has none, the only way to satisfy the schema is to invent a plausible one; a nullable or optional field gives the model an honest way to say that the value is absent.",
+    "D": "A response that hits `max_tokens` is cut off and incomplete; it does not contain complete, plausible values. Here the records are complete, and the invented year appears exactly for applicants who list none."
+   },
+   "traps": {
+    "A": "«схема вместо смысла (schema compliance instead of semantics)»: `strict: true` гарантирует тип, а выдуманный год и так целое число",
+    "B": "«решает другую проблему (solves a different problem)»: примеры помогают найти значение, которое в документе есть, а здесь года нет",
+    "D": "«ложная посылка о поведении (false technical premise)»: обрезанный ответ неполон, а не выдуман"
+   },
+   "rule_ru": "Обязательное поле без `null` (required, non-nullable) заставляет модель выдумать значение (fabricate), когда его нет в документе. Обязательным (required) делают только то, что есть в каждом документе; остальное — nullable или optional, чтобы у модели был честный ответ «значения нет».",
+   "trap": "«решает другую проблему (solves a different problem)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#invalid-outputs",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use#why-strict-tool-use-matters-for-agents",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Конвейер подбора персонала извлекает поля из резюме, и схема его инструмента определяет `graduation_year` как обязательное целое число (required integer). Кандидаты без высшего образования не указывают год выпуска, однако их записи возвращаются с правдоподобными годами, которых в резюме нигде нет. Какова наиболее вероятная первопричина?",
+   "options_ru": {
+    "A": "В определении инструмента нет `strict: true`, поэтому модель вольна вернуть в поле `graduation_year` значение неверного типа.",
+    "B": "В промпте нет few-shot примеров резюме, поэтому модель не может определить, где в каждом макете напечатан год выпуска кандидата.",
+    "C": "Поле обязательное и не может быть `null`, поэтому модель вынуждена подставить какой-нибудь год, даже когда в резюме он не указан.",
+    "D": "Лимит `max_tokens` установлен слишком низким, поэтому ответ обрывается прежде, чем модель доходит до поля `graduation_year`."
+   },
+   "why_ru": {
+    "A": "Симптом — целое число правильного типа, которого нет в резюме, а не значение неверного типа. `strict: true` гарантирует, что вывод соответствует схеме; но схема и тогда требовала бы здесь целое число, так что выдуманный год остался бы.",
+    "B": "Примеры помогают модели найти значение, напечатанное в необычном месте. В этих резюме года выпуска нет вовсе, так что искать нечего, а схема по-прежнему требует число.",
+    "C": "Обязательное поле, не допускающее null (required, non-nullable), должно содержать значение в каждом выводе. Когда в документе значения нет, единственный способ соблюсти схему — выдумать правдоподобное; поле, допускающее null, или необязательное поле (nullable, optional) даёт модели честный способ сказать, что значения нет.",
+    "D": "Ответ, упёршийся в `max_tokens`, обрезан и неполон; полных правдоподобных значений в нём нет. Здесь же записи полные, а выдуманный год появляется именно у тех кандидатов, которые год выпуска не указывают."
+   }
+  },
+  {
+   "id": "q0401",
+   "set": "v2",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O23",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "An invoice extraction tool defines `discount_pct` as a required number in its schema. Invoices that mention no discount come back with `0`, so finance cannot tell \"no discount stated\" from \"a 0% discount printed on the invoice\". The two cases are processed differently downstream, and both occur every day. What is the best fix?",
+   "options": {
+    "A": "Make the field nullable, so the model returns `null` when nothing is stated and keeps `0` for a zero that the invoice actually prints.",
+    "B": "Add `\"default\": 0` to the `discount_pct` property in the schema, so invoices without a discount get the same value on every run.",
+    "C": "Tell the model in the prompt to write `0` only for a printed discount, because a clear instruction removes the ambiguity for the finance team.",
+    "D": "Add a code check that re-runs extraction whenever `discount_pct` is `0`, because a second pass can confirm the value on the invoice."
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "The need is to keep \"not stated\" apart from \"stated as zero\". A nullable field gives each case its own value: `null` for an invoice that mentions no discount, `0` for a printed 0%. The model no longer has to put a number where the document has none.",
+    "B": "A default names `0` as the value for an invoice with no discount, the same value that a printed 0% produces, so the confusion finance reported stays. It changes how consistently the zero appears, not what the zero means.",
+    "C": "The field is still a required number, so for an invoice with no discount the model must output some number anyway. An instruction cannot add a value for \"absent\" that the schema does not allow.",
+    "D": "A re-run reads the same invoice, which still mentions no discount; a retry cannot produce information that the document lacks. It would also re-process every invoice that really prints 0%."
+   },
+   "traps": {
+    "B": "«решает другую проблему (solves a different problem)»: значение по умолчанию делает ноль одинаковым, но не отличает «не указано» от «0%»",
+    "C": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: схема по-прежнему требует число, инструкция не даёт значения для «нет данных»",
+    "D": "«повтор при отсутствии данных (retry for absent information)»: в счёте скидки нет, второй проход её не найдёт"
+   },
+   "rule_ru": "«Не указано» и «указан ноль» — разные ответы. Поле, которого в документе может не быть, делают nullable (nullable field): `null` — не указано, `0` — напечатанный ноль. Значение по умолчанию (default), инструкция в промпте и повтор (retry) не дают модели способа сказать «значения нет».",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Инструмент извлечения данных из счетов определяет в своей схеме `discount_pct` как обязательное число (required number). Счета, в которых скидка не упоминается, возвращаются с `0`, поэтому финансовый отдел не может отличить «скидка не указана» от «в счёте напечатана скидка 0%». На последующих этапах эти два случая обрабатываются по-разному, и оба встречаются каждый день. Какое исправление лучше всего?",
+   "options_ru": {
+    "A": "Сделать поле допускающим null (nullable), чтобы модель возвращала `null`, когда ничего не указано, и оставляла `0` для нуля, который действительно напечатан в счёте.",
+    "B": "Добавить `\"default\": 0` в свойство `discount_pct` в схеме, чтобы счета без скидки получали одно и то же значение при каждом запуске.",
+    "C": "Указать модели в промпте писать `0` только для напечатанной скидки, потому что чёткая инструкция устраняет неоднозначность для финансового отдела.",
+    "D": "Добавить в код проверку, которая перезапускает извлечение всякий раз, когда `discount_pct` равно `0`, потому что второй проход может подтвердить значение по счёту."
+   },
+   "why_ru": {
+    "A": "Нужно отличать «не указано» от «указан ноль». Поле, допускающее null (nullable), даёт каждому случаю своё значение: `null` — для счёта, где скидка не упоминается, `0` — для напечатанных 0%. Модели больше не приходится ставить число там, где в документе его нет.",
+    "B": "Значение по умолчанию (default) назначает `0` счёту без скидки — то же значение, которое даёт напечатанная скидка 0%, поэтому путаница, о которой сообщил финансовый отдел, остаётся. Оно меняет то, насколько стабильно появляется ноль, а не то, что этот ноль означает.",
+    "C": "Поле остаётся обязательным числом, поэтому для счёта без скидки модель всё равно должна вывести какое-то число. Инструкция не может добавить значение для «отсутствует», которого схема не допускает.",
+    "D": "Перезапуск читает тот же счёт, в котором скидка по-прежнему не упоминается; повтор (retry) не может создать информацию, которой в документе нет. К тому же он заново обрабатывал бы каждый счёт, в котором действительно напечатано 0%."
+   }
+  },
+  {
+   "id": "q0402",
+   "set": "v2",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O23",
+   "scenario": "ci",
+   "select": 1,
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "A CI job has Claude classify each failed test run with a `failure_type` enum: `flaky`, `regression` or `infrastructure`. A dashboard built on these labels decides which team is paged. For some runs the log evidence fits two of these types equally well; the model picks one, and about half of those picks turn out to be wrong. What should the team change?",
+   "options": {
+    "A": "Extend the enum with `other` and a `failure_detail` string, so the model can describe a failure type the current list does not cover.",
+    "B": "Add few-shot examples of such runs, each labelled with one type, so the model learns which of the two types it should pick.",
+    "C": "Enable `strict: true` on the classification tool, so every `failure_type` value is guaranteed to come from the list declared in the schema.",
+    "D": "Add an `unclear` value to the enum and send those cases to an engineer, so the model can report that the evidence is undecided."
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "`other` with a detail string is for cases outside the list. Here the failure is one of the listed types; the evidence just does not show which, so `other` would file an ambiguous run as a new category.",
+    "B": "The log fits two types equally, so no example can show the right pick for the next such run. Examples would make the guess more consistent, not more correct.",
+    "C": "The model already returns listed values; the errors are wrong picks, not invalid values. Strict mode guarantees that the output matches the schema, not that the chosen value is the true one.",
+    "D": "When the source fits two values equally, any single pick is a guess, hence the 50% error rate. An `unclear` value lets the model say so honestly, and those runs go to a person instead of entering the statistics as a confident label."
+   },
+   "traps": {
+    "A": "«other вместо unclear (other instead of unclear)»: тип сбоя есть в списке, просто по логу не видно какой; это не новая категория",
+    "B": "«примеры вместо честного значения (few-shot instead of an honest value)»: лог подходит под два типа, пример научит только угадывать одинаково",
+    "C": "«схема вместо смысла (schema compliance instead of semantics)»: значение и так из списка, `strict: true` не делает выбор верным"
+   },
+   "rule_ru": "Неоднозначный источник (ambiguous source) — отдельное значение `unclear` в `enum`, и такие записи идут человеку. `other` + строка-уточнение — для случаев вне списка (extensible categories). `strict: true` и примеры (few-shot) не дают модели честного ответа «по данным не определить».",
+   "trap": "«other вместо unclear (other instead of unclear)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use#why-strict-tool-use-matters-for-agents",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively",
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#eval-design-principles"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "В задании CI Claude классифицирует каждый упавший прогон тестов с помощью enum `failure_type`: `flaky`, `regression` или `infrastructure`. Дашборд, построенный на этих метках, определяет, какую команду поднимать по тревоге. Для некоторых прогонов свидетельства в логе одинаково хорошо подходят под два из этих типов; модель выбирает один, и примерно половина таких выборов оказывается неверной. Что команде следует изменить?",
+   "options_ru": {
+    "A": "Расширить enum значением `other` и строкой `failure_detail`, чтобы модель могла описать тип сбоя, который не охватывает текущий список.",
+    "B": "Добавить few-shot примеры таких прогонов, каждый с меткой одного типа, чтобы модель усвоила, какой из двух типов ей следует выбирать.",
+    "C": "Включить `strict: true` для инструмента классификации, чтобы каждое значение `failure_type` гарантированно бралось из списка, объявленного в схеме.",
+    "D": "Добавить в enum значение `unclear` и отправлять такие случаи инженеру, чтобы модель могла сообщить, что данные не дают однозначного ответа."
+   },
+   "why_ru": {
+    "A": "Значение `other` со строкой-уточнением (detail string) предназначено для случаев вне списка. Здесь сбой относится к одному из перечисленных типов, просто данные не показывают, к какому, поэтому `other` записало бы неоднозначный прогон в новую категорию.",
+    "B": "Лог одинаково подходит под два типа, поэтому никакой пример не может показать правильный выбор для следующего такого прогона. Примеры сделали бы догадку более последовательной, но не более верной.",
+    "C": "Модель и так возвращает значения из списка; ошибки — это неверный выбор, а не недопустимые значения. Строгий режим (strict mode) гарантирует, что вывод соответствует схеме, но не то, что выбранное значение истинно.",
+    "D": "Когда источник одинаково подходит под два значения, любой единственный выбор — догадка, отсюда и 50% ошибок. Значение `unclear` позволяет модели честно об этом сказать, и такие прогоны уходят к человеку, а не попадают в статистику как уверенная метка."
+   }
+  },
+  {
+   "id": "q0403",
+   "set": "v2",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O23",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 1,
+   "stem": "A document-intake schema has a `document_type` enum with the values `invoice`, `receipt`, `credit_note` and `other`, plus a `document_type_detail` string that is filled in only for `other`. What is the `other` value together with its detail string meant for?",
+   "options": {
+    "A": "For documents that fit two listed types equally well, so a reviewer can read in the detail string why no single type was chosen.",
+    "B": "For documents of a type that the list does not include, so the record names the new type and the list can be extended later.",
+    "C": "For scans that are unreadable or blank, so the detail string can record that the information about the type is missing.",
+    "D": "For documents where the model's confidence in a listed type is low, so the detail string can carry the second most likely type."
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "A document that fits two listed types is ambiguous, not outside the list. That case calls for a value such as `unclear` and human review; filing it under `other` would mix ambiguous documents with new document types.",
+    "B": "`other` plus a detail string is the pattern for extensible categories: the enum stays closed and consistent, an unlisted case is not forced into a wrong listed value, and the detail strings show which types to add next.",
+    "C": "An unreadable scan has no type information to report; that is missing information, which a nullable field represents. `other` would claim that a known but unlisted type was found.",
+    "D": "Low confidence in a listed type is a signal for routing the record to review, not a category. Putting the runner-up in the detail string turns a field for naming new types into a second guess."
+   },
+   "traps": {
+    "A": "«other вместо unclear (other instead of unclear)»: документ подходит под два типа из списка — это неоднозначность, а не новый тип",
+    "C": "«other вместо null (other instead of null)»: нечитаемый скан — это «данных нет», а не тип вне списка",
+    "D": "«решает другую проблему (solves a different problem)»: низкая уверенность — повод отправить на проверку, а не значение категории"
+   },
+   "rule_ru": "`other` + строка-уточнение (detail string) — для расширяемых категорий (extensible categories): документ вне списка получает `other`, а уточнение называет новый тип. Неоднозначное — `unclear`, отсутствующее — `null`, низкая уверенность — маршрут на проверку (review routing), а не значение `enum`.",
+   "trap": "«other вместо unclear (other instead of unclear)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "В схеме приёма документов есть enum `document_type` со значениями `invoice`, `receipt`, `credit_note` и `other`, а также строка `document_type_detail`, которая заполняется только для `other`. Для чего предназначено значение `other` вместе с его строкой-уточнением (detail string)?",
+   "options_ru": {
+    "A": "Для документов, которые одинаково хорошо подходят под два типа из списка, чтобы проверяющий мог прочитать в строке-уточнении, почему не выбран какой-то один тип.",
+    "B": "Для документов такого типа, которого нет в списке, чтобы запись называла новый тип, а список можно было позже расширить.",
+    "C": "Для нечитаемых или пустых сканов, чтобы в строке-уточнении можно было записать, что информации о типе нет.",
+    "D": "Для документов, в которых уверенность модели в типе из списка низкая, чтобы в строке-уточнении можно было указать второй по вероятности тип."
+   },
+   "why_ru": {
+    "A": "Документ, который подходит под два типа из списка, неоднозначен, а не находится вне списка. Для такого случая нужно значение вроде `unclear` и проверка человеком (human review); если записывать его в `other`, неоднозначные документы смешаются с новыми типами документов.",
+    "B": "`other` плюс строка-уточнение — паттерн для расширяемых категорий (extensible categories): enum остаётся закрытым и согласованным, случай вне списка не загоняется в неверное значение из списка, а строки-уточнения показывают, какие типы добавить следующими.",
+    "C": "У нечитаемого скана нет информации о типе, о которой можно было бы сообщить; это отсутствующая информация, и её выражает поле, допускающее null (nullable). Значение `other` утверждало бы, что найден известный, но не внесённый в список тип.",
+    "D": "Низкая уверенность в типе из списка — сигнал направить запись на проверку, а не категория. Если записывать в строку-уточнение второй по вероятности тип, поле для названий новых типов превратится во вторую догадку."
+   }
+  },
+  {
+   "id": "q0404",
+   "set": "v2",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.3",
+   "objective": "O23",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "decision",
+   "side": "prompt",
+   "difficulty": 2,
+   "stem": "A contract extraction schema already makes `end_date` nullable, but the field has no description. For contracts that print only a start date and \"a 12-month term\", the model calculates an end date and returns it. Legal wants only dates printed in the contract, and `null` otherwise. What is the most effective first step?",
+   "options": {
+    "A": "Explain in the `end_date` description that only a date written in the document counts, so the model knows when `null` is the right answer.",
+    "B": "Add a second model call that checks each `end_date` against the contract text, because an independent pass catches the calculated dates.",
+    "C": "Make `end_date` a required field again, so the model has to search the contract text harder for a printed end date.",
+    "D": "Reject in code any `end_date` equal to the start date plus the term, because such a match marks a date the model calculated."
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "The schema already allows `null`; what is missing is any statement of when `null` applies. The field description is the cheapest place to say that calculated dates do not count, which makes it the proportionate first step before any extra infrastructure.",
+    "B": "A verification call might catch calculated dates, but it adds a model call per contract before the simple fix has been tried: the field has no description at all. That is infrastructure ahead of the first step.",
+    "C": "A required field removes the honest `null` answer, so for a contract with no printed end date the model must supply one. That is exactly the behaviour legal wants to stop.",
+    "D": "The check cannot tell a printed end date from a calculated one: a contract that prints both the term and the matching end date would be rejected too. It filters by a coincidence, not by where the date came from."
+   },
+   "traps": {
+    "B": "«инфраструктура раньше первого шага (over-engineering before the first step)»: вторая модель на каждый договор, хотя у поля ещё нет описания",
+    "C": "«обязательное поле вместо nullable (required instead of nullable)»: без `null` модель обязана подставить дату — то самое поведение, от которого уходят",
+    "D": "«решает другую проблему (solves a different problem)»: совпадение «начало + срок» не отличает напечатанную дату от вычисленной"
+   },
+   "rule_ru": "Nullable-поле работает, только если модель знает, когда возвращать `null`. Первый шаг (first step) — описание поля (field description) с критерием: считается только напечатанное в документе, вычисленное — нет. Вторая модель до этого шага — лишняя инфраструктура (over-engineering).",
+   "trap": "«инфраструктура раньше первого шага (over-engineering before the first step)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#best-practices-for-tool-definitions",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#advanced-techniques"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Схема извлечения данных из договоров уже делает `end_date` допускающим null (nullable), но у поля нет описания. Для договоров, в которых напечатаны только дата начала и «срок 12 месяцев», модель вычисляет дату окончания и возвращает её. Юридическому отделу нужны только даты, напечатанные в договоре, а в остальных случаях — `null`. Какой первый шаг будет самым эффективным?",
+   "options_ru": {
+    "A": "Пояснить в описании `end_date`, что считается только дата, написанная в документе, чтобы модель знала, когда правильный ответ — `null`.",
+    "B": "Добавить второй вызов модели, который сверяет каждое `end_date` с текстом договора, потому что независимый проход выловит вычисленные даты.",
+    "C": "Снова сделать `end_date` обязательным полем, чтобы модели приходилось тщательнее искать в тексте договора напечатанную дату окончания.",
+    "D": "Отклонять в коде любое `end_date`, равное дате начала плюс срок, потому что такое совпадение выдаёт дату, вычисленную моделью."
+   },
+   "why_ru": {
+    "A": "Схема уже допускает `null`; не хватает какого-либо указания на то, когда `null` уместен. Описание поля (field description) — самое дешёвое место, чтобы сказать, что вычисленные даты не считаются, поэтому это соразмерный первый шаг до любой дополнительной инфраструктуры.",
+    "B": "Проверочный вызов, возможно, и выловит вычисленные даты, но он добавляет по вызову модели на каждый договор ещё до того, как опробовано простое исправление: у поля вообще нет описания. Это инфраструктура раньше первого шага.",
+    "C": "Обязательное поле убирает честный ответ `null`, поэтому для договора без напечатанной даты окончания модель должна будет её подставить. Именно от такого поведения юридический отдел и хочет избавиться.",
+    "D": "Проверка не отличает напечатанную дату окончания от вычисленной: договор, в котором напечатаны и срок, и соответствующая ему дата окончания, тоже был бы отклонён. Она отсеивает по совпадению, а не по тому, откуда взялась дата."
+   }
+  },
+  {
+   "id": "q0405",
+   "set": "v2",
+   "v": 1,
+   "domain": "D4",
+   "ts": "4.4",
+   "objective": "O23",
+   "scenario": "research",
+   "select": 1,
+   "kind": "decision",
+   "side": "other",
+   "difficulty": 2,
+   "stem": "A research pipeline extracts `sample_size` from paper abstracts into a nullable field and gets `null` for about 15% of them. A manual check confirms that these abstracts report no sample size. A teammate proposes retrying every `null` up to three times with the message \"sample_size is missing\". What should the team do?",
+   "options": {
+    "A": "Adopt the retries and attach the abstract and the failed output to each one, because fuller context helps the model correct its own output.",
+    "B": "Make `sample_size` a required field in the schema, so that every record carries a number and nothing has to be retried afterwards.",
+    "C": "Accept `null` as the valid result for these papers, because a retry cannot find a number that the source text simply does not report.",
+    "D": "Add few-shot examples of abstracts that word the sample size in unusual ways, so the model finds the numbers it currently misses."
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "A retry with the document, the failed output and the specific error is the right flow for format or structural errors. Here the number is absent from the source, so more context about the same abstract cannot produce it; pressure to answer only invites invented values.",
+    "B": "A required field forces a number into every record, including the 15% whose abstracts report none. That replaces an honest `null` with a fabricated value for each of those papers.",
+    "C": "The decisive fact is that the abstract does not report the value. Retries help when the information exists and the output was malformed; when it is absent, `null` is the correct extraction, and the number can only come from another source such as the full text.",
+    "D": "Examples help when the value is present but worded in an unfamiliar way. The check confirmed that these abstracts report no sample size, so there is nothing for the examples to help find."
+   },
+   "traps": {
+    "A": "«повтор при отсутствии данных (retry for absent information)»: повтор исправляет формат и структуру, а числа в аннотации нет",
+    "B": "«обязательное поле вместо nullable (required instead of nullable)»: обязательное поле заменит честный `null` выдуманным числом",
+    "D": "«решает другую проблему (solves a different problem)»: примеры помогают найти необычно записанное значение, а здесь его нет вовсе"
+   },
+   "rule_ru": "Повтор с текстом ошибки (retry with error feedback) исправляет формат и структуру, но не создаёт данных, которых нет в источнике (information absent from the source). Для отсутствующего значения `null` — правильный ответ: его принимают, а факт ищут в другом источнике.",
+   "trap": "«повтор при отсутствии данных (retry for absent information)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#use-examples-effectively"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Исследовательский конвейер извлекает `sample_size` из аннотаций статей в поле, допускающее null (nullable), и примерно для 15% из них получает `null`. Ручная проверка подтверждает, что в этих аннотациях размер выборки не указан. Коллега предлагает для каждого `null` делать до трёх повторных попыток (retry) с сообщением «sample_size отсутствует». Что следует сделать команде?",
+   "options_ru": {
+    "A": "Принять повторы и прикладывать к каждому из них аннотацию и неудачный вывод, потому что более полный контекст помогает модели исправить собственный вывод.",
+    "B": "Сделать `sample_size` обязательным полем в схеме, чтобы в каждой записи было число и потом ничего не приходилось повторять.",
+    "C": "Принять `null` как корректный результат для этих статей, потому что повтор не может найти число, которого в исходном тексте просто нет.",
+    "D": "Добавить few-shot примеры аннотаций, в которых размер выборки сформулирован необычно, чтобы модель находила числа, которые сейчас пропускает."
+   },
+   "why_ru": {
+    "A": "Повтор (retry) с документом, неудачным выводом и конкретной ошибкой — правильная схема для ошибок формата или структуры. Здесь числа нет в источнике, поэтому дополнительный контекст о той же аннотации не может его создать; давление с требованием ответа лишь подталкивает к выдуманным значениям.",
+    "B": "Обязательное поле заставляет поставить число в каждую запись, включая те 15%, в аннотациях которых его нет. Это заменяет честный `null` выдуманным значением для каждой из этих статей.",
+    "C": "Решающий факт — в аннотации этого значения нет. Повторы помогают, когда информация есть, а вывод был искажён (malformed); когда её нет, `null` — правильный результат извлечения, а число может прийти только из другого источника, например из полного текста.",
+    "D": "Примеры помогают, когда значение есть, но сформулировано непривычно. Проверка подтвердила, что в этих аннотациях размер выборки не указан, поэтому находить с помощью примеров нечего."
+   }
+  },
+  {
+   "id": "q0406",
+   "set": "v2",
+   "v": 1,
+   "domain": "D5",
+   "ts": "5.5",
+   "objective": "O27",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "decision",
+   "side": "other",
+   "difficulty": 2,
+   "stem": "A pipeline extracts 20 fields from 8,000 shipping documents a day, and the model reports a calibrated confidence score for each field. Two reviewers can check about 400 documents a day and currently review a random 5%. Most errors found later sit in fields that had low confidence scores. What should the team change?",
+   "options": {
+    "A": "Draw the random 5% separately from each document type, so the reviewers see an even share of every kind of shipping document.",
+    "B": "Queue the lowest-scoring fields for the reviewers, because their limited time should go to the values most likely to be wrong.",
+    "C": "Send the documents with the highest shipment value to the reviewers first, because a mistake in those documents costs the company most.",
+    "D": "Have the model re-check its own low-confidence fields and correct them, so fewer fields need the attention of a human reviewer."
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "Stratifying the draw spreads the checks evenly, but it still ignores the confidence scores, which the scenario says point at the errors. A stratified random sample is for measuring error rates in accepted output, not for choosing what the reviewers correct.",
+    "B": "The scenario states where the errors are: in low-confidence fields, and the scores are calibrated. Routing those fields to the reviewers spends the fixed capacity on the values most likely to be wrong instead of on a random 5%.",
+    "C": "Shipment value says how much an error would cost, not how likely one is. High-value documents with confident, correct fields would fill the queue while low-confidence fields elsewhere stay unchecked.",
+    "D": "A self-check by the same model is not an independent review, and its stated aim is to send fewer doubtful fields to people. The scenario calls for the opposite: pointing the reviewers at exactly those fields."
+   },
+   "traps": {
+    "A": "«выборка измеряет, а не отбирает (sampling measures, routing selects)»: стратифицированная выборка тоже случайна и на оценки уверенности не смотрит",
+    "C": "«severity вместо уверенности при маршрутизации (severity instead of calibrated confidence for routing)»: цена ошибки — не её вероятность",
+    "D": "«самопроверка автором (self-review bias)»: та же модель повторит свою ошибку, человек сомнительные поля так и не увидит"
+   },
+   "rule_ru": "Ограниченное время проверяющих (limited reviewer capacity) направляют по откалиброванной уверенности на уровне поля (field-level confidence): на проверку идут поля с низкой оценкой. Случайная выборка (random sampling) измеряет долю ошибок, но не отбирает сомнительное; цена ошибки (severity) — не её вероятность.",
+   "trap": "«severity вместо уверенности при маршрутизации (severity instead of calibrated confidence for routing)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#define-your-success-criteria",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation#evaluate-your-prompt",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#advanced-techniques",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#common-use-cases"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Конвейер извлекает 20 полей из 8000 транспортных документов в день, и модель выдаёт для каждого поля откалиброванную оценку уверенности (calibrated confidence score). Двое проверяющих могут проверить около 400 документов в день и сейчас просматривают случайные 5%. Большинство ошибок, найденных позже, приходится на поля с низкими оценками уверенности. Что команде следует изменить?",
+   "options_ru": {
+    "A": "Отбирать случайные 5% отдельно из каждого типа документов, чтобы проверяющие видели равную долю каждого вида транспортных документов.",
+    "B": "Ставить в очередь проверяющих поля с самыми низкими оценками, потому что их ограниченное время должно уходить на значения, которые вероятнее всего неверны.",
+    "C": "Отправлять проверяющим в первую очередь документы с самой высокой стоимостью груза, потому что ошибка в этих документах обходится компании дороже всего.",
+    "D": "Поручить модели перепроверять собственные поля с низкой уверенностью и исправлять их, чтобы меньше полей требовало внимания проверяющего-человека."
+   },
+   "why_ru": {
+    "A": "Стратификация отбора распределяет проверки равномерно, но по-прежнему не учитывает оценки уверенности, которые, как сказано в сценарии, указывают на ошибки. Стратифицированная случайная выборка (stratified random sample) нужна, чтобы измерять долю ошибок в принятом выводе, а не чтобы выбирать, что исправлять проверяющим.",
+    "B": "Сценарий прямо говорит, где ошибки: в полях с низкой уверенностью, а оценки откалиброваны. Если направлять эти поля проверяющим, фиксированный объём проверки уходит на значения, которые вероятнее всего неверны, а не на случайные 5%.",
+    "C": "Стоимость груза говорит о том, во что обойдётся ошибка, а не о том, насколько она вероятна. Дорогие документы с уверенными и верными полями заполнили бы очередь, а поля с низкой уверенностью в других документах остались бы непроверенными.",
+    "D": "Самопроверка (self-review) той же моделью — не независимая проверка, а её заявленная цель — отправлять людям меньше сомнительных полей. Сценарий требует обратного: направить проверяющих именно на эти поля."
+   }
+  },
+  {
+   "id": "q0407",
+   "set": "v2",
+   "v": 1,
+   "domain": "D5",
+   "ts": "5.5",
+   "objective": "O27",
+   "scenario": "research",
+   "select": 1,
+   "kind": "decision",
+   "side": "other",
+   "difficulty": 2,
+   "stem": "A research system extracts numeric findings from papers, and the model labels its confidence in each finding as `high`, `medium` or `low`. The team plans to add `high` findings to the database without human review. Nobody has yet checked how often `high` findings are actually correct. What should the team do before automating?",
+   "options": {
+    "A": "Tell the model in the prompt to use `high` only when it is at least 95% sure, so the label becomes reliable enough to act on directly.",
+    "B": "Automate `high` findings now and review them only if database users report errors, because real usage is the truest test of quality.",
+    "C": "Average the labels of all findings in a paper and automate papers that average `high`, because a paper-level score is steadier than single labels.",
+    "D": "Compare the labels with correct answers on a labelled validation set, because only measured accuracy shows whether `high` findings can skip review."
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "The label is the model's own estimate, and an instruction does not verify it: nobody would know whether `high` now means 95% or 70%. Only a comparison with known answers shows what the label is worth.",
+    "B": "This automates on an unmeasured label and leaves detection to users, after wrong numbers are already in the database. The check has to come before review is removed, not after complaints arrive.",
+    "C": "Averaging hides a doubtful finding among confident ones in the same paper, and the average is still built from unverified labels. The need is to validate the labels, not to coarsen them.",
+    "D": "Self-reported confidence is useful only once it is calibrated. On a labelled validation set the team sees how often `high` findings are right, and can automate exactly the cases where that accuracy meets the target."
+   },
+   "traps": {
+    "A": "«уверенность модели без калибровки (uncalibrated self-confidence)»: инструкция не проверяет самооценку — что значит `high`, по-прежнему неизвестно",
+    "B": "«автоматизация раньше проверки (automating before validating)»: ошибки найдут пользователи, когда числа уже в базе",
+    "C": "«общая цифра вместо сегмента (aggregate metric instead of segment)»: среднее по статье прячет сомнительную находку и построено на тех же непроверенных оценках"
+   },
+   "rule_ru": "Самооценка модели (self-reported confidence) — не мера точности, пока её не откалибровали (calibrate) на размеченном наборе (labeled validation set): смотрят, как часто модель права при каждой оценке, и убирают проверку человеком только там, где точность достигает цели.",
+   "trap": "«уверенность модели без калибровки (uncalibrated self-confidence)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#define-your-success-criteria",
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#eval-design-principles",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#run-your-evaluation",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation#evaluate-your-prompt",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#advanced-techniques"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Исследовательская система извлекает из статей числовые результаты, и модель помечает свою уверенность в каждом из них как `high`, `medium` или `low`. Команда планирует добавлять результаты с меткой `high` в базу данных без проверки человеком (human review). Никто ещё не проверял, как часто результаты с `high` действительно верны. Что команде следует сделать до автоматизации?",
+   "options_ru": {
+    "A": "Указать модели в промпте ставить `high`, только когда она уверена хотя бы на 95%, чтобы метка стала достаточно надёжной и по ней можно было действовать напрямую.",
+    "B": "Автоматизировать результаты с `high` уже сейчас и проверять их, только если пользователи базы сообщат об ошибках, потому что реальное использование — самая верная проверка качества.",
+    "C": "Усреднять метки всех результатов в статье и автоматизировать статьи со средним `high`, потому что оценка на уровне статьи устойчивее отдельных меток.",
+    "D": "Сравнить метки с правильными ответами на размеченном валидационном наборе (labeled validation set), потому что только измеренная точность показывает, можно ли результатам с `high` обходиться без проверки."
+   },
+   "why_ru": {
+    "A": "Метка — собственная оценка модели, и инструкция её не проверяет: никто не узнал бы, означает ли теперь `high` 95% или 70%. Только сравнение с известными ответами показывает, чего стоит метка.",
+    "B": "Это автоматизация на основе неизмеренной метки, а обнаружение ошибок остаётся пользователям — когда неверные числа уже в базе. Проверять нужно до того, как убирают проверку человеком, а не после того, как приходят жалобы.",
+    "C": "Усреднение прячет сомнительный результат среди уверенных в той же статье, а среднее всё равно строится из непроверенных меток. Метки нужно проверить, а не огрублять.",
+    "D": "Самооценка уверенности (self-reported confidence) полезна, только когда она откалибрована. На размеченном валидационном наборе команда видит, как часто результаты с `high` верны, и может автоматизировать именно те случаи, где эта точность достигает цели."
+   }
+  },
+  {
+   "id": "q0408",
+   "set": "v2",
+   "v": 1,
+   "domain": "D5",
+   "ts": "5.5",
+   "objective": "O27",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 1,
+   "stem": "An invoice pipeline accepts high-confidence extractions without review; people see only the low-confidence queue. The team now adds a weekly check in which reviewers verify a stratified random sample of the accepted extractions. What is this sample for?",
+   "options": {
+    "A": "To measure the real error rate in each segment of the accepted output and catch new error patterns, because no reviewer sees those items.",
+    "B": "To pick out the accepted extractions that are most likely to be wrong, because stratifying a sample steers it toward the most doubtful items.",
+    "C": "To replace the low-confidence review queue with a much smaller one, because a sample of accepted items covers the same risk more cheaply.",
+    "D": "To confirm overall accuracy with a single figure, because one aggregate rate is enough to judge the output for every supplier and field."
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "Accepted items are otherwise seen by nobody, so their error rate is unknown, and a new failure such as a changed layout read wrongly with high confidence would go unnoticed. Sampling every stratum measures that rate for each segment.",
+    "B": "Stratifying only sets how many items are drawn from each segment; inside a segment the draw is still random and does not know which items are doubtful. Selecting likely errors is the job of confidence-based routing, while the job of the sample is measurement.",
+    "C": "The sample measures the accepted output; the low-confidence queue corrects the items most likely to be wrong. They cover different risks, so one cannot stand in for the other.",
+    "D": "Stratifying exists to avoid relying on one aggregate number: it guarantees enough checks in each segment, such as each supplier or document type, so a weak segment is not hidden in the overall rate."
+   },
+   "traps": {
+    "B": "«выборка измеряет, а не отбирает (sampling measures, routing selects)»: стратификация задаёт доли сегментов, но внутри сегмента отбор случаен и не знает, какие записи сомнительны",
+    "C": "«решает другую проблему (solves a different problem)»: выборка измеряет принятое, очередь исправляет сомнительное — одно не заменяет другое",
+    "D": "«общая цифра вместо сегмента (aggregate metric instead of segment)»: стратификация нужна как раз затем, чтобы не судить по одной общей цифре"
+   },
+   "rule_ru": "Принятое без человека тоже проверяют: стратифицированная случайная выборка (stratified random sampling) из уверенных извлечений измеряет реальную долю ошибок по каждому сегменту и ловит новые виды ошибок (novel error patterns). Отбирать сомнительное — задача маршрутизации по уверенности, очередь проверки выборка не заменяет.",
+   "trap": "«выборка измеряет, а не отбирает (sampling measures, routing selects)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#eval-design-principles",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#establish-success-criteria",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation#deploy-your-prompt",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#advanced-techniques"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Конвейер обработки счетов принимает извлечения с высокой уверенностью без проверки; люди видят только очередь с низкой уверенностью. Теперь команда добавляет еженедельную проверку, в ходе которой проверяющие сверяют стратифицированную случайную выборку (stratified random sample) из принятых извлечений. Для чего нужна эта выборка?",
+   "options_ru": {
+    "A": "Чтобы измерять реальную долю ошибок в каждом сегменте принятого вывода и замечать новые виды ошибок, потому что эти записи не видит ни один проверяющий.",
+    "B": "Чтобы отбирать принятые извлечения, которые вероятнее всего неверны, потому что стратификация направляет выборку к самым сомнительным записям.",
+    "C": "Чтобы заменить очередь проверки записей с низкой уверенностью гораздо меньшей очередью, потому что выборка из принятых записей покрывает тот же риск дешевле.",
+    "D": "Чтобы подтвердить общую точность одной цифрой, потому что одного агрегированного показателя достаточно, чтобы судить о выводе по каждому поставщику и полю."
+   },
+   "why_ru": {
+    "A": "Иначе принятые записи не видит никто, поэтому доля ошибок в них неизвестна, и новый сбой — например, изменившийся макет, который читается неверно с высокой уверенностью, — остался бы незамеченным. Выборка из каждой страты измеряет эту долю для каждого сегмента.",
+    "B": "Стратификация лишь задаёт, сколько записей берётся из каждого сегмента; внутри сегмента отбор по-прежнему случаен и не знает, какие записи сомнительны. Отбирать вероятные ошибки — задача маршрутизации по уверенности (confidence-based routing), а задача выборки — измерение.",
+    "C": "Выборка измеряет принятый вывод; очередь низкой уверенности исправляет записи, которые вероятнее всего неверны. Они покрывают разные риски, поэтому одно не может заменить другое.",
+    "D": "Стратификация для того и нужна, чтобы не полагаться на одну агрегированную цифру: она гарантирует достаточно проверок в каждом сегменте, например по каждому поставщику или типу документа, чтобы слабый сегмент не спрятался в общем показателе."
+   }
+  },
+  {
+   "id": "q0409",
+   "set": "v2",
+   "v": 1,
+   "domain": "D5",
+   "ts": "5.5",
+   "objective": "O27",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "decision",
+   "side": "other",
+   "difficulty": 1,
+   "stem": "A claims pipeline reaches 96% field accuracy overall on a labelled set, above the 95% target, and management wants to drop human review for all documents. A breakdown by document type shows typed forms at 98% but handwritten forms, which are 8% of the volume, at 73%. What should the team do?",
+   "options": {
+    "A": "Drop review for all documents, because the overall accuracy of 96% is already above the 95% target that was agreed with management.",
+    "B": "Keep review for all documents until overall accuracy reaches 99%, because a higher overall figure will also cover the handwritten forms.",
+    "C": "Drop review only for document types that meet the target and keep it for handwritten forms, because the overall figure hides them.",
+    "D": "Drop review for all documents and check a random 1% every month, because a random sample will show any problems that remain."
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "The 96% is an average dominated by typed forms. Handwritten forms are at 73%, far below the target, so removing review for everything would let roughly one in four of their fields through wrong.",
+    "B": "Raising the bar on the overall number repeats the mistake: handwritten forms are only 8% of the volume, so the overall figure can rise while they stay weak. It also keeps reviewers on typed forms that already meet the target.",
+    "C": "The decision to remove review is made per segment. Typed forms meet the target and can be automated; handwritten forms do not, so reviewers stay there, which is also where limited review capacity does the most good.",
+    "D": "A known weak segment needs review now, not a monthly measurement. A simple random 1% would contain very few handwritten forms, so it would barely show the problem that the breakdown has already found."
+   },
+   "traps": {
+    "A": "«общая цифра вместо сегмента (aggregate metric instead of segment)»: 96% — среднее, в котором рукописные формы с 73% не видны",
+    "B": "«планка повыше вместо разбивки (higher overall bar instead of segmenting)»: общая цифра может вырасти, а слабый сегмент останется слабым",
+    "D": "«выборка измеряет, а не отбирает (sampling measures, routing selects)»: слабый сегмент уже найден — ему нужна проверка, а в случайном 1% рукописных форм почти нет"
+   },
+   "rule_ru": "Общая точность (aggregate accuracy) может скрывать слабый сегмент. Прежде чем убирать проверку человеком, точность смотрят по типу документа и по полю (by document type and field) и автоматизируют только сегменты, достигшие цели; слабый сегмент остаётся на проверке.",
+   "trap": "«общая цифра вместо сегмента (aggregate metric instead of segment)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#define-your-success-criteria",
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#eval-design-principles",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#establish-success-criteria",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation#deploy-your-prompt"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Конвейер обработки заявлений на выплату достигает на размеченном наборе (labeled set) общей точности по полям 96% — выше цели в 95%, — и руководство хочет отказаться от проверки человеком для всех документов. Разбивка по типам документов показывает 98% у печатных форм, но 73% у рукописных, которые составляют 8% объёма. Что следует сделать команде?",
+   "options_ru": {
+    "A": "Отказаться от проверки для всех документов, потому что общая точность 96% уже выше цели в 95%, согласованной с руководством.",
+    "B": "Сохранять проверку для всех документов, пока общая точность не достигнет 99%, потому что более высокая общая цифра охватит и рукописные формы.",
+    "C": "Отказаться от проверки только для типов документов, достигающих цели, и сохранить её для рукописных форм, потому что общая цифра их скрывает.",
+    "D": "Отказаться от проверки для всех документов и ежемесячно проверять случайный 1%, потому что случайная выборка покажет любые оставшиеся проблемы."
+   },
+   "why_ru": {
+    "A": "96% — среднее, в котором преобладают печатные формы. У рукописных форм 73%, намного ниже цели, поэтому отказ от проверки для всех документов пропускал бы с ошибкой примерно каждое четвёртое их поле.",
+    "B": "Поднять планку для общей цифры — значит повторить ошибку: рукописные формы составляют лишь 8% объёма, поэтому общая цифра может вырасти, а они останутся слабыми. К тому же проверяющие останутся на печатных формах, которые уже достигают цели.",
+    "C": "Решение убрать проверку принимают по каждому сегменту отдельно. Печатные формы достигают цели, и их можно автоматизировать; рукописные — нет, поэтому проверяющие остаются на них, и именно там ограниченные возможности проверки приносят больше всего пользы.",
+    "D": "Известному слабому сегменту нужна проверка сейчас, а не ежемесячное измерение. В простом случайном 1% было бы очень мало рукописных форм, поэтому он едва ли показал бы проблему, которую разбивка уже нашла."
+   }
+  },
+  {
+   "id": "q0410",
+   "set": "v2",
+   "v": 1,
+   "domain": "D5",
+   "ts": "5.5",
+   "objective": "O27",
+   "scenario": "support",
+   "select": 1,
+   "kind": "decision",
+   "side": "other",
+   "difficulty": 2,
+   "stem": "A support pipeline extracts `purchase_date` for warranty claims from two attachments: the receipt and the retailer's order confirmation. In some claims the two documents state different dates, and either could be the correct one. The model returns one of them with confidence 0.97, above the calibrated review threshold of 0.90, and the claim is decided automatically. What should change?",
+   "options": {
+    "A": "Raise the review threshold for `purchase_date` from 0.90 to 0.95, so fewer confident picks are accepted without a reviewer.",
+    "B": "Add a prompt rule to take the date from the receipt in each such claim, because a fixed source makes the output fully consistent.",
+    "C": "Retry the extraction with the message \"dates disagree\", because feedback about a specific error lets the model correct its output.",
+    "D": "Hand such claims to a person when the two documents disagree, because a confident pick between them is still a guess."
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "The conflicting picks score 0.97, so a 0.95 threshold still accepts them while sending more correct picks to review. A confidence score does not show that the two documents disagree; the disagreement itself has to trigger review.",
+    "B": "Either date could be the correct one, so a fixed rule would be wrong in part of the cases and would hide the conflict from everyone. Deciding which document to trust here needs a person.",
+    "C": "A retry re-reads the same two documents, and they still disagree. Error feedback fixes malformed or inconsistent output; it cannot resolve a contradiction that sits in the source documents.",
+    "D": "Contradictory source documents are a routing signal of their own, independent of the confidence score. The pipeline should detect the disagreement and hand the claim to a reviewer instead of letting a confident guess decide it."
+   },
+   "traps": {
+    "A": "«уверенность вместо противоречия в источнике (confidence instead of source conflict)»: на таких заявках модель уверена, порог их не отделит",
+    "B": "«позиционное правило вместо человека (positional rule instead of review)»: верной может быть любая из дат, правило спрячет конфликт",
+    "C": "«повтор без изменений (retry without change)»: источники те же и по-прежнему расходятся"
+   },
+   "rule_ru": "Противоречивые источники (contradictory source documents) идут к человеку при любой уверенности модели: из двух указанных значений она выбирает уверенно, но наугад. Порог уверенности (confidence threshold), правило «брать из такого-то документа» и повтор (retry) противоречие не разрешают.",
+   "trap": "«уверенность вместо противоречия в источнике (confidence instead of source conflict)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#eval-design-principles",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation#evaluate-your-prompt",
+    "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations#basic-hallucination-minimization-strategies",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls#handling-errors-with-is-error"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Конвейер поддержки извлекает `purchase_date` для заявок по гарантии из двух вложений: чека и подтверждения заказа от продавца. В некоторых заявках два документа указывают разные даты, и правильной может быть любая из них. Модель возвращает одну из дат с уверенностью 0,97 — выше откалиброванного порога проверки 0,90, — и решение по заявке принимается автоматически. Что следует изменить?",
+   "options_ru": {
+    "A": "Поднять порог проверки для `purchase_date` с 0,90 до 0,95, чтобы без проверяющего принималось меньше уверенных выборов.",
+    "B": "Добавить в промпт правило в каждой такой заявке брать дату из чека, потому что фиксированный источник делает вывод полностью последовательным.",
+    "C": "Повторить извлечение с сообщением «даты расходятся», потому что обратная связь о конкретной ошибке позволяет модели исправить вывод.",
+    "D": "Передавать такие заявки человеку, когда два документа расходятся, потому что уверенный выбор между ними — всё равно догадка."
+   },
+   "why_ru": {
+    "A": "Выбор между расходящимися датами получает 0,97, поэтому порог 0,95 по-прежнему его пропускает и при этом отправляет на проверку больше верных выборов. Оценка уверенности не показывает, что два документа расходятся; проверку должно запускать само расхождение.",
+    "B": "Правильной может быть любая из дат, поэтому фиксированное правило ошибалось бы в части случаев и скрыло бы конфликт от всех. Чтобы решить, какому документу здесь верить, нужен человек.",
+    "C": "Повтор заново читает те же два документа, а они по-прежнему расходятся. Обратная связь об ошибке исправляет искажённый или несогласованный вывод; противоречие, заложенное в самих исходных документах, она разрешить не может.",
+    "D": "Противоречивые исходные документы (contradictory source documents) — самостоятельный сигнал для маршрутизации, не зависящий от оценки уверенности. Конвейер должен обнаруживать расхождение и передавать заявку проверяющему, а не позволять уверенной догадке решить её исход."
+   }
+  },
+  {
+   "id": "q0411",
+   "set": "v2",
+   "v": 1,
+   "domain": "D5",
+   "ts": "5.5",
+   "objective": "O27",
+   "scenario": "extraction",
+   "select": 1,
+   "kind": "decision",
+   "side": "other",
+   "difficulty": 2,
+   "stem": "An insurance pipeline extracts 40 fields per policy application, with a calibrated confidence score for each field. When any field falls below its threshold, the whole application goes to a reviewer, who re-checks all 40 fields. The review queue now has a five-day backlog, and hiring more reviewers is not possible. What should the team change?",
+   "options": {
+    "A": "Lower each field's threshold until the queue clears, so the reviewers can keep up with the daily volume of flagged applications.",
+    "B": "Show reviewers only the fields below their thresholds and accept the rest, because review time belongs on the doubtful values.",
+    "C": "Review the flagged applications with the largest insured sums first, because errors in those policies are the most expensive ones.",
+    "D": "Review a random half of the flagged applications each day, so the queue keeps moving and no application type is favoured."
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "The thresholds were calibrated to the accuracy target; lowering them to empty the queue accepts fields that are known to be doubtful. That clears the backlog by giving up the accuracy the review exists to protect.",
+    "B": "The scores are per field, but the routing is per document: reviewers re-check 39 confident fields to reach one doubtful value. Routing at field level keeps every doubtful value under review and removes most of the workload.",
+    "C": "The insured sum orders the queue by the cost of an error, not by its likelihood, and the backlog stays the same size. Reviewers would still re-check 40 fields on every application they open.",
+    "D": "Half of the flagged applications, each with at least one doubtful field, would pass with no review at all. Random selection is for measuring error rates, not for deciding which doubtful items to skip."
+   },
+   "traps": {
+    "A": "«порог под очередь вместо калибровки (threshold tuned to the queue, not calibrated)»: очередь исчезнет вместе с точностью, ради которой нужна проверка",
+    "C": "«severity вместо уверенности при маршрутизации (severity instead of calibrated confidence for routing)»: сумма меняет порядок очереди, а не её размер, и не вероятность ошибки",
+    "D": "«выборка измеряет, а не отбирает (sampling measures, routing selects)»: половина заявок с сомнительным полем пройдёт без проверки"
+   },
+   "rule_ru": "Уверенность на уровне поля (field-level confidence) должна и маршрутизировать по полям: человеку показывают только поля ниже откалиброванного порога, остальное принимается. Так ограниченное время проверяющих (reviewer capacity) уходит на сомнительные значения, а не на перепроверку всего документа.",
+   "trap": "«порог под очередь вместо калибровки (threshold tuned to the queue, not calibrated)»",
+   "sources": [
+    "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests#define-your-success-criteria",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/content-moderation#evaluate-your-prompt",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs#common-use-cases",
+    "https://platform.claude.com/docs/en/about-claude/use-case-guides/ticket-routing#establish-success-criteria"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Страховой конвейер извлекает 40 полей из каждого заявления на полис, с откалиброванной оценкой уверенности для каждого поля. Когда любое поле опускается ниже своего порога, всё заявление уходит проверяющему, который перепроверяет все 40 полей. Сейчас в очереди на проверку накопилось работы на пять дней, а нанять ещё проверяющих невозможно. Что команде следует изменить?",
+   "options_ru": {
+    "A": "Снижать порог каждого поля, пока очередь не опустеет, чтобы проверяющие успевали за ежедневным объёмом помеченных заявлений.",
+    "B": "Показывать проверяющим только поля ниже их порогов, а остальные принимать, потому что время проверки должно уходить на сомнительные значения.",
+    "C": "В первую очередь проверять помеченные заявления с самыми большими страховыми суммами, потому что ошибки в этих полисах самые дорогие.",
+    "D": "Каждый день проверять случайную половину помеченных заявлений, чтобы очередь продолжала двигаться и ни одному типу заявлений не отдавалось предпочтения."
+   },
+   "why_ru": {
+    "A": "Пороги откалиброваны под целевую точность; если снижать их, чтобы опустошить очередь, будут приниматься заведомо сомнительные поля. Так завал разбирают ценой отказа от той точности, которую проверка и призвана защищать.",
+    "B": "Оценки ставятся по полям, а маршрутизация идёт по документам: проверяющие перепроверяют 39 уверенных полей, чтобы добраться до одного сомнительного значения. Маршрутизация на уровне полей (field-level routing) оставляет на проверке каждое сомнительное значение и снимает большую часть нагрузки.",
+    "C": "Страховая сумма упорядочивает очередь по цене ошибки, а не по её вероятности, и объём завала остаётся прежним. Проверяющие по-прежнему перепроверяли бы 40 полей в каждом заявлении, которое открывают.",
+    "D": "Половина помеченных заявлений, в каждом из которых есть хотя бы одно сомнительное поле, прошла бы вообще без проверки. Случайный отбор нужен для измерения доли ошибок, а не для решения, какие сомнительные записи пропустить."
+   }
+  },
+  {
+   "id": "q0412",
+   "set": "v2",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O16",
+   "scenario": "codegen",
+   "select": 1,
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "Your team's project CLAUDE.md says \"Run `tsc --noEmit` after editing a TypeScript file.\" Claude does so in most sessions but skips it during long refactors, and type errors pile up unnoticed until CI. The team now requires the type check to run after every file edit, without exception. What should the team do?",
+   "options": {
+    "A": "Rewrite the CLAUDE.md line in capitals and mark it IMPORTANT, because stronger wording keeps the rule in view during long refactoring sessions.",
+    "B": "Run the type check from a `PreToolUse` hook on `Edit|Write` calls, because a hook that fires on each edit call cannot be skipped.",
+    "C": "Add a `PostToolUse` hook with the matcher `Edit|Write` that runs `tsc`, because Claude Code itself executes such hooks after each edit.",
+    "D": "Add `Bash(npx tsc --noEmit)` to `permissions.allow`, because a pre-approved command runs without a prompt after each file edit."
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "Emphasis changes how the instruction reads, not who executes it. CLAUDE.md is context that the model weighs, so compliance stays probabilistic; a rule that cannot have exceptions belongs in a hook.",
+    "B": "`PreToolUse` runs before the tool call executes, so the file on disk does not yet contain the edit and the type check would test the old code. That event is for blocking or validating a call, not for checking its result.",
+    "C": "A requirement of \"after every edit, without exception\" needs a mechanism that does not depend on the model. Claude Code runs a `PostToolUse` hook after each successful `Edit` or `Write`, whether or not Claude remembers the rule.",
+    "D": "An allow rule only removes the permission prompt when Claude decides to run the command; it does not make anything run. Whether the type check happens after an edit would still be the model's choice."
+   },
+   "traps": {
+    "A": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: заглавные буквы не меняют того, что строку исполняет модель, а не Claude Code",
+    "B": "«верный приём не на той стадии (right technique, wrong stage)»: до правки на диске ещё старый код, проверять нечего",
+    "D": "«решает другую проблему (solves a different problem)»: правило allow снимает запрос разрешения, но команду не запускает"
+   },
+   "rule_ru": "Шаг, который обязан выполняться после каждой правки файла без исключений (типы, линтер, форматтер, тесты), ставят в хук `PostToolUse` с matcher `Edit|Write`: его запускает Claude Code, а не модель (deterministic enforcement). Строка в CLAUDE.md, даже с IMPORTANT, — инструкция, которой модель следует не всегда (probabilistic compliance).",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "sources": [
+    "https://code.claude.com/docs/en/best-practices#enforce-steps-with-hooks",
+    "https://code.claude.com/docs/en/best-practices#enforce-the-rules-that-cant-have-exceptions",
+    "https://code.claude.com/docs/en/best-practices#keep-claude-md-short",
+    "https://code.claude.com/docs/en/hooks-guide#auto-format-code-after-edits",
+    "https://code.claude.com/docs/en/hooks#posttooluse",
+    "https://code.claude.com/docs/en/hooks#hook-lifecycle",
+    "https://code.claude.com/docs/en/permissions#manage-permissions"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "В проектном CLAUDE.md вашей команды написано: «Запускай `tsc --noEmit` после правки файла TypeScript». Claude делает это в большинстве сессий, но пропускает во время долгих рефакторингов, и ошибки типов незаметно копятся до CI. Теперь команда требует, чтобы проверка типов запускалась после каждой правки файла, без исключений. Что команде следует сделать?",
+   "options_ru": {
+    "A": "Переписать строку в CLAUDE.md заглавными буквами и пометить её IMPORTANT, потому что более сильная формулировка удерживает правило в поле зрения во время долгих сессий рефакторинга.",
+    "B": "Запускать проверку типов из хука `PreToolUse` на вызовы `Edit|Write`, потому что хук, срабатывающий на каждый вызов правки, нельзя пропустить.",
+    "C": "Добавить хук `PostToolUse` с matcher `Edit|Write`, который запускает `tsc`, потому что такие хуки после каждой правки выполняет сам Claude Code.",
+    "D": "Добавить `Bash(npx tsc --noEmit)` в `permissions.allow`, потому что заранее разрешённая команда выполняется без запроса разрешения после каждой правки файла."
+   },
+   "why_ru": {
+    "A": "Акцент меняет то, как звучит инструкция, а не то, кто её исполняет. CLAUDE.md — контекст, который модель взвешивает, поэтому выполнение остаётся вероятностным (probabilistic compliance); правилу, у которого не может быть исключений, место в хуке.",
+    "B": "`PreToolUse` срабатывает до выполнения вызова инструмента, поэтому в файле на диске правки ещё нет и проверка типов проверяла бы старый код. Это событие — для блокировки или валидации вызова, а не для проверки его результата.",
+    "C": "Требованию «после каждой правки, без исключений» нужен механизм, который не зависит от модели (deterministic enforcement). Claude Code запускает хук `PostToolUse` после каждого успешного `Edit` или `Write` — независимо от того, помнит ли Claude это правило.",
+    "D": "Правило allow лишь убирает запрос разрешения, когда Claude решает выполнить команду; само оно ничего не запускает. Будет ли проверка типов выполнена после правки, по-прежнему решала бы модель."
+   }
+  },
+  {
+   "id": "q0413",
+   "set": "v2",
+   "v": 1,
+   "domain": "D3",
+   "ts": "1.5",
+   "objective": "O16",
+   "scenario": "codegen",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 1,
+   "stem": "A team's `.claude/settings.json` defines a `PostToolUse` hook with the matcher `Edit|Write`; its command runs ESLint on the edited file and reports any violations back to Claude. At what point in a session does Claude Code run this hook?",
+   "options": {
+    "A": "Right after each successful `Edit` or `Write` tool call, so the linter sees the file exactly as Claude has just changed it.",
+    "B": "Just before one of Claude's file-editing tools executes, so the linter can inspect the planned change and stop it.",
+    "C": "Just before each tool call of any kind, so the linter can check the project before Claude reads, edits or runs anything.",
+    "D": "After each tool call of any kind, so the linter also runs when Claude has only read a file or run a command."
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "`PostToolUse` fires immediately after a tool call succeeds, and the matcher `Edit|Write` limits it to those two tools. The edit is already on disk, which is why this event suits formatters, linters and tests.",
+    "B": "Running before the call is what `PreToolUse` does; that event can block a call. A `PostToolUse` hook runs when the tool has already executed, so it cannot stop or undo the edit.",
+    "C": "Running before a tool call is what `PreToolUse` does, and a hook covers every tool only when its matcher is `*`, empty or left out. This hook is `PostToolUse` with the matcher `Edit|Write`, so it runs after the call and only for those two tools.",
+    "D": "Without a matcher the hook would run after every tool call. The matcher `Edit|Write` filters by tool name, so `Read` and `Bash` calls do not trigger it."
+   },
+   "traps": {
+    "B": "«верный приём не на той стадии (right technique, wrong stage)»: до вызова срабатывает `PreToolUse`, а не `PostToolUse`",
+    "C": "«верный приём не на той стадии (right technique, wrong stage)»: до вызова срабатывает `PreToolUse`; к тому же matcher оставляет только `Edit` и `Write`, а не все инструменты",
+    "D": "«не та область действия (wrong scope)»: matcher `Edit|Write` оставляет только правки файлов, а не все инструменты"
+   },
+   "rule_ru": "`PostToolUse` срабатывает сразу после успешного вызова инструмента (after a tool call succeeds), matcher `Edit|Write` оставляет только правки файлов: правка уже на диске, поэтому здесь запускают форматтер, линтер, тесты. До вызова работает `PreToolUse` (может заблокировать); без matcher хук срабатывал бы после вызова любого инструмента.",
+   "trap": "«верный приём не на той стадии (right technique, wrong stage)»",
+   "sources": [
+    "https://code.claude.com/docs/en/hooks#posttooluse",
+    "https://code.claude.com/docs/en/hooks#hook-lifecycle",
+    "https://code.claude.com/docs/en/hooks#matcher-patterns",
+    "https://code.claude.com/docs/en/hooks-guide#filter-hooks-with-matchers",
+    "https://code.claude.com/docs/en/hooks-guide#how-hooks-work"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "В `.claude/settings.json` команды определён хук `PostToolUse` с matcher `Edit|Write`; его команда запускает ESLint для отредактированного файла и сообщает Claude обо всех найденных нарушениях. В какой момент сессии Claude Code запускает этот хук?",
+   "options_ru": {
+    "A": "Сразу после каждого успешного вызова инструмента `Edit` или `Write`, так что линтер видит файл ровно таким, каким Claude его только что изменил.",
+    "B": "Непосредственно перед выполнением одного из инструментов Claude для правки файлов, чтобы линтер мог изучить запланированное изменение и остановить его.",
+    "C": "Непосредственно перед каждым вызовом любого инструмента, чтобы линтер мог проверить проект до того, как Claude что-либо прочитает, отредактирует или запустит.",
+    "D": "После каждого вызова любого инструмента, так что линтер запускается и тогда, когда Claude только прочитал файл или выполнил команду."
+   },
+   "why_ru": {
+    "A": "`PostToolUse` срабатывает сразу после успешного вызова инструмента, а matcher `Edit|Write` ограничивает его этими двумя инструментами. Правка уже на диске, поэтому это событие подходит для форматтеров, линтеров и тестов.",
+    "B": "Запуск до вызова — это то, что делает `PreToolUse`; это событие может заблокировать вызов. Хук `PostToolUse` выполняется, когда инструмент уже отработал, поэтому он не может ни остановить, ни отменить правку.",
+    "C": "Запуск до вызова инструмента — это то, что делает `PreToolUse`, а на все инструменты хук распространяется, только если его matcher — `*`, пустой или не указан. Этот хук — `PostToolUse` с matcher `Edit|Write`, поэтому он срабатывает после вызова и только для этих двух инструментов.",
+    "D": "Без matcher хук срабатывал бы после каждого вызова инструмента. Matcher `Edit|Write` фильтрует по имени инструмента, поэтому вызовы `Read` и `Bash` его не запускают."
+   }
+  },
+  {
+   "id": "q0414",
+   "set": "v2",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O16",
+   "scenario": "devprod",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 1,
+   "stem": "A tech lead wrote a `PostToolUse` hook that formats every file Claude edits. It works in her sessions, but a developer who has just cloned the repository gets unformatted edits: the hook is defined in the lead's `~/.claude/settings.json`. Where should the hook be defined?",
+   "options": {
+    "A": "In `.claude/settings.local.json` in the project, because settings files in the project's `.claude/` folder come along with every clone.",
+    "B": "In the project `CLAUDE.md`, as a line about running the formatter, because that file is shared with the team through version control.",
+    "C": "In `~/.claude/settings.json` on each developer's machine, because user settings apply to all the projects that a developer opens.",
+    "D": "In `.claude/settings.json` at the project root, committed with the code, because that file reaches everyone who clones the repository."
+   },
+   "key": [
+    "D"
+   ],
+   "why": {
+    "A": "`.claude/settings.local.json` is the personal file for one project and stays out of git (Claude Code excludes it when it creates the file), so a clone does not contain it and the new developer would not get the hook. It has the same sharing problem as the user-level file.",
+    "B": "CLAUDE.md is shared, but a line in it is an instruction that the model may or may not follow, not a hook. The team would lose the guarantee that every edited file is formatted.",
+    "C": "User settings affect only that user and are not shared through version control. Every developer would have to copy the hook by hand, and the next new teammate would hit the same gap.",
+    "D": "A hook in the project's `.claude/settings.json` can be committed, so it applies to everyone who works in the repository, including a developer who has just cloned it. A user-level file stays on one person's machine."
+   },
+   "traps": {
+    "A": "«личное вместо общего (personal instead of shared)»: `.claude/settings.local.json` не коммитится — в клоне коллеги хука не будет",
+    "B": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: файл общий, но строка в нём — инструкция, а не хук",
+    "C": "«не та область действия (wrong scope)»: пользовательские настройки не приходят с репозиторием, каждый копирует вручную"
+   },
+   "rule_ru": "Хук для всей команды кладут в проектный `.claude/settings.json` и коммитят (project scope, shared via version control): он приходит каждому вместе с репозиторием. `~/.claude/settings.json` и `.claude/settings.local.json` — личные (user / local scope), а строка в CLAUDE.md — инструкция, а не хук.",
+   "trap": "«личное вместо общего (personal instead of shared)»",
+   "sources": [
+    "https://code.claude.com/docs/en/hooks-guide#configure-hook-location",
+    "https://code.claude.com/docs/en/hooks#hook-locations",
+    "https://code.claude.com/docs/en/settings#settings-files-and-who-they-affect",
+    "https://code.claude.com/docs/en/settings#share-settings-with-your-team",
+    "https://code.claude.com/docs/en/best-practices#choose-who-a-rule-applies-to"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Техлид написала хук `PostToolUse`, который форматирует каждый файл, редактируемый Claude. В её сессиях он работает, но у разработчика, который только что клонировал репозиторий, правки остаются неотформатированными: хук определён в `~/.claude/settings.json` техлида. Где следует определить хук?",
+   "options_ru": {
+    "A": "В `.claude/settings.local.json` в проекте, потому что файлы настроек в папке `.claude/` проекта попадают в каждый клон.",
+    "B": "В проектном `CLAUDE.md`, в виде строки о запуске форматтера, потому что этот файл передаётся команде через систему контроля версий.",
+    "C": "В `~/.claude/settings.json` на машине каждого разработчика, потому что пользовательские настройки действуют во всех проектах, которые открывает разработчик.",
+    "D": "В `.claude/settings.json` в корне проекта, закоммитив его вместе с кодом, потому что этот файл получает каждый, кто клонирует репозиторий."
+   },
+   "why_ru": {
+    "A": "`.claude/settings.local.json` — личный файл для одного проекта, и в git он не попадает (Claude Code исключает его, когда создаёт этот файл), поэтому в клоне его нет и новый разработчик хук не получит. У него та же проблема с общим доступом, что и у пользовательского файла.",
+    "B": "CLAUDE.md общий, но строка в нём — не хук, а инструкция, которой модель может следовать, а может и нет. Команда лишилась бы гарантии, что каждый отредактированный файл будет отформатирован.",
+    "C": "Пользовательские настройки действуют только для этого пользователя и не передаются через систему контроля версий. Каждому разработчику пришлось бы копировать хук вручную, и следующий новый коллега столкнулся бы с тем же пробелом.",
+    "D": "Хук в проектном `.claude/settings.json` можно закоммитить, поэтому он действует для всех, кто работает в репозитории, включая разработчика, который только что его клонировал. Пользовательский файл остаётся на машине одного человека."
+   }
+  },
+  {
+   "id": "q0415",
+   "set": "v2",
+   "v": 1,
+   "domain": "D3",
+   "ts": "1.5",
+   "objective": "O16",
+   "scenario": "codegen",
+   "select": 1,
+   "kind": "fact",
+   "difficulty": 1,
+   "stem": "Files under `src/generated/` are produced by a code generator, and any manual change to them breaks the build. The team needs Claude Code's edits to these files to be stopped before they are written, every time. What should the team configure?",
+   "options": {
+    "A": "A `PostToolUse` hook for `Edit|Write` that inspects the file path, because it fires on each such edit and can reject the change.",
+    "B": "A `PreToolUse` hook on `Edit|Write` that checks the file path, because it runs before the tool call and can block it.",
+    "C": "A CLAUDE.md line saying that `src/generated/` must not be edited, because project memory is loaded at the start of each session.",
+    "D": "A reviewer subagent that inspects each diff for changes under `src/generated/`, because a separate agent catches what the main one misses."
+   },
+   "key": [
+    "B"
+   ],
+   "why": {
+    "A": "`PostToolUse` fires after the tool has run, so the generated file is already modified when the hook sees it; the hook can report the problem to Claude but cannot undo the write. The requirement is to stop the edit before it is written.",
+    "B": "`PreToolUse` fires before a tool call executes and can block it, so the file stays untouched and Claude is told why. Claude Code runs the hook on every matching call, so the rule holds every time.",
+    "C": "CLAUDE.md is context that Claude reads and usually follows, not enforced configuration. \"Every time\" needs a mechanism that does not depend on the model's choice.",
+    "D": "A reviewer subagent looks at changes after they are made, and whether it is invoked and what it flags is again up to a model. It may detect a bad edit; it does not prevent one."
+   },
+   "traps": {
+    "A": "«верный приём не на той стадии (right technique, wrong stage)»: `PostToolUse` срабатывает после записи — файл уже изменён",
+    "C": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: CLAUDE.md — контекст, а не запрет",
+    "D": "«соседний механизм (neighbouring feature)»: субагент смотрит на изменения после записи, и вызывать ли его — решает модель"
+   },
+   "rule_ru": "Не допустить действие — `PreToolUse`: хук срабатывает до вызова инструмента и может его заблокировать (block before execution). `PostToolUse` срабатывает после — файл уже изменён, хук может только сообщить; он для проверки результата (формат, линтер, тесты), а не для запрета.",
+   "trap": "«верный приём не на той стадии (right technique, wrong stage)»",
+   "sources": [
+    "https://code.claude.com/docs/en/hooks-guide#block-edits-to-protected-files",
+    "https://code.claude.com/docs/en/hooks-guide#limitations",
+    "https://code.claude.com/docs/en/hooks#pretooluse",
+    "https://code.claude.com/docs/en/hooks#posttooluse",
+    "https://code.claude.com/docs/en/hooks#hook-lifecycle",
+    "https://code.claude.com/docs/en/memory#claude-md-files",
+    "https://code.claude.com/docs/en/sub-agents#understand-automatic-delegation"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Файлы в `src/generated/` создаёт генератор кода, и любое ручное изменение в них ломает сборку. Команде нужно, чтобы правки Claude Code в этих файлах останавливались до того, как будут записаны, — каждый раз. Что команде следует настроить?",
+   "options_ru": {
+    "A": "Хук `PostToolUse` для `Edit|Write`, который анализирует путь к файлу, потому что он срабатывает на каждую такую правку и может отклонить изменение.",
+    "B": "Хук `PreToolUse` на `Edit|Write`, который проверяет путь к файлу, потому что он выполняется до вызова инструмента и может его заблокировать.",
+    "C": "Строку в CLAUDE.md о том, что `src/generated/` редактировать нельзя, потому что память проекта (project memory) загружается в начале каждой сессии.",
+    "D": "Субагента-ревьюера, который проверяет каждый diff на изменения в `src/generated/`, потому что отдельный агент ловит то, что пропускает основной."
+   },
+   "why_ru": {
+    "A": "`PostToolUse` срабатывает после того, как инструмент отработал, поэтому к моменту, когда хук видит сгенерированный файл, тот уже изменён; хук может сообщить Claude о проблеме, но не может отменить запись. А требуется остановить правку до того, как она записана.",
+    "B": "`PreToolUse` срабатывает до выполнения вызова инструмента и может его заблокировать, поэтому файл остаётся нетронутым, а Claude сообщается причина. Claude Code запускает хук на каждый подходящий вызов, поэтому правило соблюдается каждый раз.",
+    "C": "CLAUDE.md — это контекст, который Claude читает и обычно соблюдает, а не принудительно применяемая конфигурация (enforced configuration). Для «каждый раз» нужен механизм, который не зависит от выбора модели.",
+    "D": "Субагент-ревьюер смотрит на изменения после того, как они сделаны, а будет ли он вызван и что отметит — опять решает модель. Он может обнаружить плохую правку, но не предотвращает её."
+   }
+  },
+  {
+   "id": "q0416",
+   "set": "v2",
+   "v": 1,
+   "domain": "D3",
+   "ts": "3.1",
+   "objective": "O16",
+   "scenario": "codegen",
+   "select": 1,
+   "kind": "decision",
+   "side": "prompt",
+   "difficulty": 2,
+   "stem": "Your team prefers early returns to nested `if` blocks, but agrees that nesting sometimes reads better and should then stay. A developer proposes a `PostToolUse` hook that fails every edit containing a nested `if`. Whatever is chosen, the preference should apply in every teammate's Claude Code sessions. What fits this rule best?",
+   "options": {
+    "A": "The proposed `PostToolUse` hook on `Edit|Write`, because a check that runs after each edit applies the preference in the same way every time.",
+    "B": "Each developer's own `~/.claude/CLAUDE.md`, with a line on early returns, because user-level memory is loaded in every project they open.",
+    "C": "A note in the project `CLAUDE.md`, because Claude reads it in each teammate's session and can weigh the preference case by case.",
+    "D": "An `/early-returns` skill in `.claude/skills/`, because a skill keeps its instructions out of the context until someone asks for them."
+   },
+   "key": [
+    "C"
+   ],
+   "why": {
+    "A": "A hook applies a rule mechanically, with zero exceptions; it cannot judge when nesting reads better, so it would fail edits the team wants to keep. Hooks are for rules that must hold every time, not for preferences.",
+    "B": "User-level memory belongs to one developer and is not shared through version control. The line reaches a teammate's sessions only if that person adds it by hand, so anyone who joins later or skips the step works without the preference.",
+    "C": "The rule has exceptions that need judgement, and it must reach the whole team. A line in the project CLAUDE.md is loaded in every teammate's session, and Claude weighs it against the code in front of it, which is what a preference needs.",
+    "D": "A skill's body loads only when the skill is used, so the preference would be missing from sessions where nobody calls it. A standing team preference belongs in project memory that is loaded every session."
+   },
+   "traps": {
+    "A": "«хук для предпочтения (enforcement for a preference)»: хук не умеет судить об исключениях и отклонит правки, которые команда хочет оставить",
+    "B": "«личное вместо общего (personal instead of shared)»: `~/.claude/CLAUDE.md` не приходит коллегам через репозиторий",
+    "D": "«по требованию вместо всегда загружено (on-demand instead of always-loaded)»: тело skill загружается только при использовании"
+   },
+   "rule_ru": "Хук — для правила без исключений (zero-exception rule): его выполняет Claude Code при каждой правке. Предпочтение с исключениями (preference, guideline) оставляют в проектном CLAUDE.md — Claude взвешивает его по месту. И наоборот: правило «после каждой правки, без исключений» из CLAUDE.md переносят в хук.",
+   "trap": "«хук для предпочтения (enforcement for a preference)»",
+   "sources": [
+    "https://code.claude.com/docs/en/best-practices#enforce-steps-with-hooks",
+    "https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions",
+    "https://code.claude.com/docs/en/best-practices#choose-who-a-rule-applies-to",
+    "https://code.claude.com/docs/en/memory#choose-where-to-put-claude-md-files",
+    "https://code.claude.com/docs/en/skills"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Ваша команда предпочитает ранние возвраты (early returns) вложенным блокам `if`, но согласна, что иногда вложенность читается лучше и тогда её следует оставить. Разработчик предлагает хук `PostToolUse`, который бракует каждую правку, содержащую вложенный `if`. Что бы ни выбрали, предпочтение должно действовать в сессиях Claude Code каждого коллеги. Что лучше всего подходит для этого правила?",
+   "options_ru": {
+    "A": "Предложенный хук `PostToolUse` на `Edit|Write`, потому что проверка, которая выполняется после каждой правки, каждый раз применяет предпочтение одинаково.",
+    "B": "Собственный `~/.claude/CLAUDE.md` каждого разработчика со строкой о ранних возвратах, потому что пользовательская память (user-level memory) загружается в каждом проекте, который он открывает.",
+    "C": "Заметка в проектном `CLAUDE.md`, потому что Claude читает его в сессии каждого коллеги и может взвешивать предпочтение в каждом конкретном случае.",
+    "D": "Skill `/early-returns` в `.claude/skills/`, потому что skill не держит свои инструкции в контексте, пока их кто-нибудь не запросит."
+   },
+   "why_ru": {
+    "A": "Хук применяет правило механически, без единого исключения (zero exceptions); он не может судить, когда вложенность читается лучше, поэтому браковал бы правки, которые команда хочет оставить. Хуки — для правил, которые должны соблюдаться каждый раз, а не для предпочтений.",
+    "B": "Пользовательская память принадлежит одному разработчику и не передаётся через систему контроля версий. Строка попадает в сессии коллеги, только если тот добавит её вручную, поэтому любой, кто присоединится позже или пропустит этот шаг, работает без этого предпочтения.",
+    "C": "У правила есть исключения, требующие суждения, и оно должно дойти до всей команды. Строка в проектном CLAUDE.md загружается в сессии каждого коллеги, и Claude взвешивает её с учётом кода, который перед ним, — именно это и нужно предпочтению.",
+    "D": "Тело skill загружается, только когда skill используется, поэтому в сессиях, где его никто не вызывает, предпочтения не было бы. Постоянному предпочтению команды место в памяти проекта, которая загружается в каждой сессии."
+   }
+  },
+  {
+   "id": "q0417",
+   "set": "v2",
+   "v": 1,
+   "domain": "D3",
+   "ts": "1.5",
+   "objective": "O16",
+   "scenario": "devprod",
+   "select": 1,
+   "kind": "decision",
+   "side": "code",
+   "difficulty": 2,
+   "stem": "You are building a boilerplate generator with the Claude Agent SDK; the agent creates project skeletons with the built-in Write and Edit tools. The system prompt says \"format every file you write with Prettier\", yet about one generated file in ten is saved unformatted. Every file the agent writes must be formatted, regardless of what the model decides. What should you change?",
+   "options": {
+    "A": "Register a `PostToolUse` hook callback with a matcher for `Write|Edit`, so that your own code runs Prettier after each file the agent writes.",
+    "B": "Repeat the formatting rule at the end of the system prompt with an example, because recent instructions carry more weight for the model.",
+    "C": "Give the agent a custom `format_file` tool with a detailed description, so the model knows when to call it after writing a file.",
+    "D": "Run Prettier from a `PreToolUse` hook callback on `Write|Edit` calls, because that hook intercepts each file-writing call the agent makes."
+   },
+   "key": [
+    "A"
+   ],
+   "why": {
+    "A": "The decisive condition is \"regardless of what the model decides\". The SDK runs a `PostToolUse` hook callback after the matching tool returns its result, so the formatting step no longer depends on the model following an instruction.",
+    "B": "Repeating or rewording the instruction keeps formatting a matter of model compliance, which already fails one time in ten. Prompt changes can raise the rate; they cannot make it certain.",
+    "C": "A custom tool only gives the model another action it may choose; whether it is called after each write is still the model's decision. The requirement rules that out.",
+    "D": "`PreToolUse` fires when the tool call is requested, before the file has been written, so there is nothing on disk to format yet. That event is for blocking or modifying a call."
+   },
+   "traps": {
+    "B": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»: повтор инструкции оставляет форматирование на усмотрение модели",
+    "C": "«соседний механизм (neighbouring feature)»: вызывать ли инструмент после записи, по-прежнему решает модель",
+    "D": "«верный приём не на той стадии (right technique, wrong stage)»: `PreToolUse` срабатывает до записи — форматировать ещё нечего"
+   },
+   "rule_ru": "В Agent SDK правило то же: шаг, который обязан выполняться после каждой записи файла, ставят в хук `PostToolUse` (hook callback) с matcher на инструменты записи — его запускает SDK, а не модель (deterministic guarantee). Инструкция в системном промпте и отдельный инструмент оставляют решение модели (probabilistic compliance); `PreToolUse` срабатывает до записи.",
+   "trap": "«просьба в промпте вместо механизма (prompt instruction instead of mechanism)»",
+   "sources": [
+    "https://code.claude.com/docs/en/agent-sdk/hooks#how-hooks-work",
+    "https://code.claude.com/docs/en/agent-sdk/hooks#available-hooks",
+    "https://code.claude.com/docs/en/agent-sdk/hooks#matchers",
+    "https://code.claude.com/docs/en/hooks#posttooluse",
+    "https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions"
+   ],
+   "created": "2026-12-11",
+   "updated": "2026-12-11",
+   "stem_ru": "Вы разрабатываете генератор шаблонного кода (boilerplate) на Claude Agent SDK; агент создаёт каркасы проектов встроенными инструментами Write и Edit. В системном промпте сказано: «форматируй с помощью Prettier каждый файл, который записываешь», однако примерно каждый десятый сгенерированный файл сохраняется неотформатированным. Каждый файл, который записывает агент, должен быть отформатирован независимо от того, что решит модель. Что вам следует изменить?",
+   "options_ru": {
+    "A": "Зарегистрировать колбэк хука `PostToolUse` (hook callback) с matcher для `Write|Edit`, чтобы ваш собственный код запускал Prettier после каждого файла, который записывает агент.",
+    "B": "Повторить правило форматирования в конце системного промпта с примером, потому что недавние инструкции имеют для модели больший вес.",
+    "C": "Дать агенту собственный инструмент `format_file` с подробным описанием, чтобы модель знала, когда вызывать его после записи файла.",
+    "D": "Запускать Prettier из колбэка хука `PreToolUse` на вызовы `Write|Edit`, потому что этот хук перехватывает каждый вызов записи файла, который делает агент."
+   },
+   "why_ru": {
+    "A": "Решающее условие — «независимо от того, что решит модель». SDK запускает колбэк хука `PostToolUse` после того, как подходящий инструмент вернёт результат, поэтому шаг форматирования больше не зависит от того, выполнит ли модель инструкцию.",
+    "B": "Повтор или переформулировка инструкции оставляет форматирование вопросом соблюдения инструкции моделью (compliance), а оно уже нарушается в одном случае из десяти. Правки промпта могут повысить долю выполнения, но не могут сделать его гарантированным.",
+    "C": "Собственный инструмент лишь даёт модели ещё одно действие, которое она может выбрать; будет ли он вызван после каждой записи, по-прежнему решает модель. Требование это исключает.",
+    "D": "`PreToolUse` срабатывает, когда вызов инструмента запрошен, до того как файл записан, поэтому на диске ещё нечего форматировать. Это событие — для блокировки или изменения вызова."
+   }
+  }
+ ]
+}
