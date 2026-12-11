@@ -40,8 +40,15 @@
     return h;
   }
 
+  // Попытки до банка V2 не знают о нём: settings.bank и items[].set по умолчанию "v1".
+  function normalize(a) {
+    if (a.settings && !a.settings.bank) a.settings.bank = "v1";
+    (a.items || []).forEach(function (it) { if (!it.set) it.set = "v1"; });
+    return a;
+  }
+
   function attempts() {
-    return history().attempts.slice().sort(function (a, b) {
+    return history().attempts.map(normalize).sort(function (a, b) {
       return String(a.finished || a.started).localeCompare(String(b.finished || b.started));
     });
   }
@@ -84,7 +91,7 @@
     var now = new Date();
     var data = {
       format: "ccarf-trainer-export",
-      version: 1,
+      version: 2,
       exported: now.toISOString(),
       bank: bankBuilt || null,
       attempts: attempts()

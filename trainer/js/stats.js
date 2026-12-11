@@ -6,6 +6,12 @@
   if (!B || !S || !root) return;
   var esc = S.escapeHtml;
   var WEEK = 7 * 24 * 3600 * 1000;
+  var BANKS = { v1: "V1", v2: "V2", both: "V1 + V2" };
+
+  // Банк вопроса или ответа: "v1" | "v2"; старые записи без поля — V1.
+  function setOf(x) {
+    return x && x.set === "v2" ? "v2" : "v1";
+  }
 
   function cell(c, t) {
     if (!t) return '<td class="num">—</td>';
@@ -29,13 +35,20 @@
     var attempts = S.attempts();
     var log = S.answerLog();
     var now = Date.now();
+    var view = S.prefs().statsBank || "all";
+    function shown(x) { return view === "all" || setOf(x) === view; }
     var agg = {};
+    var bySet = { v1: { all: [0, 0], first: [0, 0] }, v2: { all: [0, 0], first: [0, 0] } };
     function bucket(key) {
       return agg[key] = agg[key] || { all: [0, 0], week: [0, 0], first: [0, 0] };
     }
     attempts.forEach(function (a) {
       var recent = now - new Date(a.finished).getTime() <= WEEK;
       a.items.forEach(function (it) {
+        var bs = bySet[setOf(it)];
+        bs.all[1] += 1; if (it.correct) bs.all[0] += 1;
+        if (it.hist === "new") { bs.first[1] += 1; if (it.correct) bs.first[0] += 1; }
+        if (!shown(it)) return;
         [it.objective, it.domain].forEach(function (k) {
           var b = bucket(k);
           b.all[1] += 1; if (it.correct) b.all[0] += 1;
@@ -45,7 +58,10 @@
       });
     });
     var inBank = {}, unseen = {};
+    var nBank = { v1: 0, v2: 0 };
     B.questions.forEach(function (q) {
+      nBank[setOf(q)] += 1;
+      if (!shown(q)) return;
       [q.objective, q.domain].forEach(function (k) {
         inBank[k] = (inBank[k] || 0) + 1;
         if (!log[q.id + "@" + q.v]) unseen[k] = (unseen[k] || 0) + 1;
@@ -70,6 +86,17 @@
       '<span class="spacer"></span><button type="button" class="t-btn ghost small" id="clear">Очистить историю</button></div>' +
       '<p class="t-note">Экспорт сохраняет файл <code>ccarf-trainer-ГГГГ-ММ-ДД-ЧЧММ.json</code> в «Загрузки». Импорт добавляет попытки из файла к истории этого браузера без дублей — так объединяются телефон и ноутбук.</p>';
 
+    html += '<h2>По банкам</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Банк</th><th class="num">В банке</th><th class="num">Первая попытка</th><th class="num">Всё время</th></tr></thead><tbody>' +
+      ["v1", "v2"].map(function (k) {
+        return "<tr><td>" + (k === "v1" ? "V1 — сложнее" : "V2 — уровень экзамена") + '</td><td class="num">' + nBank[k] + "</td>" +
+          cell(bySet[k].first[0], bySet[k].first[1]) + cell(bySet[k].all[0], bySet[k].all[1]) + "</tr>";
+      }).join("") + "</tbody></table></div>";
+
+    html += '<div class="t-field"><span class="t-label">Таблицы ниже — по банку</span><div class="seg" role="radiogroup">' +
+      [["all", "Все"], ["v1", "V1"], ["v2", "V2"]].map(function (o) {
+        return '<label><input type="radio" name="stats-bank" value="' + o[0] + '"' + (view === o[0] ? " checked" : "") + "><span>" + o[1] + "</span></label>";
+      }).join("") + "</div></div>";
+
     html += '<h2>По доменам</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Домен</th>' + head + "</tr></thead><tbody>" +
       B.domains.map(function (d) { return row(esc(d.id + " · " + d.title + " (" + d.weight + "%)"), d.id); }).join("") + "</tbody></table></div>";
 
@@ -82,16 +109,21 @@
     if (!attempts.length) {
       html += '<p class="t-note">Попыток пока нет. <a href="index.html">Начать квиз</a>.</p>';
     } else {
-      html += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Когда</th><th>Режим</th><th class="num">Результат</th><th class="num">Первая попытка</th><th></th></tr></thead><tbody>' +
+      html += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Когда</th><th>Режим</th><th>Банк</th><th class="num">Результат</th><th class="num">Первая попытка</th><th></th></tr></thead><tbody>' +
         attempts.slice().reverse().map(function (a) {
           var c = a.items.filter(function (x) { return x.correct; }).length;
           var f = a.items.filter(function (x) { return x.hist === "new"; });
           var fc = f.filter(function (x) { return x.correct; }).length;
-          return "<tr><td>" + esc(dateText(a.finished)) + "</td><td>" + (a.mode === "timed" ? "Timed" : "Review") + "</td>" + cell(c, a.items.length) + cell(fc, f.length) +
+          return "<tr><td>" + esc(dateText(a.finished)) + "</td><td>" + (a.mode === "timed" ? "Timed" : "Review") + "</td><td>" +
+            BANKS[(a.settings && a.settings.bank) || "v1"] + "</td>" + cell(c, a.items.length) + cell(fc, f.length) +
             '<td><a href="index.html#attempt=' + encodeURIComponent(a.id) + '">разбор</a></td></tr>';
         }).join("") + "</tbody></table></div>";
     }
     root.innerHTML = html;
+
+    root.querySelectorAll('input[name="stats-bank"]').forEach(function (r) {
+      r.addEventListener("change", function () { S.setPref("statsBank", r.value); render(); });
+    });
 
     document.getElementById("export").addEventListener("click", function () {
       var n = S.exportFile(B.built);

@@ -16,6 +16,7 @@
   var OBJ = index(B.objectives);
   var SCN = index(B.scenarios);
   var DOM = index(B.domains);
+  var BANKS = { v1: "V1", v2: "V2" };
 
   var attempt = null;   // текущая попытка (идёт прохождение)
   var enteredAt = 0;    // когда открыт текущий вопрос (для времени на вопрос)
@@ -72,6 +73,15 @@
     return p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
   }
 
+  // Банк вопроса: "v1" (сложнее, контрольная группа) или "v2" (уровень экзамена). Старые записи без поля — V1.
+  function setOf(x) {
+    return x && x.set === "v2" ? "v2" : "v1";
+  }
+
+  function inBank(q, bank) {
+    return bank === "both" || setOf(q) === bank;
+  }
+
   function newId() {
     var d = new Date();
     function p(n) { return (n < 10 ? "0" : "") + n; }
@@ -82,7 +92,7 @@
   // ---------- настройка ----------
 
   function defaults() {
-    return { mode: "review", secPerQ: 120, domains: [], ts: [], objectives: [], scenarios: [],
+    return { mode: "review", bank: "v1", secPerQ: 120, domains: [], ts: [], objectives: [], scenarios: [],
       balance: "weights", count: 10, priority: "unseen" };
   }
 
@@ -94,7 +104,7 @@
   }
 
   function matches(q, s) {
-    return (!s.domains.length || s.domains.indexOf(q.domain) !== -1) &&
+    return inBank(q, s.bank) && (!s.domains.length || s.domains.indexOf(q.domain) !== -1) &&
       (!s.ts.length || s.ts.indexOf(q.ts) !== -1) &&
       (!s.objectives.length || s.objectives.indexOf(q.objective) !== -1) &&
       (!s.scenarios.length || s.scenarios.indexOf(q.scenario) !== -1);
@@ -188,14 +198,16 @@
     return items.map(function (it) {
       if (it.group) return '<p class="grp">' + esc(it.group) + "</p>";
       var on = chosen.indexOf(it.id) !== -1 ? " checked" : "";
-      return '<label><input type="checkbox" data-filter="' + name + '" value="' + esc(it.id) + '"' + on + ">" +
+      // В выбранном банке нет вопросов — пункт виден с «0», но неактивен (отмеченный можно снять).
+      var off = !it.n && !on;
+      return '<label' + (it.n ? "" : ' class="zero"') + '><input type="checkbox" data-filter="' + name + '" value="' + esc(it.id) + '"' + on + (off ? " disabled" : "") + ">" +
         "<span>" + it.label + "</span><span class=\"n\">" + it.n + "</span></label>";
     }).join("");
   }
 
-  function countBy(field) {
+  function countBy(field, bank) {
     var c = {};
-    B.questions.forEach(function (q) { c[q[field]] = (c[q[field]] || 0) + 1; });
+    B.questions.forEach(function (q) { if (inBank(q, bank)) c[q[field]] = (c[q[field]] || 0) + 1; });
     return c;
   }
 
@@ -203,7 +215,9 @@
     stopClock();
     attempt = null;
     var s = loadSettings();
-    var cDom = countBy("domain"), cTs = countBy("ts"), cObj = countBy("objective"), cScn = countBy("scenario");
+    var cDom = countBy("domain", s.bank), cTs = countBy("ts", s.bank), cObj = countBy("objective", s.bank), cScn = countBy("scenario", s.bank);
+    var nBank = { v1: 0, v2: 0 };
+    B.questions.forEach(function (q) { nBank[setOf(q)] += 1; });
     var resume = S.current();
 
     var domItems = B.domains.map(function (d) {
@@ -244,6 +258,10 @@
       '<p class="t-note" id="timed-line"' + (s.mode === "timed" ? "" : " hidden") + '>Секунд на вопрос: <input class="t-num" type="number" min="20" max="600" step="10" name="secPerQ" value="' +
       esc(s.secPerQ) + '"> · ответы, перевод и разбор — только после завершения.</p></div>' +
 
+      '<div class="t-field"><span class="t-label">Банк</span>' +
+      seg("bank", s.bank, [["v1", "V1 — сложнее (" + nBank.v1 + ")"], ["v2", "V2 — уровень экзамена (" + nBank.v2 + ")"], ["both", "Оба"]]) +
+      '<p class="t-note">V1 — первый банк, вопросы сложнее экзамена. V2 — те же цели и канон гайда, по уровню и форме ближе к экзамену. Фильтры и счётчики ниже — по выбранному банку.</p></div>' +
+
       '<div class="t-field"><span class="t-label">Что включить</span>' +
       '<div class="t-actions" style="margin-top:0"><button type="button" class="t-btn small ghost" id="weak">Только слабые цели (≤ ' + B.weakThreshold +
       '% в отчёте)</button><button type="button" class="t-btn small ghost" id="reset">Сбросить фильтры</button></div>' +
@@ -252,7 +270,7 @@
       '<details><summary>Task statements <span class="count" data-count="ts"></span></summary><div class="box checks">' + checksHtml("ts", tsItems, s.ts) + "</div></details>" +
       '<details><summary>Цели из отчёта (objectives) <span class="count" data-count="objectives"></span></summary><div class="box checks">' + checksHtml("objectives", objItems, s.objectives) + "</div></details>" +
       '<details><summary>Сценарии <span class="count" data-count="scenarios"></span></summary><div class="box checks">' + checksHtml("scenarios", scnItems, s.scenarios) + "</div></details>" +
-      "</div><p class=\"t-note\">Ничего не отмечено в группе — значит, берутся все. Справа — сколько вопросов в банке. Процент у цели — ваш результат в отчёте экзамена 04.12.2026.</p></div>" +
+      "</div><p class=\"t-note\">Ничего не отмечено в группе — значит, берутся все. Справа — сколько вопросов в выбранном банке. Процент у цели — ваш результат в отчёте экзамена 04.12.2026.</p></div>" +
 
       '<div class="t-field"><span class="t-label">Баланс</span>' +
       seg("balance", s.balance, [["weights", "По весам экзамена"], ["even", "Поровну по целям"]]) + "</div>" +
@@ -274,6 +292,7 @@
     function read() {
       var r = defaults();
       r.mode = form.mode.value;
+      r.bank = form.bank.value;
       r.secPerQ = Math.max(20, Math.min(600, parseInt(form.secPerQ.value, 10) || 120));
       ["domains", "ts", "objectives", "scenarios"].forEach(function (name) {
         r[name] = Array.prototype.map.call(form.querySelectorAll('input[data-filter="' + name + '"]:checked'), function (i) { return i.value; });
@@ -301,7 +320,14 @@
       document.getElementById("start").disabled = !n;
       S.setPref("settings", r);
     }
-    form.addEventListener("change", update);
+    form.addEventListener("change", function (e) {
+      update();
+      if (e.target.name !== "bank") return;
+      // Счётчики фильтров зависят от банка: перерисовать, сохранив раскрытые группы.
+      var open = Array.prototype.map.call(form.querySelectorAll(".filters details"), function (d) { return d.open; });
+      renderSetup();
+      document.querySelectorAll("#setup .filters details").forEach(function (d, i) { d.open = open[i]; });
+    });
     form.addEventListener("input", update);
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -310,7 +336,7 @@
     document.getElementById("weak").addEventListener("click", function () {
       form.querySelectorAll("input[data-filter]").forEach(function (i) {
         var o = OBJ[i.value];
-        i.checked = i.getAttribute("data-filter") === "objectives" && o && o.score != null && o.score <= B.weakThreshold;
+        i.checked = i.getAttribute("data-filter") === "objectives" && !i.disabled && o && o.score != null && o.score <= B.weakThreshold;
       });
       form.querySelector('input[data-filter="objectives"]').closest("details").open = true;
       update();
@@ -344,7 +370,7 @@
       pos: 0,
       items: qs.map(function (q) {
         return {
-          qid: q.id, v: q.v, domain: q.domain, ts: q.ts, objective: q.objective, scenario: q.scenario,
+          qid: q.id, v: q.v, set: setOf(q), domain: q.domain, ts: q.ts, objective: q.objective, scenario: q.scenario,
           order: shuffle(Object.keys(q.options)), selected: [], key: q.key.slice(), checked: false,
           flagged: false, peeked: false, ms: 0, hist: S.historyMark(log[q.id + "@" + q.v])
         };
@@ -480,7 +506,7 @@
         (it.peeked ? '<p class="ru qstem-ru" lang="ru">' + rich(q.stem_ru) + "</p>" : "");
     }
     return '<article class="qcard">' +
-      '<div class="qmeta"><span class="tag">Сценарий: ' + esc(scn ? scn.title : q.scenario) + "</span></div>" +
+      '<div class="qmeta"><span class="tag">Сценарий: ' + esc(scn ? scn.title : q.scenario) + "</span>" + setTag(q) + "</div>" +
       '<p class="qstem">' + rich(q.stem) + "</p>" + peek +
       '<p class="qpick">' + pickWord(q.select) + "</p>" +
       '<ol class="opts">' + opts + "</ol></article>";
@@ -581,7 +607,7 @@
     var items = attempt.items.map(function (x) {
       var ok = same(x.selected, x.key);
       if (ok) correct += 1;
-      return { qid: x.qid, v: x.v, domain: x.domain, ts: x.ts, objective: x.objective, scenario: x.scenario,
+      return { qid: x.qid, v: x.v, set: setOf(x), domain: x.domain, ts: x.ts, objective: x.objective, scenario: x.scenario,
         order: x.order, selected: x.selected, key: x.key, correct: ok, ms: Math.round(x.ms),
         peeked: x.peeked, flagged: x.flagged, hist: x.hist };
     });
@@ -635,6 +661,13 @@
     var rc = repeats.filter(function (x) { return x.correct; }).length;
     var pct = total ? Math.round((correct / total) * 100) : 0;
     var peeked = items.filter(function (x) { return x.peeked; }).length;
+    var bySet = { v1: [0, 0], v2: [0, 0] }, firstBySet = { v1: [0, 0], v2: [0, 0] };
+    items.forEach(function (x) {
+      var k = setOf(x);
+      bySet[k][1] += 1; if (x.correct) bySet[k][0] += 1;
+      if (x.hist === "new") { firstBySet[k][1] += 1; if (x.correct) firstBySet[k][0] += 1; }
+    });
+    var bankName = { v1: "V1", v2: "V2", both: "V1 + V2" }[(record.settings && record.settings.bank) || "v1"] || "V1";
     var errNums = {};
     items.forEach(function (x, i) { if (!x.correct) (errNums[x.qid] = i + 1); });
 
@@ -651,7 +684,7 @@
 
     var html =
       '<h1>Итог квиза</h1>' +
-      '<p class="t-lead">' + esc(dateText(record.finished)) + " · " + (record.mode === "timed" ? "Timed" : "Review") + " · " + total + " вопросов · " +
+      '<p class="t-lead">' + esc(dateText(record.finished)) + " · " + (record.mode === "timed" ? "Timed" : "Review") + " · банк " + bankName + " · " + total + " вопросов · " +
       mmss(record.elapsedSec) + (record.timedOut ? " · время вышло" : "") + "</p>" +
       '<section class="banner ' + (pct >= 72 ? "pass" : "fail") + '"><h2>' + pct + "% · " + correct + " из " + total + "</h2>" +
       "<p>Ориентир — 72% (проходной 720 из 1000; это не официальная шкала).</p></section>" +
@@ -659,6 +692,10 @@
       '<div class="kpi main"><div class="v">' + pctText(fc, firsts.length) + '</div><div class="k">Новые вопросы, первая попытка: ' + fc + " из " + firsts.length + " — главная метрика</div></div>" +
       '<div class="kpi"><div class="v">' + pctText(rc, repeats.length) + '</div><div class="k">Повторы: ' + rc + " из " + repeats.length + "</div></div>" +
       '<div class="kpi"><div class="v">' + peeked + '</div><div class="k">Перевод условия открыт (из ' + total + ")</div></div></div>" +
+      (bySet.v1[1] && bySet.v2[1] ? '<div class="kpis">' + ["v1", "v2"].map(function (k) {
+        return '<div class="kpi"><div class="v">' + pctText(bySet[k][0], bySet[k][1]) + '</div><div class="k">' + BANKS[k] + ": " + bySet[k][0] + " из " + bySet[k][1] +
+          " · новые " + firstBySet[k][0] + " из " + firstBySet[k][1] + "</div></div>";
+      }).join("") + "</div>" : "") +
       tableHtml("По доменам", rowsFor("domain", B.domains.map(function (d) { return d.id; }), function (k) { return esc(k + " · " + (DOM[k] ? DOM[k].title : "")); })) +
       tableHtml("По task statements", rowsFor("ts", B.statements.map(function (t) { return t.id; }), function (k) { return esc(k + " " + (TS[k] ? TS[k].title : "")); })) +
       tableHtml("По целям отчёта", rowsFor("objective", B.objectives.map(function (o) { return o.id; }), function (k) {
@@ -707,6 +744,11 @@
       renderSetup();
       window.scrollTo(0, 0);
     });
+  }
+
+  // Неброская метка у вопросов V2 (у V1 метки нет: это основной банк).
+  function setTag(x) {
+    return setOf(x) === "v2" ? '<span class="tag set">V2</span>' : "";
   }
 
   var HIST = {
@@ -763,7 +805,7 @@
       '<div class="qmeta"><span class="tag dom">' + esc(q.domain + " · " + (dom ? dom.title : "")) + "</span>" +
       '<span class="tag">' + esc(q.ts + " " + (ts ? ts.title : "")) + "</span>" +
       '<span class="tag">' + esc(q.objective + " · " + (obj ? obj.title : "")) + "</span>" +
-      '<span class="tag">' + esc(scn ? scn.title : q.scenario) + "</span>" + multiNote +
+      '<span class="tag">' + esc(scn ? scn.title : q.scenario) + "</span>" + setTag(q) + multiNote +
       (HIST[x.hist] || "") + (x.peeked ? '<span class="tag">перевод условия открывали</span>' : "") + "</div>" +
       '<p class="qstem">' + rich(q.stem) + "</p>" +
       (q.stem_ru ? '<p class="ru qstem-ru" lang="ru">' + rich(q.stem_ru) + "</p>" : "") +
